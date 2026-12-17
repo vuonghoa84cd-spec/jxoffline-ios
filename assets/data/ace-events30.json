@@ -1,0 +1,5722 @@
+{
+  "version": "V25.6+JxCER",
+  "count": 61,
+  "events": [
+    {
+      "id": 1,
+      "name": "Sinh nhật Võ Lâm 1 tuổi 2006",
+      "minLv": 1,
+      "desc": "Đánh quái rơi Hộp Quà Sinh Nhật -> Mở lấy nguyên liệu -> Làm Bánh Sinh Nhật (200K / 1M EXP, tối đa 50M EXP) & thắp 4 loại Nến (x2 EXP 10/20/30p).",
+      "boxDrops": [
+        [
+          "ace:ms:1099",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:qk:975",
+          3
+        ],
+        [
+          "ace:qk:976",
+          47
+        ],
+        [
+          "ace:qk:977",
+          47
+        ],
+        [
+          "ace:qk:978",
+          3
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:qk:976",
+          20
+        ],
+        [
+          "ace:qk:977",
+          20
+        ],
+        [
+          "ace:qk:975",
+          4
+        ],
+        [
+          "ace:qk:978",
+          4
+        ],
+        [
+          "ace:ms:1099",
+          5
+        ],
+        [
+          "ace:ms:1095",
+          1
+        ],
+        [
+          "ace:ms:1096",
+          1
+        ],
+        [
+          "ace:ms:1097",
+          1
+        ],
+        [
+          "ace:ms:1098",
+          1
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e1_r1",
+          "ten": "Làm Bánh Sinh Nhật (5 Bột tinh + 5 Đường tinh)",
+          "can": [
+            [
+              "ace:qk:976",
+              5
+            ],
+            [
+              "ace:qk:977",
+              5
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1100",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e1_r2",
+          "ten": "Làm Bánh Sinh Nhật Thượng Hạng (5 Bột + 5 Đường + 2 Sữa + 2 Trứng)",
+          "can": [
+            [
+              "ace:qk:976",
+              5
+            ],
+            [
+              "ace:qk:977",
+              5
+            ],
+            [
+              "ace:qk:975",
+              2
+            ],
+            [
+              "ace:qk:978",
+              2
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1101",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Quốc Khánh Việt Nam 2006",
+      "minLv": 50,
+      "desc": "Cấp 50+: Thu thập Quà Quốc Khánh đổi 20.000 lượng/lần (tối đa 10 lần/ngày, 50 lần/Event).",
+      "boxDrops": [
+        [
+          "ace:ms:1155",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1155",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1155",
+          15
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e2_r1",
+          "ten": "Đổi 1 Quà Quốc Khánh -> 20.000 lượng",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1155",
+              1
+            ]
+          ],
+          "goldNhan": 20000,
+          "limitDay": 10,
+          "limitTotal": 50
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Quốc Khánh Việt Nam 2007",
+      "minLv": 50,
+      "desc": "10 Ngôi sao chiến thắng + 150.000 lượng -> Hộp Quà Quốc Khánh -> Huy chương Quốc Khánh (2.091.945 EXP, tối đa 50 hộp/ngày, 400M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1494",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1494",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1494",
+          30
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e3_r1",
+          "ten": "Đổi Quà Quốc Khánh (10 Ngôi sao + 15 vạn lượng)",
+          "can": [
+            [
+              "ace:ms:1494",
+              10
+            ]
+          ],
+          "gold": 150000,
+          "nhan": [
+            [
+              "ace:ms:1495",
+              1
+            ]
+          ],
+          "limitDay": 50
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Tết Mâm Ngũ Quả 2005",
+      "minLv": 1,
+      "desc": "Thu thập 5 loại quả (Mãng cầu 50%, Dừa 25%, Đu đủ 12%, Xoài 8%, Sung 5%) -> làm bánh (1023..1026) hoặc ghép Mâm Ngũ Quả nhận Thủy Tinh ngẫu nhiên + 50% Tiểu/Đại Hồng bao.",
+      "boxDrops": [
+        [
+          "ace:qk:951",
+          50
+        ],
+        [
+          "ace:qk:952",
+          25
+        ],
+        [
+          "ace:qk:953",
+          12
+        ],
+        [
+          "ace:qk:954",
+          8
+        ],
+        [
+          "ace:qk:955",
+          5
+        ]
+      ],
+      "drops": [
+        [
+          "ace:qk:951",
+          50
+        ],
+        [
+          "ace:qk:952",
+          25
+        ],
+        [
+          "ace:qk:953",
+          12
+        ],
+        [
+          "ace:qk:954",
+          8
+        ],
+        [
+          "ace:qk:955",
+          5
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:qk:951",
+          10
+        ],
+        [
+          "ace:qk:952",
+          10
+        ],
+        [
+          "ace:qk:953",
+          10
+        ],
+        [
+          "ace:qk:954",
+          10
+        ],
+        [
+          "ace:qk:955",
+          10
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e4_r1",
+          "ten": "5 Mãng cầu -> Ngũ Hoa Ngọc Lộ Hoàn",
+          "can": [
+            [
+              "ace:qk:951",
+              5
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:pot:15",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e4_r2",
+          "ten": "5 Dừa -> Bánh chưng Thập cẩm (10K-20K EXP)",
+          "can": [
+            [
+              "ace:qk:952",
+              5
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1023",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e4_r3",
+          "ten": "5 Đu đủ -> Bánh tét nhân đậu (+HP/MP 10p)",
+          "can": [
+            [
+              "ace:qk:953",
+              5
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1024",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e4_r4",
+          "ten": "5 Xoài -> Bánh tét thập cẩm (500K EXP)",
+          "can": [
+            [
+              "ace:qk:954",
+              5
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1025",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e4_r5",
+          "ten": "5 Sung -> Bánh Chưng thượng hạng (3M EXP)",
+          "can": [
+            [
+              "ace:qk:955",
+              5
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1026",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e4_r6",
+          "ten": "Ghép Mâm Ngũ Quả (mỗi loại x5) -> Thủy Tinh (Lam/Tử/Lục) + 50% Hồng Bao",
+          "can": [
+            [
+              "ace:qk:951",
+              5
+            ],
+            [
+              "ace:qk:952",
+              5
+            ],
+            [
+              "ace:qk:953",
+              5
+            ],
+            [
+              "ace:qk:954",
+              5
+            ],
+            [
+              "ace:qk:955",
+              5
+            ]
+          ],
+          "nhanRand": [
+            [
+              "ace:qk:238",
+              1
+            ],
+            [
+              "ace:qk:239",
+              1
+            ],
+            [
+              "ace:qk:240",
+              1
+            ]
+          ],
+          "bonus": [
+            [
+              "ace:ms:1027",
+              25
+            ],
+            [
+              "ace:ms:1028",
+              25
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Vu Lan 2006",
+      "minLv": 30,
+      "desc": "Cấp 30+: 9 Liên Hoa cùng loại + 1 vạn -> 1 Vòng Liên Hoa (2/loại/ngày). Dâng 1 vòng = 500K EXP; dâng đủ 5 vòng = 1M EXP + Bao lì xì.",
+      "boxDrops": [
+        [
+          "ace:ms:1126",
+          20
+        ],
+        [
+          "ace:ms:1127",
+          20
+        ],
+        [
+          "ace:ms:1128",
+          20
+        ],
+        [
+          "ace:ms:1129",
+          20
+        ],
+        [
+          "ace:ms:1130",
+          20
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1126",
+          20
+        ],
+        [
+          "ace:ms:1127",
+          20
+        ],
+        [
+          "ace:ms:1128",
+          20
+        ],
+        [
+          "ace:ms:1129",
+          20
+        ],
+        [
+          "ace:ms:1130",
+          20
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1126",
+          18
+        ],
+        [
+          "ace:ms:1127",
+          18
+        ],
+        [
+          "ace:ms:1128",
+          18
+        ],
+        [
+          "ace:ms:1129",
+          18
+        ],
+        [
+          "ace:ms:1130",
+          18
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e5_k0",
+          "ten": "Kết Vòng Kim Liên Hoa (9 hoa + 1 vạn)",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1126",
+              9
+            ]
+          ],
+          "gold": 10000,
+          "nhan": [
+            [
+              "ace:ms:1131",
+              1
+            ]
+          ],
+          "limitDay": 2
+        },
+        {
+          "id": "e5_k1",
+          "ten": "Kết Vòng Mộc Liên Hoa (9 hoa + 1 vạn)",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1127",
+              9
+            ]
+          ],
+          "gold": 10000,
+          "nhan": [
+            [
+              "ace:ms:1132",
+              1
+            ]
+          ],
+          "limitDay": 2
+        },
+        {
+          "id": "e5_k2",
+          "ten": "Kết Vòng Thủy Liên Hoa (9 hoa + 1 vạn)",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1128",
+              9
+            ]
+          ],
+          "gold": 10000,
+          "nhan": [
+            [
+              "ace:ms:1133",
+              1
+            ]
+          ],
+          "limitDay": 2
+        },
+        {
+          "id": "e5_k3",
+          "ten": "Kết Vòng Hỏa Liên Hoa (9 hoa + 1 vạn)",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1129",
+              9
+            ]
+          ],
+          "gold": 10000,
+          "nhan": [
+            [
+              "ace:ms:1134",
+              1
+            ]
+          ],
+          "limitDay": 2
+        },
+        {
+          "id": "e5_k4",
+          "ten": "Kết Vòng Thổ Liên Hoa (9 hoa + 1 vạn)",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1130",
+              9
+            ]
+          ],
+          "gold": 10000,
+          "nhan": [
+            [
+              "ace:ms:1135",
+              1
+            ]
+          ],
+          "limitDay": 2
+        },
+        {
+          "id": "e5_d0",
+          "ten": "Dâng Vòng Kim Liên Hoa -> 500.000 EXP",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1131",
+              1
+            ]
+          ],
+          "expNhan": 500000,
+          "limitTotal": 24
+        },
+        {
+          "id": "e5_d1",
+          "ten": "Dâng Vòng Mộc Liên Hoa -> 500.000 EXP",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1132",
+              1
+            ]
+          ],
+          "expNhan": 500000,
+          "limitTotal": 24
+        },
+        {
+          "id": "e5_d2",
+          "ten": "Dâng Vòng Thủy Liên Hoa -> 500.000 EXP",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1133",
+              1
+            ]
+          ],
+          "expNhan": 500000,
+          "limitTotal": 24
+        },
+        {
+          "id": "e5_d3",
+          "ten": "Dâng Vòng Hỏa Liên Hoa -> 500.000 EXP",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1134",
+              1
+            ]
+          ],
+          "expNhan": 500000,
+          "limitTotal": 24
+        },
+        {
+          "id": "e5_d4",
+          "ten": "Dâng Vòng Thổ Liên Hoa -> 500.000 EXP",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1135",
+              1
+            ]
+          ],
+          "expNhan": 500000,
+          "limitTotal": 24
+        },
+        {
+          "id": "e5_d5",
+          "ten": "Dâng đủ bộ 5 Vòng Liên Hoa -> 1.000.000 EXP + Bao lì xì",
+          "minLv": 30,
+          "can": [
+            [
+              "ace:ms:1131",
+              1
+            ],
+            [
+              "ace:ms:1132",
+              1
+            ],
+            [
+              "ace:ms:1133",
+              1
+            ],
+            [
+              "ace:ms:1134",
+              1
+            ],
+            [
+              "ace:ms:1135",
+              1
+            ]
+          ],
+          "expNhan": 1000000,
+          "nhan": [
+            [
+              "ace:ms:1136",
+              1
+            ]
+          ],
+          "limitTotal": 12
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Sinh nhật VLTK 3 tuổi 2008",
+      "minLv": 50,
+      "desc": "Cấp 50+: Mở Túi Đại Hỷ Xuân/Hạ/Thu/Đông lấy 8 mảnh chữ -> Đổi Phong-Hỏa-Liên-Thành (2M EXP) hoặc Bánh Kem Như ý (1.5M) / Cát Tường (3M).",
+      "boxDrops": [
+        [
+          "ace:ms:1748",
+          24.5
+        ],
+        [
+          "ace:ms:1749",
+          24.5
+        ],
+        [
+          "ace:ms:1750",
+          24.5
+        ],
+        [
+          "ace:ms:1751",
+          24.5
+        ],
+        [
+          "ace:ms:1760",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1748",
+          24.5
+        ],
+        [
+          "ace:ms:1749",
+          24.5
+        ],
+        [
+          "ace:ms:1750",
+          24.5
+        ],
+        [
+          "ace:ms:1751",
+          24.5
+        ],
+        [
+          "ace:ms:1760",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1752",
+          6
+        ],
+        [
+          "ace:ms:1753",
+          6
+        ],
+        [
+          "ace:ms:1754",
+          6
+        ],
+        [
+          "ace:ms:1755",
+          6
+        ],
+        [
+          "ace:ms:1756",
+          6
+        ],
+        [
+          "ace:ms:1757",
+          6
+        ],
+        [
+          "ace:ms:1758",
+          6
+        ],
+        [
+          "ace:ms:1759",
+          6
+        ],
+        [
+          "ace:ms:1760",
+          2
+        ],
+        [
+          "ace:ms:1748",
+          4
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e6_r1",
+          "ten": "Phong + Hỏa + Liên + Thành + 3 vạn -> 2.000.000 EXP",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1756",
+              1
+            ],
+            [
+              "ace:ms:1757",
+              1
+            ],
+            [
+              "ace:ms:1758",
+              1
+            ],
+            [
+              "ace:ms:1759",
+              1
+            ]
+          ],
+          "gold": 30000,
+          "expNhan": 2000000,
+          "limitTotal": 100
+        },
+        {
+          "id": "e6_r2",
+          "ten": "3 bộ Mừng-VLTK-3-Tuổi + 10 vạn -> Bánh Kem Như ý",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1752",
+              3
+            ],
+            [
+              "ace:ms:1753",
+              3
+            ],
+            [
+              "ace:ms:1754",
+              3
+            ],
+            [
+              "ace:ms:1755",
+              3
+            ]
+          ],
+          "gold": 100000,
+          "nhan": [
+            [
+              "ace:ms:1761",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e6_r3",
+          "ten": "3 bộ Mừng-VLTK-3-Tuổi + 1 Đại Hỷ Lễ Bao -> Bánh Kem Cát Tường",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1752",
+              3
+            ],
+            [
+              "ace:ms:1753",
+              3
+            ],
+            [
+              "ace:ms:1754",
+              3
+            ],
+            [
+              "ace:ms:1755",
+              3
+            ],
+            [
+              "ace:ms:1760",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1762",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Thu thập Mật đồ thần bí 2007",
+      "minLv": 50,
+      "desc": "Cấp 50+: 10 Mật đồ -> Rương bạc (1M EXP); 10 Mật đồ + 1 Kim Thạch -> Hoàng Kim Bảo Hạp (3M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:196",
+          98
+        ],
+        [
+          "ace:ms:1376",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:196",
+          98
+        ],
+        [
+          "ace:ms:1376",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:196",
+          30
+        ],
+        [
+          "ace:ms:1376",
+          3
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e7_r1",
+          "ten": "10 Mật đồ thần bí -> Rương bạc (1M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:196",
+              10
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1378",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e7_r2",
+          "ten": "10 Mật đồ thần bí + 1 Kim Thạch -> Hoàng Kim Bảo Hạp (3M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:196",
+              10
+            ],
+            [
+              "ace:ms:1376",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1377",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Sinh nhật VLTK 2 tuổi 2007",
+      "minLv": 1,
+      "desc": "Hoa hồng đỏ (98%), Nơ đỏ (1%), Giấy gói hoa (1%) -> đổi 3 loại Hộp quà -> mở lấy Bánh nhận 200K / 500K / 1M EXP (tối đa 400M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1438",
+          98
+        ],
+        [
+          "ace:ms:1437",
+          1
+        ],
+        [
+          "ace:ms:1436",
+          1
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1438",
+          98
+        ],
+        [
+          "ace:ms:1437",
+          1
+        ],
+        [
+          "ace:ms:1436",
+          1
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1438",
+          30
+        ],
+        [
+          "ace:ms:1437",
+          2
+        ],
+        [
+          "ace:ms:1436",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e8_r1",
+          "ten": "10 Hoa hồng đỏ -> Hộp quà trắng (200K EXP)",
+          "can": [
+            [
+              "ace:ms:1438",
+              10
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1439",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e8_r2",
+          "ten": "10 Hoa hồng đỏ + 1 Nơ đỏ -> Hộp quà xanh (500K EXP)",
+          "can": [
+            [
+              "ace:ms:1438",
+              10
+            ],
+            [
+              "ace:ms:1437",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1441",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e8_r3",
+          "ten": "10 Hoa hồng đỏ + 1 Giấy gói hoa -> Hộp quà vàng (1M EXP)",
+          "can": [
+            [
+              "ace:ms:1438",
+              10
+            ],
+            [
+              "ace:ms:1436",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1440",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Quốc tế Phụ nữ 8/3/2009",
+      "minLv": 50,
+      "desc": "Cấp 50+: Mở Hộp Trang Sức -> đổi thành điểm -> đổi Trang Sức 10 điểm (1M EXP) / 35 điểm (3M EXP) + tỷ lệ nhận Thiệp Hoa Hồng (2M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1959",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1959",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1959",
+          10
+        ],
+        [
+          "ace:ms:1960",
+          5
+        ],
+        [
+          "ace:ms:1962",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e9_p1",
+          "ten": "Đổi 1 Thỏi Son -> +8 điểm 8/3",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1960",
+              1
+            ]
+          ],
+          "evDiemNhan": 8
+        },
+        {
+          "id": "e9_p2",
+          "ten": "Đổi 1 Gương -> +4 điểm 8/3",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1962",
+              1
+            ]
+          ],
+          "evDiemNhan": 4
+        },
+        {
+          "id": "e9_p3",
+          "ten": "Đổi 1 Lược -> +2 điểm 8/3",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1963",
+              1
+            ]
+          ],
+          "evDiemNhan": 2
+        },
+        {
+          "id": "e9_p4",
+          "ten": "Đổi 1 Kẹp Tóc -> +1 điểm 8/3",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1961",
+              1
+            ]
+          ],
+          "evDiemNhan": 1
+        },
+        {
+          "id": "e9_b1",
+          "ten": "Đổi Dây chuyền (10 điểm + 2 vạn)",
+          "minLv": 50,
+          "evDiemCan": 10,
+          "gold": 20000,
+          "nhan": [
+            [
+              "ace:ms:1964",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e9_b2",
+          "ten": "Đổi Khăn Quàng Cổ (35 điểm + 6 vạn)",
+          "minLv": 50,
+          "evDiemCan": 35,
+          "gold": 60000,
+          "nhan": [
+            [
+              "ace:ms:1968",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Quốc Khánh 2008 - Dưỡng Sinh Bí Phổ",
+      "minLv": 50,
+      "desc": "Cấp 50+: 5 Mật đồ thần bí + 1 Phúc Duyên Lộ (Tiểu) + 1 vạn lượng -> Dưỡng sinh bí phổ (1.5M EXP + 1 Danh vọng).",
+      "boxDrops": [
+        [
+          "ace:ms:196",
+          98
+        ],
+        [
+          "ace:ms:122",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:196",
+          98
+        ],
+        [
+          "ace:ms:122",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:196",
+          20
+        ],
+        [
+          "ace:ms:122",
+          4
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e10_r1",
+          "ten": "Hợp thành Dưỡng sinh bí phổ (5 Mật đồ + 1 Phúc Duyên Lộ + 1 vạn)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:196",
+              5
+            ],
+            [
+              "ace:ms:122",
+              1
+            ]
+          ],
+          "gold": 10000,
+          "nhan": [
+            [
+              "ace:ms:1791",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Trung Thu 2007",
+      "minLv": 1,
+      "desc": "Thu thập 7 nguyên liệu -> làm 4 loại Bánh Trung Thu (500K/1M/2M/3M EXP) -> ghép Hộp bánh Trung Thu (8M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1503",
+          30
+        ],
+        [
+          "ace:ms:1504",
+          30
+        ],
+        [
+          "ace:ms:1505",
+          30
+        ],
+        [
+          "ace:ms:1506",
+          5
+        ],
+        [
+          "ace:ms:1507",
+          2
+        ],
+        [
+          "ace:ms:1508",
+          1.5
+        ],
+        [
+          "ace:ms:1509",
+          1.5
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1503",
+          30
+        ],
+        [
+          "ace:ms:1504",
+          30
+        ],
+        [
+          "ace:ms:1505",
+          30
+        ],
+        [
+          "ace:ms:1506",
+          5
+        ],
+        [
+          "ace:ms:1507",
+          2
+        ],
+        [
+          "ace:ms:1508",
+          1.5
+        ],
+        [
+          "ace:ms:1509",
+          1.5
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1503",
+          15
+        ],
+        [
+          "ace:ms:1504",
+          15
+        ],
+        [
+          "ace:ms:1505",
+          15
+        ],
+        [
+          "ace:ms:1506",
+          2
+        ],
+        [
+          "ace:ms:1507",
+          2
+        ],
+        [
+          "ace:ms:1508",
+          2
+        ],
+        [
+          "ace:ms:1509",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e11_r1",
+          "ten": "Làm Bánh đậu xanh (2 Bột+2 Đường+2 Trứng+1 Đậu xanh+5 vạn)",
+          "can": [
+            [
+              "ace:ms:1503",
+              2
+            ],
+            [
+              "ace:ms:1504",
+              2
+            ],
+            [
+              "ace:ms:1505",
+              2
+            ],
+            [
+              "ace:ms:1506",
+              1
+            ]
+          ],
+          "gold": 50000,
+          "nhan": [
+            [
+              "ace:ms:1510",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e11_r2",
+          "ten": "Làm Bánh hạt sen (2 Bột+2 Đường+2 Trứng+1 Hạt sen+10 vạn)",
+          "can": [
+            [
+              "ace:ms:1503",
+              2
+            ],
+            [
+              "ace:ms:1504",
+              2
+            ],
+            [
+              "ace:ms:1505",
+              2
+            ],
+            [
+              "ace:ms:1507",
+              1
+            ]
+          ],
+          "gold": 100000,
+          "nhan": [
+            [
+              "ace:ms:1511",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e11_r3",
+          "ten": "Làm Bánh gà nướng (3 Bột+3 Đường+3 Trứng+1 Thịt gà+15 vạn)",
+          "can": [
+            [
+              "ace:ms:1503",
+              3
+            ],
+            [
+              "ace:ms:1504",
+              3
+            ],
+            [
+              "ace:ms:1505",
+              3
+            ],
+            [
+              "ace:ms:1508",
+              1
+            ]
+          ],
+          "gold": 150000,
+          "nhan": [
+            [
+              "ace:ms:1512",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e11_r4",
+          "ten": "Làm Bánh heo quay (4 Bột+4 Đường+4 Trứng+1 Thịt heo+20 vạn)",
+          "can": [
+            [
+              "ace:ms:1503",
+              4
+            ],
+            [
+              "ace:ms:1504",
+              4
+            ],
+            [
+              "ace:ms:1505",
+              4
+            ],
+            [
+              "ace:ms:1509",
+              1
+            ]
+          ],
+          "gold": 200000,
+          "nhan": [
+            [
+              "ace:ms:1513",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e11_r5",
+          "ten": "Ghép Hộp bánh Trung Thu (đủ 4 bánh + 30 vạn -> 8M EXP)",
+          "can": [
+            [
+              "ace:ms:1510",
+              1
+            ],
+            [
+              "ace:ms:1511",
+              1
+            ],
+            [
+              "ace:ms:1512",
+              1
+            ],
+            [
+              "ace:ms:1513",
+              1
+            ]
+          ],
+          "gold": 300000,
+          "nhan": [
+            [
+              "ace:ms:1514",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Nhà giáo Việt Nam 2008",
+      "minLv": 1,
+      "desc": "1 Mật đồ thần bí + 1 Phúc Duyên Tinh Thạch + 4 vạn lượng -> Bí Kíp Gia Truyền (1M EXP, tối đa 800M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:196",
+          98
+        ],
+        [
+          "ace:ms:1835",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:196",
+          98
+        ],
+        [
+          "ace:ms:1835",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:196",
+          10
+        ],
+        [
+          "ace:ms:1835",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e12_r1",
+          "ten": "Đổi Bí Kíp Gia Truyền (1 Mật đồ + 1 Phúc Duyên Tinh Thạch + 4 vạn)",
+          "can": [
+            [
+              "ace:ms:196",
+              1
+            ],
+            [
+              "ace:ms:1835",
+              1
+            ]
+          ],
+          "gold": 40000,
+          "nhan": [
+            [
+              "ace:ms:1834",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Nhà giáo Việt Nam 2007",
+      "minLv": 1,
+      "desc": "Mở Hộp quà ngày Nhà giáo Việt Nam lấy Tôn-Sư-Trọng-Đạo + 15 Hoa hồng -> Bí kíp gia truyền (2M EXP, tối đa 500M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1598",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1598",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1599",
+          2
+        ],
+        [
+          "ace:ms:1600",
+          2
+        ],
+        [
+          "ace:ms:1601",
+          2
+        ],
+        [
+          "ace:ms:1602",
+          2
+        ],
+        [
+          "ace:ms0:20",
+          30
+        ],
+        [
+          "ace:ms:1598",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e13_r1",
+          "ten": "Ghép Bí kíp gia truyền (Tôn+Sư+Trọng+Đạo + 15 Hoa hồng)",
+          "can": [
+            [
+              "ace:ms:1599",
+              1
+            ],
+            [
+              "ace:ms:1600",
+              1
+            ],
+            [
+              "ace:ms:1601",
+              1
+            ],
+            [
+              "ace:ms:1602",
+              1
+            ],
+            [
+              "ace:ms0:20",
+              15
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1603",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Nhà giáo Việt Nam 2006",
+      "minLv": 1,
+      "desc": "Thu thập Nhất-Tự-Vi-Sư -> Thẻ Ân Sư + Thẻ Cao Đồ -> đổi 400K / 1M / 3M EXP (tối đa 50M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1289",
+          25
+        ],
+        [
+          "ace:ms:1290",
+          25
+        ],
+        [
+          "ace:ms:1291",
+          25
+        ],
+        [
+          "ace:ms:1292",
+          25
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1289",
+          25
+        ],
+        [
+          "ace:ms:1290",
+          25
+        ],
+        [
+          "ace:ms:1291",
+          25
+        ],
+        [
+          "ace:ms:1292",
+          25
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1289",
+          5
+        ],
+        [
+          "ace:ms:1290",
+          5
+        ],
+        [
+          "ace:ms:1291",
+          5
+        ],
+        [
+          "ace:ms:1292",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e14_r0",
+          "ten": "Ghép Nhất + Tự + Vi + Sư -> Thẻ Ân Sư + Thẻ Cao Đồ",
+          "can": [
+            [
+              "ace:ms:1289",
+              1
+            ],
+            [
+              "ace:ms:1290",
+              1
+            ],
+            [
+              "ace:ms:1291",
+              1
+            ],
+            [
+              "ace:ms:1292",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1293",
+              1
+            ],
+            [
+              "ace:ms:1295",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e14_r1",
+          "ten": "Đổi 1 Thẻ Ân Sư -> 400.000 EXP",
+          "can": [
+            [
+              "ace:ms:1293",
+              1
+            ]
+          ],
+          "expNhan": 400000,
+          "capKey": "e14_exp",
+          "capExp": 50000000
+        },
+        {
+          "id": "e14_r2",
+          "ten": "Đổi 2 Thẻ Ân Sư -> 1.000.000 EXP",
+          "can": [
+            [
+              "ace:ms:1293",
+              2
+            ]
+          ],
+          "expNhan": 1000000,
+          "capKey": "e14_exp",
+          "capExp": 50000000
+        },
+        {
+          "id": "e14_r3",
+          "ten": "Đổi 5 Thẻ Ân Sư -> 3.000.000 EXP",
+          "can": [
+            [
+              "ace:ms:1293",
+              5
+            ]
+          ],
+          "expNhan": 3000000,
+          "capKey": "e14_exp",
+          "capExp": 50000000
+        },
+        {
+          "id": "e14_r4",
+          "ten": "Đổi 1 Thẻ Cao Đồ -> 400.000 EXP",
+          "can": [
+            [
+              "ace:ms:1295",
+              1
+            ]
+          ],
+          "expNhan": 400000,
+          "capKey": "e14_exp",
+          "capExp": 50000000
+        },
+        {
+          "id": "e14_r5",
+          "ten": "Đổi 2 Thẻ Cao Đồ -> 1.000.000 EXP",
+          "can": [
+            [
+              "ace:ms:1295",
+              2
+            ]
+          ],
+          "expNhan": 1000000,
+          "capKey": "e14_exp",
+          "capExp": 50000000
+        },
+        {
+          "id": "e14_r6",
+          "ten": "Đổi 5 Thẻ Cao Đồ -> 3.000.000 EXP",
+          "can": [
+            [
+              "ace:ms:1295",
+              5
+            ]
+          ],
+          "expNhan": 3000000,
+          "capKey": "e14_exp",
+          "capExp": 50000000
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Giải phóng miền Nam 2007",
+      "minLv": 1,
+      "desc": "1 Công trạng lệnh (98%) + 1 Huy chương Tống Kim (2%) -> Túi quà may mắn -> Bông hoa chiến công (1.5M EXP, tối đa 50 lần/ngày).",
+      "boxDrops": [
+        [
+          "ace:ms:1411",
+          98
+        ],
+        [
+          "ace:ms:1412",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1411",
+          98
+        ],
+        [
+          "ace:ms:1412",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1411",
+          10
+        ],
+        [
+          "ace:ms:1412",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e15_r1",
+          "ten": "Đổi Túi quà may mắn (1 Công trạng lệnh + 1 Huy chương TK)",
+          "can": [
+            [
+              "ace:ms:1411",
+              1
+            ],
+            [
+              "ace:ms:1412",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1413",
+              1
+            ]
+          ],
+          "limitDay": 50
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Tết Nguyên Đán 2008",
+      "minLv": 1,
+      "desc": "Mở Túi mừng xuân -> gói Bánh chưng thường (500K), hảo hạng (1.5M), thượng hạng (2M EXP, tối đa 2 tỷ EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1652",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1652",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1653",
+          12
+        ],
+        [
+          "ace:ms:1654",
+          9
+        ],
+        [
+          "ace:ms:1655",
+          6
+        ],
+        [
+          "ace:ms:1656",
+          3
+        ],
+        [
+          "ace:ms:1660",
+          1
+        ],
+        [
+          "ace:ms:1661",
+          1
+        ],
+        [
+          "ace:ms:1652",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e16_r1",
+          "ten": "Gói Bánh chưng thường (4 Lá+3 Gạo+2 Đậu+1 Thịt + 2 vạn)",
+          "can": [
+            [
+              "ace:ms:1653",
+              4
+            ],
+            [
+              "ace:ms:1654",
+              3
+            ],
+            [
+              "ace:ms:1655",
+              2
+            ],
+            [
+              "ace:ms:1656",
+              1
+            ]
+          ],
+          "gold": 20000,
+          "nhan": [
+            [
+              "ace:ms:1664",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e16_r2",
+          "ten": "Gói Bánh chưng hảo hạng (4 Lá+3 Gạo+2 Đậu+1 Thịt + 1 BQ Hảo hạng)",
+          "can": [
+            [
+              "ace:ms:1653",
+              4
+            ],
+            [
+              "ace:ms:1654",
+              3
+            ],
+            [
+              "ace:ms:1655",
+              2
+            ],
+            [
+              "ace:ms:1656",
+              1
+            ],
+            [
+              "ace:ms:1661",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1663",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e16_r3",
+          "ten": "Gói Bánh chưng thượng hạng (4 Lá+3 Gạo+2 Đậu+1 Thịt + 1 BQ Thượng hạng)",
+          "can": [
+            [
+              "ace:ms:1653",
+              4
+            ],
+            [
+              "ace:ms:1654",
+              3
+            ],
+            [
+              "ace:ms:1655",
+              2
+            ],
+            [
+              "ace:ms:1656",
+              1
+            ],
+            [
+              "ace:ms:1660",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1662",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Triệu Hồi Mãnh Tướng 2007",
+      "minLv": 1,
+      "desc": "Nâng cấp 5 Võ Lâm Mật Thư -> Mộc (30%) -> Đồng (25%) -> Ngân (50%) -> Kim (90%) -> Ngọc Bài (100%). Thất bại hoàn lại 1 nguyên liệu.",
+      "boxDrops": [
+        [
+          "ace:ms:1477",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1477",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1477",
+          25
+        ],
+        [
+          "ace:ms:1478",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e17_r1",
+          "ten": "Nâng Mộc Bài (5 Mật Thư + 5K lượng · 30%)",
+          "can": [
+            [
+              "ace:ms:1477",
+              5
+            ]
+          ],
+          "gold": 5000,
+          "nhan": [
+            [
+              "ace:ms:1478",
+              1
+            ]
+          ],
+          "rate": 30,
+          "failKeep": [
+            "ace:ms:1477",
+            1
+          ]
+        },
+        {
+          "id": "e17_r2",
+          "ten": "Nâng Đồng Bài (5 Mộc Bài + 1 vạn · 25%)",
+          "can": [
+            [
+              "ace:ms:1478",
+              5
+            ]
+          ],
+          "gold": 10000,
+          "nhan": [
+            [
+              "ace:ms:1479",
+              1
+            ]
+          ],
+          "rate": 25,
+          "failKeep": [
+            "ace:ms:1478",
+            1
+          ]
+        },
+        {
+          "id": "e17_r3",
+          "ten": "Nâng Ngân Bài (5 Đồng Bài + 2 vạn · 50%)",
+          "can": [
+            [
+              "ace:ms:1479",
+              5
+            ]
+          ],
+          "gold": 20000,
+          "nhan": [
+            [
+              "ace:ms:1480",
+              1
+            ]
+          ],
+          "rate": 50,
+          "failKeep": [
+            "ace:ms:1479",
+            1
+          ]
+        },
+        {
+          "id": "e17_r4",
+          "ten": "Nâng Kim Bài (5 Ngân Bài + 3 vạn · 90%)",
+          "can": [
+            [
+              "ace:ms:1480",
+              5
+            ]
+          ],
+          "gold": 30000,
+          "nhan": [
+            [
+              "ace:ms:1481",
+              1
+            ]
+          ],
+          "rate": 90,
+          "failKeep": [
+            "ace:ms:1480",
+            1
+          ]
+        },
+        {
+          "id": "e17_r5",
+          "ten": "Nâng Ngọc Bài (5 Kim Bài + 100 vạn · 100%)",
+          "can": [
+            [
+              "ace:ms:1481",
+              5
+            ]
+          ],
+          "gold": 1000000,
+          "nhan": [
+            [
+              "ace:ms:1482",
+              1
+            ]
+          ],
+          "rate": 100
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Quốc Khánh 2009",
+      "minLv": 1,
+      "desc": "Mũ tai bèo (96%), Huyền Tinh 2 (2%), Thủy Tinh (2%) -> Mũ hòa bình (1M) -> nâng Mũ tự do (15M) / Mũ hạnh phúc (30M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:2097",
+          96
+        ],
+        [
+          "ace:ms:147",
+          2
+        ],
+        [
+          "ace:qk:238",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:2097",
+          96
+        ],
+        [
+          "ace:ms:147",
+          2
+        ],
+        [
+          "ace:qk:238",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:2097",
+          15
+        ],
+        [
+          "ace:ms:147",
+          3
+        ],
+        [
+          "ace:qk:238",
+          3
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e18_r1",
+          "ten": "Ghép Mũ hòa bình (5 Mũ tai bèo + 1 HT2 + 6 vạn)",
+          "can": [
+            [
+              "ace:ms:2097",
+              5
+            ],
+            [
+              "ace:ms:147",
+              1
+            ]
+          ],
+          "gold": 60000,
+          "nhan": [
+            [
+              "ace:ms:2098",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e18_r2",
+          "ten": "Nâng Mũ (1 Mũ hòa bình + 1 Thủy Tinh -> 95% Tự do / 5% Hạnh phúc)",
+          "can": [
+            [
+              "ace:ms:2098",
+              1
+            ],
+            [
+              "ace:qk:238",
+              1
+            ]
+          ],
+          "nhanRand": [
+            [
+              "ace:ms:2099",
+              95
+            ],
+            [
+              "ace:ms:2100",
+              5
+            ]
+          ]
+        },
+        {
+          "id": "e18_r3",
+          "ten": "Nâng Mũ hạnh phúc (1 Mũ hòa bình + 2 Thủy Tinh -> 100%)",
+          "can": [
+            [
+              "ace:ms:2098",
+              1
+            ],
+            [
+              "ace:qk:238",
+              2
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:2100",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Tết Dương lịch 2009 - Phúc Lộc Thọ",
+      "minLv": 1,
+      "desc": "Mở Lam/Hồng Bảo Rương gom Phúc-Lộc-Thọ + Lục Bảo Châu -> Thịnh Vượng Hồng Bao (1M) / Phát Tài Hồng Bao (3M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1884",
+          49
+        ],
+        [
+          "ace:ms:1885",
+          49
+        ],
+        [
+          "ace:ms:1891",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1884",
+          49
+        ],
+        [
+          "ace:ms:1885",
+          49
+        ],
+        [
+          "ace:ms:1891",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1912",
+          6
+        ],
+        [
+          "ace:ms:1913",
+          6
+        ],
+        [
+          "ace:ms:1914",
+          6
+        ],
+        [
+          "ace:ms:1891",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e19_r1",
+          "ten": "Đổi Thịnh Vượng Hồng Bao (3 Phúc+3 Lộc+3 Thọ + 8 vạn)",
+          "can": [
+            [
+              "ace:ms:1912",
+              3
+            ],
+            [
+              "ace:ms:1913",
+              3
+            ],
+            [
+              "ace:ms:1914",
+              3
+            ]
+          ],
+          "gold": 80000,
+          "nhan": [
+            [
+              "ace:ms:1892",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e19_r2",
+          "ten": "Đổi Phát Tài Hồng Bao (2 Phúc+2 Lộc+2 Thọ + 1 Lục Bảo Châu)",
+          "can": [
+            [
+              "ace:ms:1912",
+              2
+            ],
+            [
+              "ace:ms:1913",
+              2
+            ],
+            [
+              "ace:ms:1914",
+              2
+            ],
+            [
+              "ace:ms:1891",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1893",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Tết Nguyên Đán 2007",
+      "minLv": 1,
+      "desc": "Mở Bao lì xì lấy Pháo tiểu/trung/đại -> ghép Phong pháo nhận 150K đến 30M EXP (tối đa 500M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1350",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1350",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1351",
+          20
+        ],
+        [
+          "ace:ms:1352",
+          15
+        ],
+        [
+          "ace:ms:1353",
+          10
+        ],
+        [
+          "ace:ms:1350",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e20_r1",
+          "ten": "3 Pháo tiểu -> 1 Pháo trung (50%, xịt mất 1)",
+          "can": [
+            [
+              "ace:ms:1351",
+              3
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1352",
+              1
+            ]
+          ],
+          "rate": 50,
+          "failKeep": [
+            "ace:ms:1351",
+            2
+          ]
+        },
+        {
+          "id": "e20_r2",
+          "ten": "10 Pháo tiểu + 2 Pháo trung + 1K -> Phong pháo tiểu (20% ĐB)",
+          "can": [
+            [
+              "ace:ms:1351",
+              10
+            ],
+            [
+              "ace:ms:1352",
+              2
+            ]
+          ],
+          "gold": 1000,
+          "nhanRand": [
+            [
+              "ace:ms:1354",
+              20
+            ],
+            [
+              "ace:ms:1357",
+              80
+            ]
+          ]
+        },
+        {
+          "id": "e20_r3",
+          "ten": "3 Pháo trung -> 1 Pháo đại (50%, xịt mất 1)",
+          "can": [
+            [
+              "ace:ms:1352",
+              3
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1353",
+              1
+            ]
+          ],
+          "rate": 50,
+          "failKeep": [
+            "ace:ms:1352",
+            2
+          ]
+        },
+        {
+          "id": "e20_r4",
+          "ten": "10 Pháo trung + 2 Pháo đại + 3K -> Phong pháo trung (20% ĐB)",
+          "can": [
+            [
+              "ace:ms:1352",
+              10
+            ],
+            [
+              "ace:ms:1353",
+              2
+            ]
+          ],
+          "gold": 3000,
+          "nhanRand": [
+            [
+              "ace:ms:1355",
+              20
+            ],
+            [
+              "ace:ms:1358",
+              80
+            ]
+          ]
+        },
+        {
+          "id": "e20_r5",
+          "ten": "100 Pháo đại + 5K -> Phong pháo đại (15% ĐB 30M EXP)",
+          "can": [
+            [
+              "ace:ms:1353",
+              100
+            ]
+          ],
+          "gold": 5000,
+          "nhanRand": [
+            [
+              "ace:ms:1356",
+              15
+            ],
+            [
+              "ace:ms:1359",
+              85
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Giáng Sinh 2007",
+      "minLv": 1,
+      "desc": "Mở Hộp quà giáng sinh lấy 5 Băng Tinh + Ngũ Sắc Băng Tinh -> ghép Hoàng / Tử / Lục Tuyết Nhân (1M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1627",
+          98
+        ],
+        [
+          "ace:ms:1633",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1627",
+          98
+        ],
+        [
+          "ace:ms:1633",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1628",
+          4
+        ],
+        [
+          "ace:ms:1629",
+          6
+        ],
+        [
+          "ace:ms:1630",
+          8
+        ],
+        [
+          "ace:ms:1631",
+          10
+        ],
+        [
+          "ace:ms:1632",
+          12
+        ],
+        [
+          "ace:ms:1633",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e21_r1",
+          "ten": "Ghép Hoàng Tuyết Nhân (2K+3M+4Thủy+5Hỏa+6Thổ + 1 Ngũ Sắc)",
+          "can": [
+            [
+              "ace:ms:1628",
+              2
+            ],
+            [
+              "ace:ms:1629",
+              3
+            ],
+            [
+              "ace:ms:1630",
+              4
+            ],
+            [
+              "ace:ms:1631",
+              5
+            ],
+            [
+              "ace:ms:1632",
+              6
+            ],
+            [
+              "ace:ms:1633",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1634",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e21_r2",
+          "ten": "Ghép Tử Tuyết Nhân (2K+3M+4Thủy+5Hỏa+6Thổ)",
+          "can": [
+            [
+              "ace:ms:1628",
+              2
+            ],
+            [
+              "ace:ms:1629",
+              3
+            ],
+            [
+              "ace:ms:1630",
+              4
+            ],
+            [
+              "ace:ms:1631",
+              5
+            ],
+            [
+              "ace:ms:1632",
+              6
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1635",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e21_r3",
+          "ten": "Ghép Lục Tuyết Nhân (2K+3M+4Thủy+5Hỏa+6Thổ + 10 vạn)",
+          "can": [
+            [
+              "ace:ms:1628",
+              2
+            ],
+            [
+              "ace:ms:1629",
+              3
+            ],
+            [
+              "ace:ms:1630",
+              4
+            ],
+            [
+              "ace:ms:1631",
+              5
+            ],
+            [
+              "ace:ms:1632",
+              6
+            ]
+          ],
+          "gold": 100000,
+          "nhan": [
+            [
+              "ace:ms:1636",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Quốc tế Phụ nữ 8/3/2008",
+      "minLv": 1,
+      "desc": "Thu thập Cành hoa hồng (50%) / Cành hoa cúc (50%) -> gói Bó hoa hồng (0.1% cấp) / Bó hoa cúc (1M / 1.5M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1679",
+          50
+        ],
+        [
+          "ace:ms:1680",
+          50
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1679",
+          50
+        ],
+        [
+          "ace:ms:1680",
+          50
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1679",
+          20
+        ],
+        [
+          "ace:ms:1680",
+          20
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e22_r1",
+          "ten": "Gói Bó hoa hồng (10 Cành hoa hồng + 10 vạn)",
+          "can": [
+            [
+              "ace:ms:1679",
+              10
+            ]
+          ],
+          "gold": 100000,
+          "nhan": [
+            [
+              "ace:ms:1681",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e22_r2",
+          "ten": "Gói Bó hoa cúc (10 Cành hoa cúc + 5 vạn)",
+          "can": [
+            [
+              "ace:ms:1680",
+              10
+            ]
+          ],
+          "gold": 50000,
+          "nhan": [
+            [
+              "ace:ms:1682",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Giải phóng miền Nam 2009",
+      "minLv": 1,
+      "desc": "Mở Túi mừng chiến thắng -> 2 Bao gạo + 3 Nước tinh khiết + 1 Men rượu + 3 vạn -> Bầu rượu (1.5M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:2009",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:2009",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:2010",
+          6
+        ],
+        [
+          "ace:ms:2011",
+          9
+        ],
+        [
+          "ace:ms:2012",
+          3
+        ],
+        [
+          "ace:ms:2009",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e23_r1",
+          "ten": "Nấu Bầu rượu (2 Bao gạo + 3 Nước + 1 Men + 3 vạn)",
+          "can": [
+            [
+              "ace:ms:2010",
+              2
+            ],
+            [
+              "ace:ms:2011",
+              3
+            ],
+            [
+              "ace:ms:2012",
+              1
+            ]
+          ],
+          "gold": 30000,
+          "nhan": [
+            [
+              "ace:ms:2013",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Trung Thu 2006",
+      "minLv": 1,
+      "desc": "Mở Hộp vật liệu lồng đèn gom đủ 8 món + 5.000 lượng -> Lồng đèn kéo quân (x2 EXP 60 phút).",
+      "boxDrops": [
+        [
+          "ace:ms:1220",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1220",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1221",
+          2
+        ],
+        [
+          "ace:ms:1222",
+          2
+        ],
+        [
+          "ace:ms:1223",
+          2
+        ],
+        [
+          "ace:ms:1224",
+          2
+        ],
+        [
+          "ace:ms:1225",
+          2
+        ],
+        [
+          "ace:ms:1226",
+          2
+        ],
+        [
+          "ace:ms:1227",
+          2
+        ],
+        [
+          "ace:ms:1228",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e24_r1",
+          "ten": "Ghép Lồng đèn kéo quân (đủ 8 vật liệu + 5K lượng -> x2 EXP 60p)",
+          "can": [
+            [
+              "ace:ms:1221",
+              1
+            ],
+            [
+              "ace:ms:1222",
+              1
+            ],
+            [
+              "ace:ms:1223",
+              1
+            ],
+            [
+              "ace:ms:1224",
+              1
+            ],
+            [
+              "ace:ms:1225",
+              1
+            ],
+            [
+              "ace:ms:1226",
+              1
+            ],
+            [
+              "ace:ms:1227",
+              1
+            ],
+            [
+              "ace:ms:1228",
+              1
+            ]
+          ],
+          "gold": 5000,
+          "nhan": [
+            [
+              "ace:ms:1246",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Giáng Sinh 2006",
+      "minLv": 1,
+      "desc": "Mở Hộp quà giáng sinh 2006 -> ghép 3 loại Người Tuyết thường (1322/1323/1324) nhận x2 EXP 30p / 60p / 60p toàn đội.",
+      "boxDrops": [
+        [
+          "ace:ms:1311",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1311",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1312",
+          15
+        ],
+        [
+          "ace:ms:1314",
+          6
+        ],
+        [
+          "ace:ms:1313",
+          3
+        ],
+        [
+          "ace:ms:1315",
+          3
+        ],
+        [
+          "ace:ms:1316",
+          2
+        ],
+        [
+          "ace:ms:1317",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e25_r1",
+          "ten": "Người Tuyết Khăn Xanh (5 Tuyết+2 Thông+1 Cà rốt+1 Nón+1 Khăn xanh -> x2 30p)",
+          "can": [
+            [
+              "ace:ms:1312",
+              5
+            ],
+            [
+              "ace:ms:1314",
+              2
+            ],
+            [
+              "ace:ms:1313",
+              1
+            ],
+            [
+              "ace:ms:1315",
+              1
+            ],
+            [
+              "ace:ms:1316",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1322",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e25_r2",
+          "ten": "Người Tuyết Khăn Đỏ (5 Tuyết+2 Thông+1 Cà rốt+1 Nón+1 Khăn đỏ -> x2 60p)",
+          "can": [
+            [
+              "ace:ms:1312",
+              5
+            ],
+            [
+              "ace:ms:1314",
+              2
+            ],
+            [
+              "ace:ms:1313",
+              1
+            ],
+            [
+              "ace:ms:1315",
+              1
+            ],
+            [
+              "ace:ms:1317",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1323",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e25_r3",
+          "ten": "Người Tuyết Thường (5 Tuyết+2 Thông+1 Cà rốt+1 Nón -> x2 60p toàn đội)",
+          "can": [
+            [
+              "ace:ms:1312",
+              5
+            ],
+            [
+              "ace:ms:1314",
+              2
+            ],
+            [
+              "ace:ms:1313",
+              1
+            ],
+            [
+              "ace:ms:1315",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1324",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Trung Thu 2008",
+      "minLv": 1,
+      "desc": "Mở Hộp Vân Du / Tiên Vũ gom 4 loại Lồng đèn x2 + HT2 / Phúc Duyên Lộ / Nến -> Bánh 500K / 1M / 3M EXP.",
+      "boxDrops": [
+        [
+          "ace:ms:1794",
+          47
+        ],
+        [
+          "ace:ms:1795",
+          47
+        ],
+        [
+          "ace:ms:147",
+          2
+        ],
+        [
+          "ace:ms:122",
+          2
+        ],
+        [
+          "ace:ms:1800",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1794",
+          47
+        ],
+        [
+          "ace:ms:1795",
+          47
+        ],
+        [
+          "ace:ms:147",
+          2
+        ],
+        [
+          "ace:ms:122",
+          2
+        ],
+        [
+          "ace:ms:1800",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1796",
+          6
+        ],
+        [
+          "ace:ms:1797",
+          6
+        ],
+        [
+          "ace:ms:1798",
+          6
+        ],
+        [
+          "ace:ms:1799",
+          6
+        ],
+        [
+          "ace:ms:147",
+          2
+        ],
+        [
+          "ace:ms:122",
+          2
+        ],
+        [
+          "ace:ms:1800",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e26_r1",
+          "ten": "Làm Bánh Vọng Nguyệt (4 Lồng đèn x2 + 1 HT2 -> 500K EXP)",
+          "can": [
+            [
+              "ace:ms:1796",
+              2
+            ],
+            [
+              "ace:ms:1797",
+              2
+            ],
+            [
+              "ace:ms:1798",
+              2
+            ],
+            [
+              "ace:ms:1799",
+              2
+            ],
+            [
+              "ace:ms:147",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1801",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e26_r2",
+          "ten": "Làm Bánh Kiến Nguyệt (4 Lồng đèn x2 + 1 Phúc Duyên Lộ + 3 vạn -> 1M EXP)",
+          "can": [
+            [
+              "ace:ms:1796",
+              2
+            ],
+            [
+              "ace:ms:1797",
+              2
+            ],
+            [
+              "ace:ms:1798",
+              2
+            ],
+            [
+              "ace:ms:1799",
+              2
+            ],
+            [
+              "ace:ms:122",
+              1
+            ]
+          ],
+          "gold": 30000,
+          "nhan": [
+            [
+              "ace:ms:1802",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e26_r3",
+          "ten": "Làm Bánh Thưởng Nguyệt (4 Lồng đèn x2 + 1 Nến -> 3M EXP)",
+          "can": [
+            [
+              "ace:ms:1796",
+              2
+            ],
+            [
+              "ace:ms:1797",
+              2
+            ],
+            [
+              "ace:ms:1798",
+              2
+            ],
+            [
+              "ace:ms:1799",
+              2
+            ],
+            [
+              "ace:ms:1800",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1803",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Sinh nhật Võ Lâm 4 tuổi 2009",
+      "minLv": 1,
+      "desc": "Mở Thiên Tứ Bảo Rương lấy Hùng-Bá-Thiên-Hạ + 1 Đồng Cổ -> Tân Bản Cổ (1.5M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:2061",
+          98
+        ],
+        [
+          "ace:ms:2067",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:2061",
+          98
+        ],
+        [
+          "ace:ms:2067",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:2062",
+          3
+        ],
+        [
+          "ace:ms:2063",
+          3
+        ],
+        [
+          "ace:ms:2064",
+          3
+        ],
+        [
+          "ace:ms:2065",
+          3
+        ],
+        [
+          "ace:ms:2067",
+          3
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e27_r1",
+          "ten": "Ghép Tân Bản Cổ (Hùng+Bá+Thiên+Hạ + 1 Đồng Cổ -> 1.5M EXP)",
+          "can": [
+            [
+              "ace:ms:2062",
+              1
+            ],
+            [
+              "ace:ms:2063",
+              1
+            ],
+            [
+              "ace:ms:2064",
+              1
+            ],
+            [
+              "ace:ms:2065",
+              1
+            ],
+            [
+              "ace:ms:2067",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:2068",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Giáng Sinh 2008",
+      "minLv": 1,
+      "desc": "Mở Hộp Quà Xanh/Đỏ + Phúc Duyên Tinh Thạch -> Bánh Kem Dâu (500K EXP) / Bánh Kem Socola (1M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1841",
+          49
+        ],
+        [
+          "ace:ms:1842",
+          49
+        ],
+        [
+          "ace:ms:1835",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1841",
+          49
+        ],
+        [
+          "ace:ms:1842",
+          49
+        ],
+        [
+          "ace:ms:1835",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1843",
+          5
+        ],
+        [
+          "ace:ms:1844",
+          5
+        ],
+        [
+          "ace:ms:1845",
+          5
+        ],
+        [
+          "ace:ms:1846",
+          5
+        ],
+        [
+          "ace:ms:1847",
+          5
+        ],
+        [
+          "ace:ms:1835",
+          6
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e28_r1",
+          "ten": "Làm Bánh Kem Dâu (3 Nến+3 Chuông+3 Vớ+3 Thiệp+3 PDTT+2 vạn)",
+          "can": [
+            [
+              "ace:ms:1843",
+              3
+            ],
+            [
+              "ace:ms:1844",
+              3
+            ],
+            [
+              "ace:ms:1845",
+              3
+            ],
+            [
+              "ace:ms:1846",
+              3
+            ],
+            [
+              "ace:ms:1835",
+              3
+            ]
+          ],
+          "gold": 20000,
+          "nhan": [
+            [
+              "ace:ms:1848",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e28_r2",
+          "ten": "Làm Bánh Kem Socola (1 Nến+1 Chuông+1 Vớ+1 Thiệp+3 Sao+3 PDTT+2 vạn)",
+          "can": [
+            [
+              "ace:ms:1843",
+              1
+            ],
+            [
+              "ace:ms:1844",
+              1
+            ],
+            [
+              "ace:ms:1845",
+              1
+            ],
+            [
+              "ace:ms:1846",
+              1
+            ],
+            [
+              "ace:ms:1847",
+              3
+            ],
+            [
+              "ace:ms:1835",
+              3
+            ]
+          ],
+          "gold": 20000,
+          "nhan": [
+            [
+              "ace:ms:1849",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Lễ Tình Nhân 2008",
+      "minLv": 1,
+      "desc": "Khăn Uyên Ương (50%) / Hồ điệp trâm (50%) -> đổi tại Lễ Quan: 1 món = 990K EXP, 10 món = 9.990.000 EXP.",
+      "boxDrops": [
+        [
+          "ace:ms:1666",
+          50
+        ],
+        [
+          "ace:ms:1667",
+          50
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1666",
+          50
+        ],
+        [
+          "ace:ms:1667",
+          50
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1666",
+          12
+        ],
+        [
+          "ace:ms:1667",
+          12
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e29_r1",
+          "ten": "Đổi 1 Khăn Uyên Ương -> 990.000 EXP",
+          "can": [
+            [
+              "ace:ms:1666",
+              1
+            ]
+          ],
+          "expNhan": 990000
+        },
+        {
+          "id": "e29_r2",
+          "ten": "Đổi 10 Khăn Uyên Ương -> 9.990.000 EXP",
+          "can": [
+            [
+              "ace:ms:1666",
+              10
+            ]
+          ],
+          "expNhan": 9990000
+        },
+        {
+          "id": "e29_r3",
+          "ten": "Đổi 1 Hồ điệp trâm -> 990.000 EXP",
+          "can": [
+            [
+              "ace:ms:1667",
+              1
+            ]
+          ],
+          "expNhan": 990000
+        },
+        {
+          "id": "e29_r4",
+          "ten": "Đổi 10 Hồ điệp trâm -> 9.990.000 EXP",
+          "can": [
+            [
+              "ace:ms:1667",
+              10
+            ]
+          ],
+          "expNhan": 9990000
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Phong Hỏa Anh Hùng Lệnh 2007",
+      "minLv": 1,
+      "desc": "Lệnh bài Hàn thiết lưu trữ (98%) / Địch Quốc Mật Hàm (2%) -> đổi Lệnh bài vinh dự Hàn thiết (+10 điểm Vinh dự/lệnh).",
+      "boxDrops": [
+        [
+          "ace:ev:e30_luu",
+          98
+        ],
+        [
+          "ace:qk:1121",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e30_luu",
+          98
+        ],
+        [
+          "ace:qk:1121",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e30_luu",
+          25
+        ],
+        [
+          "ace:qk:1121",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e30_r0",
+          "ten": "Đổi 1 Địch Quốc Mật Hàm -> 25 Lệnh bài Hàn thiết lưu trữ",
+          "can": [
+            [
+              "ace:qk:1121",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ev:e30_luu",
+              25
+            ]
+          ]
+        },
+        {
+          "id": "e30_r1",
+          "ten": "Đổi 1 Lệnh bài lưu trữ -> 1 Lệnh bài vinh dự Hàn thiết",
+          "can": [
+            [
+              "ace:ev:e30_luu",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1257",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e30_r2",
+          "ten": "Đổi 5 Lệnh bài lưu trữ -> 5 Lệnh bài vinh dự Hàn thiết",
+          "can": [
+            [
+              "ace:ev:e30_luu",
+              5
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1257",
+              5
+            ]
+          ]
+        },
+        {
+          "id": "e30_r3",
+          "ten": "Đổi 10 Lệnh bài lưu trữ -> 10 Lệnh bài vinh dự Hàn thiết",
+          "can": [
+            [
+              "ace:ev:e30_luu",
+              10
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1257",
+              10
+            ]
+          ]
+        },
+        {
+          "id": "e30_r4",
+          "ten": "Đổi 25 Lệnh bài lưu trữ -> 25 Lệnh bài vinh dự Hàn thiết",
+          "can": [
+            [
+              "ace:ev:e30_luu",
+              25
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1257",
+              25
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Hàn thực 2007 - Bánh chay",
+      "minLv": 50,
+      "desc": "Săn Túi hàng hóa -> đổi Bao nguyên liệu (20 túi + 10 vạn) -> nấu Bánh chay nhận 300K / 500K / 800K EXP (tối đa 300M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1393",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1393",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1393",
+          40
+        ],
+        [
+          "ace:ms:1394",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e31_r1",
+          "ten": "Đổi Bao nguyên liệu (20 Túi hàng hóa + 10 vạn lượng)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1393",
+              20
+            ]
+          ],
+          "gold": 100000,
+          "nhan": [
+            [
+              "ace:ms:1394",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Kỷ niệm Kiếm Hiệp 3 năm - Đào Vạn Thọ",
+      "minLv": 80,
+      "desc": "Cấp 80+: Thu thập Bột gạo (40%), Đường cát (40%), Đậu xanh (10%), Táo đỏ (10%) -> làm Đào Vạn Thọ nhận 3M EXP (tối đa 3 lần/ngày, 100M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1175",
+          40
+        ],
+        [
+          "ace:ms:1176",
+          40
+        ],
+        [
+          "ace:ms:1177",
+          10
+        ],
+        [
+          "ace:ms:1178",
+          10
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1175",
+          40
+        ],
+        [
+          "ace:ms:1176",
+          40
+        ],
+        [
+          "ace:ms:1177",
+          10
+        ],
+        [
+          "ace:ms:1178",
+          10
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1175",
+          10
+        ],
+        [
+          "ace:ms:1176",
+          10
+        ],
+        [
+          "ace:ms:1177",
+          3
+        ],
+        [
+          "ace:ms:1178",
+          3
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e32_r1",
+          "ten": "Làm Đào vạn thọ đậu xanh (2 Bột + 2 Đường + 1 Đậu xanh)",
+          "minLv": 80,
+          "can": [
+            [
+              "ace:ms:1175",
+              2
+            ],
+            [
+              "ace:ms:1176",
+              2
+            ],
+            [
+              "ace:ms:1177",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1179",
+              1
+            ]
+          ],
+          "limitDay": 3
+        },
+        {
+          "id": "e32_r2",
+          "ten": "Làm Đào vạn thọ nhân táo (2 Bột + 2 Đường + 1 Táo đỏ)",
+          "minLv": 80,
+          "can": [
+            [
+              "ace:ms:1175",
+              2
+            ],
+            [
+              "ace:ms:1176",
+              2
+            ],
+            [
+              "ace:ms:1178",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:1180",
+              1
+            ]
+          ],
+          "limitDay": 3
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Tết 2008 - Hái lộc đầu xuân",
+      "minLv": 50,
+      "desc": "Thu thập bộ chữ Phúc - Lộc - Thọ + 9.999 lượng -> treo bộ chữ nhận 500K–2M EXP + Phúc Duyên Trung (75%) / Đại (20%) / Tiên Thảo Lộ (5%), tối đa 20 lần/ngày.",
+      "boxDrops": [
+        [
+          "ace:ms:1657",
+          34
+        ],
+        [
+          "ace:ms:1658",
+          33
+        ],
+        [
+          "ace:ms:1659",
+          33
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1657",
+          34
+        ],
+        [
+          "ace:ms:1658",
+          33
+        ],
+        [
+          "ace:ms:1659",
+          33
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1657",
+          5
+        ],
+        [
+          "ace:ms:1658",
+          5
+        ],
+        [
+          "ace:ms:1659",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e33_r1",
+          "ten": "Treo bộ Phúc-Lộc-Thọ (1 Phúc+1 Lộc+1 Thọ + 9.999 lượng -> EXP + Quà)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1657",
+              1
+            ],
+            [
+              "ace:ms:1658",
+              1
+            ],
+            [
+              "ace:ms:1659",
+              1
+            ]
+          ],
+          "gold": 9999,
+          "expNhan": 1000000,
+          "limitDay": 20,
+          "nhanRand": [
+            [
+              "ace:ms:123",
+              75
+            ],
+            [
+              "ace:ms:124",
+              20
+            ],
+            [
+              "ace:ms:71",
+              5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Bắc Đẩu luyện đan 2008",
+      "minLv": 50,
+      "desc": "Săn Bắc Đẩu Truyền Công Thuật (50%) & Thất Tinh Thảo (50%) -> luyện Bạch Chân Đơn nhận 1.000.000 EXP.",
+      "boxDrops": [
+        [
+          "ace:ms:1672",
+          50
+        ],
+        [
+          "ace:ms:1673",
+          50
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1672",
+          50
+        ],
+        [
+          "ace:ms:1673",
+          50
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1672",
+          10
+        ],
+        [
+          "ace:ms:1673",
+          10
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e34_r1",
+          "ten": "Luyện Bạch Chân Đơn (1 Truyền Công Thuật + 1 Thất Tinh Thảo)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1672",
+              1
+            ],
+            [
+              "ace:ms:1673",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:30572",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Tây Sơn Cư 10 năm 2005",
+      "minLv": 50,
+      "desc": "Sự kiện kỷ niệm 10 năm Tây Sơn Cư: nhân vật cấp 50+ nhận trực tiếp quà kỷ niệm 500.000 EXP (1 lần duy nhất).",
+      "boxDrops": [
+        [
+          "ace:ms:11",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:11",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:11",
+          1
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e35_r1",
+          "ten": "Nhận quà kỷ niệm Tây Sơn Cư (+500.000 EXP · 1 lần)",
+          "minLv": 50,
+          "expNhan": 500000,
+          "limitTotal": 1
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "30/4/2008 - Lá cờ chiến thắng",
+      "minLv": 50,
+      "desc": "Thu thập 4 loại Mảnh cờ (50% / 30% / 15% / 5%) -> ghép Lá cờ chiến thắng (+3 vạn lượng) nhận 2.000.000 EXP.",
+      "boxDrops": [
+        [
+          "ace:ms:1735",
+          50
+        ],
+        [
+          "ace:ms:1736",
+          30
+        ],
+        [
+          "ace:ms:1737",
+          15
+        ],
+        [
+          "ace:ms:1738",
+          5
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1735",
+          50
+        ],
+        [
+          "ace:ms:1736",
+          30
+        ],
+        [
+          "ace:ms:1737",
+          15
+        ],
+        [
+          "ace:ms:1738",
+          5
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1735",
+          20
+        ],
+        [
+          "ace:ms:1736",
+          12
+        ],
+        [
+          "ace:ms:1737",
+          6
+        ],
+        [
+          "ace:ms:1738",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e36_r1",
+          "ten": "Ghép Lá cờ chiến thắng (10 Mảnh 1 + 6 Mảnh 2 + 3 Mảnh 3 + 1 Mảnh 4 + 3 vạn -> 2M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:1735",
+              10
+            ],
+            [
+              "ace:ms:1736",
+              6
+            ],
+            [
+              "ace:ms:1737",
+              3
+            ],
+            [
+              "ace:ms:1738",
+              1
+            ]
+          ],
+          "gold": 30000,
+          "expNhan": 2000000
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Quốc khánh Kiếm Hiệp 2006",
+      "minLv": 50,
+      "desc": "Nhận quà kinh nghiệm Quốc khánh 3 mốc: Mốc 1 (5M EXP), Mốc 2 (10M EXP), Mốc 3 (15M EXP) — mỗi mốc 1 lần.",
+      "boxDrops": [
+        [
+          "ace:ms:11",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:11",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:11",
+          1
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e37_r1",
+          "ten": "Nhận quà Quốc khánh đợt 1 (+5.000.000 EXP)",
+          "minLv": 50,
+          "expNhan": 5000000,
+          "limitTotal": 1
+        },
+        {
+          "id": "e37_r2",
+          "ten": "Nhận quà Quốc khánh đợt 2 (+10.000.000 EXP)",
+          "minLv": 50,
+          "expNhan": 10000000,
+          "limitTotal": 1
+        },
+        {
+          "id": "e37_r3",
+          "ten": "Nhận quà Quốc khánh đợt 3 (+15.000.000 EXP)",
+          "minLv": 50,
+          "expNhan": 15000000,
+          "limitTotal": 1
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "30/4/2009 - Chinh phục Fansipan",
+      "minLv": 50,
+      "desc": "Săn Túi thức ăn (55%), Bình nước (35%), Túi Y Tế (8%), Túi vật dụng (2%) -> nộp tích độ cao chinh phục đỉnh Fansipan 3.143m nhận EXP theo mốc (tối đa 500M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:2018",
+          55
+        ],
+        [
+          "ace:ms:2019",
+          35
+        ],
+        [
+          "ace:ms:2017",
+          8
+        ],
+        [
+          "ace:ms:2016",
+          2
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:2018",
+          55
+        ],
+        [
+          "ace:ms:2019",
+          35
+        ],
+        [
+          "ace:ms:2017",
+          8
+        ],
+        [
+          "ace:ms:2016",
+          2
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:2018",
+          20
+        ],
+        [
+          "ace:ms:2019",
+          20
+        ],
+        [
+          "ace:ms:2017",
+          5
+        ],
+        [
+          "ace:ms:2016",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e38_r1",
+          "ten": "Nộp 1 Túi thức ăn (+10m · +500K EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2018",
+              1
+            ]
+          ],
+          "evDiemNhan": 10,
+          "expNhan": 500000,
+          "capKey": "e38_exp",
+          "capExp": 500000000
+        },
+        {
+          "id": "e38_r2",
+          "ten": "Nộp 1 Bình nước (+30m · +1.5M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2019",
+              1
+            ]
+          ],
+          "evDiemNhan": 30,
+          "expNhan": 1500000,
+          "capKey": "e38_exp",
+          "capExp": 500000000
+        },
+        {
+          "id": "e38_r3",
+          "ten": "Nộp 1 Túi Y Tế (+60m · +3M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2017",
+              1
+            ]
+          ],
+          "evDiemNhan": 60,
+          "expNhan": 3000000,
+          "capKey": "e38_exp",
+          "capExp": 500000000
+        },
+        {
+          "id": "e38_r4",
+          "ten": "Nộp 1 Túi vật dụng cá nhân (+260m · +10M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2016",
+              1
+            ]
+          ],
+          "evDiemNhan": 260,
+          "expNhan": 10000000,
+          "capKey": "e38_exp",
+          "capExp": 500000000
+        },
+        {
+          "id": "e38_m1",
+          "ten": "Nhận thưởng mốc 500m (+20M EXP)",
+          "minLv": 50,
+          "evDiemCan": 500,
+          "expNhan": 20000000,
+          "limitTotal": 1
+        },
+        {
+          "id": "e38_m2",
+          "ten": "Nhận thưởng mốc 1.500m (+50M EXP)",
+          "minLv": 50,
+          "evDiemCan": 1500,
+          "expNhan": 50000000,
+          "limitTotal": 1
+        },
+        {
+          "id": "e38_m3",
+          "ten": "Nhận thưởng đỉnh Fansipan 3.143m (+150M EXP)",
+          "minLv": 50,
+          "evDiemCan": 3143,
+          "expNhan": 150000000,
+          "limitTotal": 1
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "30/4/2010 - Chiến sĩ",
+      "minLv": 50,
+      "desc": "Săn Túi Dụng Cụ -> mở lấy Hộp Kim Chỉ + Cuộn Vải -> ghép Mũ Chiến sĩ (800K EXP) & Giày Chiến sĩ (2M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:2299",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:2299",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:2299",
+          10
+        ],
+        [
+          "ace:ms:2300",
+          10
+        ],
+        [
+          "ace:ms:2301",
+          5
+        ],
+        [
+          "ace:ms:2302",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e39_r1",
+          "ten": "May Mũ Chiến sĩ (2 Hộp Kim Chỉ + 1 Cuộn Vải -> 800K EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2300",
+              2
+            ],
+            [
+              "ace:ms:2301",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:2304",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e39_r2",
+          "ten": "May Giày Chiến sĩ (2 Hộp Kim Chỉ + 1 Cuộn Vải Hảo Hạng -> 2M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2300",
+              2
+            ],
+            [
+              "ace:ms:2302",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:2305",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Ngũ Sắc Kết Tinh 2010 - Tam sắc",
+      "minLv": 50,
+      "desc": "Săn Kết Tinh Mộc / Hỏa / Thổ -> ghép Kết Tinh Tam Sắc nhận ngẫu nhiên 1M (70%) / 2M (20%) / 3M (10%) EXP (trần 8 tỷ EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:30070",
+          34
+        ],
+        [
+          "ace:ms:30072",
+          33
+        ],
+        [
+          "ace:ms:30073",
+          33
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:30070",
+          34
+        ],
+        [
+          "ace:ms:30072",
+          33
+        ],
+        [
+          "ace:ms:30073",
+          33
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:30070",
+          10
+        ],
+        [
+          "ace:ms:30072",
+          10
+        ],
+        [
+          "ace:ms:30073",
+          10
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e40_r1",
+          "ten": "Hợp thành Kết Tinh Tam Sắc (1 Mộc + 1 Hỏa + 1 Thổ)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:30070",
+              1
+            ],
+            [
+              "ace:ms:30072",
+              1
+            ],
+            [
+              "ace:ms:30073",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:30077",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "World Cup 2010 - Bóng da & Bóng Hoàng Kim",
+      "minLv": 50,
+      "desc": "Mở Túi nguyên liệu lấy Ruột cao su & Chất dẻo -> ghép Bóng da (1M EXP) hoặc thêm Vỏ bóng hoàng kim (mua 3 vạn) -> Bóng Hoàng Kim (2M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:2360",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:2360",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:2360",
+          10
+        ],
+        [
+          "ace:ms:2361",
+          5
+        ],
+        [
+          "ace:ms:2362",
+          5
+        ],
+        [
+          "ace:ms:2358",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e41_r0",
+          "ten": "Mua 1 Vỏ bóng hoàng kim (30.000 lượng)",
+          "minLv": 50,
+          "gold": 30000,
+          "nhan": [
+            [
+              "ace:ms:2358",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e41_r1",
+          "ten": "Ghép Bóng da (1 Ruột cao su + 1 Chất dẻo -> 1M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2361",
+              1
+            ],
+            [
+              "ace:ms:2362",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:2363",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e41_r2",
+          "ten": "Ghép Bóng Hoàng Kim (1 Ruột cao su + 1 Chất dẻo + 1 Vỏ bóng HK -> 2M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2361",
+              1
+            ],
+            [
+              "ace:ms:2362",
+              1
+            ],
+            [
+              "ace:ms:2358",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:2364",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Thất Thành Đại Chiến 2010 - Tiểu Tự Khung",
+      "minLv": 50,
+      "desc": "Mở Đại Hỷ (60%) / Đại Cát Bảo Hạp (30%) & Phúc Duyên Lộ Tiểu (10%) gom 4 chữ Thất-Thành-Đại-Chiến + 1 PDL Tiểu + 1 vạn -> Tiểu Tự Khung (3M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:2403",
+          60
+        ],
+        [
+          "ace:ms:2404",
+          30
+        ],
+        [
+          "ace:ms:122",
+          10
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:2403",
+          60
+        ],
+        [
+          "ace:ms:2404",
+          30
+        ],
+        [
+          "ace:ms:122",
+          10
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:2403",
+          5
+        ],
+        [
+          "ace:ms:2404",
+          5
+        ],
+        [
+          "ace:ms:2405",
+          3
+        ],
+        [
+          "ace:ms:2406",
+          3
+        ],
+        [
+          "ace:ms:2407",
+          3
+        ],
+        [
+          "ace:ms:2408",
+          3
+        ],
+        [
+          "ace:ms:122",
+          3
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e42_r1",
+          "ten": "Ghép Tiểu Tự Khung (Thất+Thành+Đại+Chiến + 1 PDL Tiểu + 1 vạn -> 3M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2405",
+              1
+            ],
+            [
+              "ace:ms:2406",
+              1
+            ],
+            [
+              "ace:ms:2407",
+              1
+            ],
+            [
+              "ace:ms:2408",
+              1
+            ],
+            [
+              "ace:ms:122",
+              1
+            ]
+          ],
+          "gold": 10000,
+          "nhan": [
+            [
+              "ace:ms:2418",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Trung thu 2010 - Lồng đèn bươm bướm",
+      "minLv": 50,
+      "desc": "Săn 3 loại bánh Trung thu (Hạt sen 45%, Đậu xanh 45%, Khoai môn 10%) -> ghép Lồng đèn bươm bướm nhận 1.000.000 EXP (tối đa 1 tỷ EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:2496",
+          45
+        ],
+        [
+          "ace:ms:2497",
+          45
+        ],
+        [
+          "ace:ms:2498",
+          10
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:2496",
+          45
+        ],
+        [
+          "ace:ms:2497",
+          45
+        ],
+        [
+          "ace:ms:2498",
+          10
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:2496",
+          5
+        ],
+        [
+          "ace:ms:2497",
+          5
+        ],
+        [
+          "ace:ms:2498",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e43_r1",
+          "ten": "Ghép Lồng đèn bươm bướm (1 Hạt sen + 1 Đậu xanh + 1 Khoai môn -> 1M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2496",
+              1
+            ],
+            [
+              "ace:ms:2497",
+              1
+            ],
+            [
+              "ace:ms:2498",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:2502",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Nhà giáo 2010 - Báo đáp ân sư",
+      "minLv": 50,
+      "desc": "Săn Đỗ Khang Tửu -> đổi Tây Hồ Long Tỉnh Trà (+500K EXP) -> kết hợp Tơ Tằm (mua 2 vạn) ghép Tơ Tằm Hương Bao (2M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:2572",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:2572",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:2572",
+          10
+        ],
+        [
+          "ace:ms:2573",
+          5
+        ],
+        [
+          "ace:ms:2574",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e44_r1",
+          "ten": "Dâng 1 Đỗ Khang Tửu -> 1 Tây Hồ Long Tỉnh Trà + 500K EXP",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2572",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:2573",
+              1
+            ]
+          ],
+          "expNhan": 500000
+        },
+        {
+          "id": "e44_r2",
+          "ten": "Mua 1 Tơ Tằm (20.000 lượng)",
+          "minLv": 50,
+          "gold": 20000,
+          "nhan": [
+            [
+              "ace:ms:2574",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e44_r3",
+          "ten": "Ghép Tơ Tằm Hương Bao (1 Trà + 1 Tơ Tằm -> 2M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:2573",
+              1
+            ],
+            [
+              "ace:ms:2574",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:2577",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Nguyên đán 2006-2007 - Quà Tân Niên",
+      "minLv": 50,
+      "desc": "Sự kiện chúc mừng năm mới dương lịch: nhận quà EXP theo 3 mức thưởng đầu năm (1M / 3M / 5M EXP, mỗi mức 1 lần).",
+      "boxDrops": [
+        [
+          "ace:ms:11",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:11",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:11",
+          1
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e45_r1",
+          "ten": "Quà Tân Niên mức 1 (+1.000.000 EXP)",
+          "minLv": 50,
+          "expNhan": 1000000,
+          "limitTotal": 1
+        },
+        {
+          "id": "e45_r2",
+          "ten": "Quà Tân Niên mức 2 (+3.000.000 EXP)",
+          "minLv": 50,
+          "expNhan": 3000000,
+          "limitTotal": 1
+        },
+        {
+          "id": "e45_r3",
+          "ten": "Quà Tân Niên mức 3 (+5.000.000 EXP)",
+          "minLv": 50,
+          "expNhan": 5000000,
+          "limitTotal": 1
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Quốc tế Lao động 2005 - Sát Thủ Huyền Giản",
+      "minLv": 50,
+      "desc": "Thu thập 5 Sát Thủ Lệnh -> hợp thành Sát Thủ Huyền Giản (gọi Boss Sát Thủ + 1.5M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:399",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:399",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:399",
+          10
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e46_r1",
+          "ten": "Hợp thành Sát Thủ Huyền Giản (5 Sát Thủ Lệnh)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ms:399",
+              5
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ev:e46_huyengian",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Trung thu 2005 - Minh Nguyệt Trấn",
+      "minLv": 1,
+      "desc": "Thu thập 8 loại nguyên liệu làm bánh -> ghép Bánh Trung thu hạt sen (200K–400K EXP) & Bánh sen trứng (500K–1.5M EXP, trần 100M EXP).",
+      "boxDrops": [
+        [
+          "ace:qk:520",
+          13
+        ],
+        [
+          "ace:qk:521",
+          13
+        ],
+        [
+          "ace:qk:522",
+          13
+        ],
+        [
+          "ace:qk:523",
+          13
+        ],
+        [
+          "ace:qk:524",
+          12
+        ],
+        [
+          "ace:qk:525",
+          12
+        ],
+        [
+          "ace:qk:526",
+          12
+        ],
+        [
+          "ace:qk:527",
+          12
+        ]
+      ],
+      "drops": [
+        [
+          "ace:qk:520",
+          13
+        ],
+        [
+          "ace:qk:521",
+          13
+        ],
+        [
+          "ace:qk:522",
+          13
+        ],
+        [
+          "ace:qk:523",
+          13
+        ],
+        [
+          "ace:qk:524",
+          12
+        ],
+        [
+          "ace:qk:525",
+          12
+        ],
+        [
+          "ace:qk:526",
+          12
+        ],
+        [
+          "ace:qk:527",
+          12
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:qk:520",
+          4
+        ],
+        [
+          "ace:qk:521",
+          4
+        ],
+        [
+          "ace:qk:522",
+          4
+        ],
+        [
+          "ace:qk:523",
+          4
+        ],
+        [
+          "ace:qk:524",
+          4
+        ],
+        [
+          "ace:qk:525",
+          4
+        ],
+        [
+          "ace:qk:526",
+          4
+        ],
+        [
+          "ace:qk:527",
+          4
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e47_r1",
+          "ten": "Làm Bánh Trung thu hạt sen (Bột mì+Đường+Bột sen+Đậu xanh)",
+          "can": [
+            [
+              "ace:qk:520",
+              1
+            ],
+            [
+              "ace:qk:521",
+              1
+            ],
+            [
+              "ace:qk:523",
+              1
+            ],
+            [
+              "ace:qk:524",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:892",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "e47_r2",
+          "ten": "Làm Bánh Trung thu sen trứng (Đủ 8 nguyên liệu -> 500K-1.5M EXP)",
+          "can": [
+            [
+              "ace:qk:520",
+              1
+            ],
+            [
+              "ace:qk:521",
+              1
+            ],
+            [
+              "ace:qk:522",
+              1
+            ],
+            [
+              "ace:qk:523",
+              1
+            ],
+            [
+              "ace:qk:524",
+              1
+            ],
+            [
+              "ace:qk:525",
+              1
+            ],
+            [
+              "ace:qk:526",
+              1
+            ],
+            [
+              "ace:qk:527",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ms:894",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "Lễ tình nhân 2006 - Lễ vật tình nhân",
+      "minLv": 50,
+      "desc": "Cấp 50+: Nhận Lễ vật tình nhân nguyên bản 2006 (1 lần duy nhất, kèm Hoa Hồng & 1M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:20",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:20",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e48_levat",
+          1
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e48_r1",
+          "ten": "Nhận Lễ vật tình nhân 2006 (1 lần duy nhất)",
+          "minLv": 50,
+          "nhan": [
+            [
+              "ace:ev:e48_levat",
+              1
+            ]
+          ],
+          "limitTotal": 1
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "Valentine 2007 - Hoa hồng",
+      "minLv": 80,
+      "desc": "Cấp 80+: Săn Hạt Hoa Hồng Nhân -> trồng & chăm sóc thu Nụ hoa (500K) / Hoa thường (1M) / Hoa đặc biệt (1.5M EXP, trần 100M EXP).",
+      "boxDrops": [
+        [
+          "ace:ms:1361",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1361",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1361",
+          10
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e49_r1",
+          "ten": "Trồng & thu hoạch Hoa hồng (1 Hạt Hoa Hồng + 1 vạn lượng)",
+          "minLv": 80,
+          "can": [
+            [
+              "ace:ms:1361",
+              1
+            ]
+          ],
+          "gold": 10000,
+          "nhanRand": [
+            [
+              "ace:ms:1364",
+              30
+            ],
+            [
+              "ace:ms:1363",
+              50
+            ],
+            [
+              "ace:ms:1362",
+              20
+            ]
+          ],
+          "limitDay": 10
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "Giáng sinh 2007 - Tìm thiếu nữ",
+      "minLv": 50,
+      "desc": "Thu thập Thiệp Băng Nhi (3 tỷ muội) -> triệu hồi Cây Noel nhận 1M EXP/lần (tối đa 10M EXP).",
+      "boxDrops": [
+        [
+          "ace:ev:e50_thiep",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e50_thiep",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e50_thiep",
+          9
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e50_r1",
+          "ten": "Gặp 3 tỷ muội & gọi Cây Noel (3 Thiệp Băng Nhi -> +1M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e50_thiep",
+              3
+            ]
+          ],
+          "expNhan": 1000000,
+          "capKey": "e50_exp",
+          "capExp": 10000000
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "30/4/2008 - Diệt sơn tặc Thiết Ngưu",
+      "minLv": 90,
+      "desc": "Cấp 90+: Săn Thiết Ngưu Lang Nha Bội -> đổi Thủy Tinh (Lam/Tử/Lục), Tinh Hồng Bảo Thạch hoặc Huyền Tinh cấp 2.",
+      "boxDrops": [
+        [
+          "ace:ms:1733",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ms:1733",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ms:1733",
+          10
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e51_r1",
+          "ten": "Đổi thưởng Diệt Sơn Tặc (3 Lang Nha Bội -> Thủy Tinh / THBT / HT2 + 2M EXP)",
+          "minLv": 90,
+          "can": [
+            [
+              "ace:ms:1733",
+              3
+            ]
+          ],
+          "expNhan": 2000000,
+          "nhanRand": [
+            [
+              "ace:qk:238",
+              25
+            ],
+            [
+              "ace:qk:239",
+              25
+            ],
+            [
+              "ace:qk:240",
+              25
+            ],
+            [
+              "ace:qk:353",
+              15
+            ],
+            [
+              "ace:ms:147",
+              10
+            ]
+          ],
+          "limitDay": 5
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "Ươm mầm may mắn 2008",
+      "minLv": 80,
+      "desc": "Cấp 80+: Săn Cây Mầm May Mắn -> trồng & thu hoạch Quả May Mắn (500K–2M EXP, tối đa 5 lần/ngày).",
+      "boxDrops": [
+        [
+          "ace:ev:e52_mam",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e52_mam",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e52_mam",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e52_r1",
+          "ten": "Trồng & thu hoạch Cây Mầm May Mắn (1 Cây Mầm -> Quả May Mắn)",
+          "minLv": 80,
+          "can": [
+            [
+              "ace:ev:e52_mam",
+              1
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ev:e52_qua",
+              1
+            ]
+          ],
+          "limitDay": 5
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "Tứ hải giai huynh đệ 2008",
+      "minLv": 50,
+      "desc": "Thu thập 8 Lệnh Bài Giao Hảo -> đổi thưởng Tứ Hải (5M / 8M / 9M / 12M EXP theo bậc).",
+      "boxDrops": [
+        [
+          "ace:ev:e53_lenhbai",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e53_lenhbai",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e53_lenhbai",
+          16
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e53_r1",
+          "ten": "Đổi 4 Lệnh Bài Giao Hảo (+5.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e53_lenhbai",
+              4
+            ]
+          ],
+          "expNhan": 5000000,
+          "limitDay": 5
+        },
+        {
+          "id": "e53_r2",
+          "ten": "Đổi đủ bộ 8 Lệnh Bài Giao Hảo (+12.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e53_lenhbai",
+              8
+            ]
+          ],
+          "expNhan": 12000000,
+          "limitDay": 3
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "Tết 2009 - Phúc Lộc Thọ (Tìm 3 vị thần)",
+      "minLv": 50,
+      "desc": "Thu thập Ấn Phúc Lộc Thọ (Phượng Tường · Lâm An · Biện Kinh) -> dâng lễ nhận 10M EXP/lần (tối đa 360M EXP).",
+      "boxDrops": [
+        [
+          "ace:ev:e54_anthan",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e54_anthan",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e54_anthan",
+          9
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e54_r1",
+          "ten": "Bái kiến 3 vị thần Phúc-Lộc-Thọ (3 Ấn -> +10.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e54_anthan",
+              3
+            ]
+          ],
+          "expNhan": 10000000,
+          "capKey": "e54_exp",
+          "capExp": 360000000
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "Valentine 2009 - Cây tình nhân",
+      "minLv": 50,
+      "desc": "Thu thập Mầm Cây Tình Nhân -> trồng & tưới nước hái hoa nhận 2.000.000 EXP/lần (tối đa 54M EXP).",
+      "boxDrops": [
+        [
+          "ace:ev:e55_cay",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e55_cay",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e55_cay",
+          5
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e55_r1",
+          "ten": "Trồng & hái hoa Cây Tình Nhân (1 Mầm -> +2.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e55_cay",
+              1
+            ]
+          ],
+          "expNhan": 2000000,
+          "capKey": "e55_exp",
+          "capExp": 54000000,
+          "limitDay": 5
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "Nhà giáo 2009 - Đố hoa đăng",
+      "minLv": 50,
+      "desc": "Thu thập Hoa Đăng Tri Thức -> giải đố hoa đăng nhận 500K EXP/đèn hoặc chuỗi 3 câu đúng nhận 3.000.000 EXP.",
+      "boxDrops": [
+        [
+          "ace:ev:e56_hoadang",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e56_hoadang",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e56_hoadang",
+          9
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e56_r1",
+          "ten": "Giải 1 Hoa Đăng (+500.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e56_hoadang",
+              1
+            ]
+          ],
+          "expNhan": 500000,
+          "limitDay": 10
+        },
+        {
+          "id": "e56_r2",
+          "ten": "Giải chuỗi 3 Hoa Đăng liên tiếp (+3.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e56_hoadang",
+              3
+            ]
+          ],
+          "expNhan": 3000000,
+          "limitDay": 3
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "Giáng sinh 2009 - Trang trí cây thông",
+      "minLv": 50,
+      "desc": "Săn Quả Táo (50%), Chuông Vàng (35%), Ngôi Sao (15%) -> trang trí cây thông Noel nhận 10M / 15M / 20M EXP.",
+      "boxDrops": [
+        [
+          "ace:ev:e57_tao",
+          50
+        ],
+        [
+          "ace:ev:e57_chuong",
+          35
+        ],
+        [
+          "ace:ev:e57_sao",
+          15
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e57_tao",
+          50
+        ],
+        [
+          "ace:ev:e57_chuong",
+          35
+        ],
+        [
+          "ace:ev:e57_sao",
+          15
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e57_tao",
+          6
+        ],
+        [
+          "ace:ev:e57_chuong",
+          4
+        ],
+        [
+          "ace:ev:e57_sao",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e57_r1",
+          "ten": "Trang trí cơ bản (2 Táo + 1 Chuông -> +10.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e57_tao",
+              2
+            ],
+            [
+              "ace:ev:e57_chuong",
+              1
+            ]
+          ],
+          "expNhan": 10000000,
+          "limitDay": 5
+        },
+        {
+          "id": "e57_r2",
+          "ten": "Trang trí hoàn hảo (2 Táo + 2 Chuông + 1 Sao -> +20.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e57_tao",
+              2
+            ],
+            [
+              "ace:ev:e57_chuong",
+              2
+            ],
+            [
+              "ace:ev:e57_sao",
+              1
+            ]
+          ],
+          "expNhan": 20000000,
+          "limitDay": 3
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "Tết 2010 - Cây mai ngày Tết",
+      "minLv": 50,
+      "desc": "Thu thập Cành Mai Vàng -> chăm sóc cây mai qua 5 giai đoạn nhận 10M / 20M / 30M EXP.",
+      "boxDrops": [
+        [
+          "ace:ev:e58_mai",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e58_mai",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e58_mai",
+          10
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e58_r1",
+          "ten": "Chăm sóc Cây Mai bậc 1 (2 Cành Mai -> +10.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e58_mai",
+              2
+            ]
+          ],
+          "expNhan": 10000000,
+          "limitDay": 5
+        },
+        {
+          "id": "e58_r2",
+          "ten": "Chăm sóc Cây Mai đại cát (5 Cành Mai -> +30.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e58_mai",
+              5
+            ]
+          ],
+          "expNhan": 30000000,
+          "limitDay": 2
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "30/4/2010 - Đơm mầm hạnh phúc",
+      "minLv": 50,
+      "desc": "Săn Mầm Thiên Tuế -> chăm cây tích điểm hạnh phúc (mỗi mầm +38 điểm + 1M EXP), đạt 304 điểm nhận thưởng đại lễ +30M EXP.",
+      "boxDrops": [
+        [
+          "ace:ev:e59_thientue",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e59_thientue",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e59_thientue",
+          8
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e59_r1",
+          "ten": "Chăm sóc Cây Thiên Tuế (1 Mầm -> +38 điểm · +1M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e59_thientue",
+              1
+            ]
+          ],
+          "evDiemNhan": 38,
+          "expNhan": 1000000
+        },
+        {
+          "id": "e59_m1",
+          "ten": "Nhận thưởng mốc 304 điểm Hạnh Phúc (+30.000.000 EXP)",
+          "minLv": 50,
+          "evDiemCan": 304,
+          "expNhan": 30000000,
+          "limitTotal": 1
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "Đả Hổ 2010 - Hoa Sen Cận",
+      "minLv": 50,
+      "desc": "Săn Hổ Phù -> đổi Hoa Sen Cận (triệu hồi Sát Huyết Lão Hổ + 20.000.000 EXP, tối đa 2 lần/ngày, 70 lần/Event).",
+      "boxDrops": [
+        [
+          "ace:ev:e60_hohuyet",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e60_hohuyet",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e60_hohuyet",
+          10
+        ],
+        [
+          "ace:ev:e60_hoasen",
+          2
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e60_r1",
+          "ten": "Đổi Hoa Sen Cận (5 Hổ Phù -> gọi Sát Huyết Lão Hổ + 20M EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e60_hohuyet",
+              5
+            ]
+          ],
+          "nhan": [
+            [
+              "ace:ev:e60_hoasen",
+              1
+            ]
+          ],
+          "limitDay": 2,
+          "limitTotal": 70
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "Thần Toán Tử 2010",
+      "minLv": 50,
+      "desc": "Thu thập Thẻ Thần Toán Tử -> vượt 10 vòng tính nhẩm (vòng thường +2M EXP, vượt 5 vòng +6M EXP, toàn thắng 10 vòng +8M EXP).",
+      "boxDrops": [
+        [
+          "ace:ev:e61_thantoan",
+          100
+        ]
+      ],
+      "drops": [
+        [
+          "ace:ev:e61_thantoan",
+          100
+        ]
+      ],
+      "testKit": [
+        [
+          "ace:ev:e61_thantoan",
+          10
+        ]
+      ],
+      "recipes": [
+        {
+          "id": "e61_r1",
+          "ten": "Vượt vòng Thần Toán Tử (1 Thẻ -> +2.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e61_thantoan",
+              1
+            ]
+          ],
+          "expNhan": 2000000,
+          "limitDay": 10
+        },
+        {
+          "id": "e61_r2",
+          "ten": "Vượt mốc 5 vòng liên tiếp (3 Thẻ -> +6.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e61_thantoan",
+              3
+            ]
+          ],
+          "expNhan": 6000000,
+          "limitDay": 3
+        },
+        {
+          "id": "e61_r3",
+          "ten": "Toàn thắng 10 vòng Thần Toán Tử (5 Thẻ -> +8.000.000 EXP)",
+          "minLv": 50,
+          "can": [
+            [
+              "ace:ev:e61_thantoan",
+              5
+            ]
+          ],
+          "expNhan": 8000000,
+          "limitDay": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1817 @@
+{
+"nguon": "JX9 script/global/mantlesystem + settings/item/004/starstone.txt, magicattrib_ge.txt; XOYO settings/item/004/magicattrib_ge.txt (天罡符 1-12), functioninfo [披风升级] [披风天罡符], billboard/desc.ini",
+"tang": [
+{
+"k": "ace:ge:1079",
+"jx": 5374,
+"ten": "Tuyệt Thế",
+"lo": 1,
+"r": [
+1.0,
+0.9,
+0.85,
+0.8,
+0.7,
+0.6,
+0.55,
+0.35,
+0.25,
+0.2
+],
+"cost": "ace:ms:4546",
+"dp": {
+"loai": "thuong",
+"r": 15,
+"ra": "ace:ge:1080"
+}
+},
+{
+"k": "ace:ge:1080",
+"jx": 5375,
+"ten": "Phá Quân",
+"lo": 2,
+"r": [
+0.5,
+0.45,
+0.425,
+0.375,
+0.325,
+0.275,
+0.25,
+0.175,
+0.125,
+0.1
+],
+"cost": "ace:ms:4546",
+"dp": {
+"loai": "thuong",
+"r": 10,
+"ra": "ace:ge:1081"
+}
+},
+{
+"k": "ace:ge:1081",
+"jx": 5376,
+"ten": "Ngạo Tuyết",
+"lo": 3,
+"r": [
+0.333333333,
+0.3,
+0.283333333,
+0.233333333,
+0.2,
+0.166666667,
+0.15,
+0.116666667,
+0.083333333,
+0.066666667
+],
+"cost": "ace:ms:4546",
+"dp": {
+"loai": "thuong",
+"r": 8,
+"ra": "ace:ge:1082"
+}
+},
+{
+"k": "ace:ge:1082",
+"jx": 5377,
+"ten": "Kình Lôi",
+"lo": 4,
+"r": [
+0.25,
+0.2,
+0.1875,
+0.175,
+0.15,
+0.1125,
+0.1,
+0.0875,
+0.0625,
+0.05
+],
+"cost": "ace:ms:4546",
+"dp": {
+"loai": "thuong",
+"r": 5,
+"ra": "ace:ge:1083"
+}
+},
+{
+"k": "ace:ge:1083",
+"jx": 5378,
+"ten": "Ngự Phong",
+"lo": 5,
+"r": [
+0.2,
+0.16,
+0.15,
+0.12,
+0.1,
+0.08,
+0.07,
+0.07,
+0.05,
+0.04
+],
+"cost": "ace:ms:4546",
+"dp": {
+"loai": "caoCap",
+"ra": "ace:ge:1087"
+}
+},
+{
+"k": "ace:ge:1087",
+"jx": 5939,
+"ten": "Vô Cực",
+"lo": 6,
+"r": [
+0.166666667,
+0.125,
+0.116666667,
+0.091666667,
+0.066666667,
+0.058333333,
+0.05,
+0.058333333,
+0.041666667,
+0.033333333
+],
+"cost": "ace:ms:4832",
+"dp": {
+"loai": "caoCap",
+"ra": "ace:ge:1113"
+}
+},
+{
+"k": "ace:ge:1113",
+"jx": 5940,
+"ten": "Tuyệt Đỉnh Vô Cực",
+"lo": 6,
+"r": [
+0.142857143,
+0.107142857,
+0.1,
+0.078571429,
+0.057142857,
+0.05,
+0.042857143,
+0.028571429,
+0.014285714,
+0.014285714
+],
+"cost": "ace:ms:4832",
+"dp": {
+"loai": "caoCap",
+"ra": "ace:pe:3485"
+}
+}
+],
+"huyenKim": {
+"ds": [
+"ace:pe:3485",
+"ace:pe:4835",
+"ace:pe:4836",
+"ace:pe:4837",
+"ace:pe:4838",
+"ace:pe:4839"
+],
+"can": [
+15,
+20,
+25,
+30,
+35
+],
+"tien": 20000000,
+"ngay": 1
+},
+"da": [
+{
+"id": 1,
+"ten": "Phác Tố Tinh Thần Thạch",
+"jx": 237,
+"k": "sorbdamage_yan_p",
+"nhan": "Triệt tiêu sát thương (Dương) +%d%%",
+"v": [
+3,
+6,
+10,
+14,
+19,
+24,
+30,
+36,
+43,
+50
+],
+"w": 1
+},
+{
+"id": 2,
+"ten": "Anh Dũng Tinh Thần Thạch",
+"jx": 269,
+"k": "anti_sorbdamage_yan_p",
+"nhan": "Gia tăng sát thương (Dương) +%d",
+"v": [
+3,
+6,
+10,
+14,
+19,
+24,
+30,
+36,
+43,
+50
+],
+"w": 1
+},
+{
+"id": 3,
+"ten": "Cường Công Tinh Thần Thạch",
+"jx": 243,
+"k": "skill_enhance",
+"nhan": "Tăng công kích kỹ năng +%d%%",
+"v": [
+20,
+36,
+60,
+84,
+108,
+132,
+156,
+180,
+204,
+228
+],
+"w": 1
+},
+{
+"id": 4,
+"ten": "Tinh Chuẩn Tinh Thần Thạch",
+"jx": 259,
+"k": "p5_gayThuong_rate",
+"nhan": "Xác suất gây thọ thương +%d%%",
+"v": [
+1,
+2,
+3,
+4,
+6,
+8,
+10,
+12,
+15,
+18
+],
+"w": 1
+},
+{
+"id": 5,
+"ten": "Cương Ngạnh Tinh Thần Thạch",
+"jx": 260,
+"k": "p5_khangThuong_rate",
+"nhan": "Kháng thọ thương +%d%%",
+"v": [
+1,
+2,
+3,
+4,
+6,
+8,
+10,
+12,
+15,
+18
+],
+"w": 1
+},
+{
+"id": 6,
+"ten": "Xuyên Thích Tinh Thần Thạch",
+"jx": 219,
+"k": "p5_thoiGianThuong_p",
+"nhan": "Thời gian gây thọ thương +%d%%",
+"v": [
+1,
+2,
+3,
+4,
+6,
+8,
+10,
+12,
+15,
+18
+],
+"w": 1
+},
+{
+"id": 7,
+"ten": "Chí Mật Tinh Thần Thạch",
+"jx": 245,
+"k": "fasthitrecover_yan_v",
+"nhan": "Thời gian phục hồi (Dương) -%d",
+"v": [
+1,
+2,
+3,
+4,
+6,
+8,
+10,
+12,
+15,
+18
+],
+"w": 1
+},
+{
+"id": 8,
+"ten": "Phá Toái Tinh Thần Thạch",
+"jx": 220,
+"k": "anti_stuntimereduce_p",
+"nhan": "Tạo thành thời gian choáng +%d%%",
+"v": [
+3,
+6,
+9,
+13,
+17,
+22,
+27,
+33,
+39,
+45
+],
+"w": 2
+},
+{
+"id": 9,
+"ten": "Viên Nhuận Tinh Thần Thạch",
+"jx": 226,
+"k": "block_rate",
+"nhan": "Xác suất hóa giải sát thương +%d%%",
+"v": [
+1,
+1,
+1,
+2,
+2,
+2,
+3,
+3,
+4,
+4
+],
+"w": 1
+},
+{
+"id": 10,
+"ten": "Kiên Cường Tinh Thần Thạch",
+"jx": 270,
+"k": "anti_block_rate",
+"nhan": "Xác suất bỏ qua hóa giải +%d%%",
+"v": [
+1,
+1,
+1,
+2,
+2,
+2,
+3,
+3,
+4,
+4
+],
+"w": 1
+},
+{
+"id": 11,
+"ten": "Đoạn Liệt Tinh Thần Thạch",
+"jx": 227,
+"k": "enhancehit_rate",
+"nhan": "Xác suất trọng kích +%d%%",
+"v": [
+1,
+2,
+2,
+3,
+3,
+4,
+4,
+5,
+5,
+6
+],
+"w": 1
+},
+{
+"id": 12,
+"ten": "ổn Cố Tinh Thần Thạch",
+"jx": 271,
+"k": "anti_enhancehit_rate",
+"nhan": "Kháng trọng kích +%d%%",
+"v": [
+1,
+2,
+2,
+3,
+3,
+4,
+4,
+5,
+5,
+6
+],
+"w": 1
+},
+{
+"id": 13,
+"ten": "Thiểm Quang Tinh Thần Thạch",
+"jx": 233,
+"k": "lifemax_yan_v",
+"nhan": "Sinh lực tối đa (Dương) +%d",
+"v": [
+780,
+952,
+1368,
+1680,
+2016,
+2392,
+2712,
+3061,
+3392,
+3681
+],
+"w": 4
+},
+{
+"id": 14,
+"ten": "Phúc Quang Tinh Thần Thạch",
+"jx": 235,
+"k": "manamax_yan_v",
+"nhan": "Nội lực tối đa (Dương) +%d",
+"v": [
+520,
+600,
+680,
+760,
+840,
+920,
+1000,
+1080,
+1160,
+1240
+],
+"w": 4
+},
+{
+"id": 15,
+"ten": "Thiểm Diệu Tinh Thần Thạch",
+"jx": 190,
+"k": "lifereplenish_p",
+"nhan": "Hiệu suất hồi sinh lực +%d%%",
+"v": [
+1,
+2,
+3,
+4,
+6,
+8,
+10,
+12,
+15,
+18
+],
+"w": 4
+},
+{
+"id": 16,
+"ten": "Hoa Lệ Tinh Thần Thạch",
+"jx": 248,
+"k": "manareplenish_p",
+"nhan": "Hiệu suất hồi nội lực +%d%%",
+"v": [
+1,
+2,
+3,
+4,
+6,
+8,
+10,
+12,
+15,
+18
+],
+"w": 4
+},
+{
+"id": 17,
+"ten": "Chí Mệnh Tinh Thần Thạch",
+"jx": 258,
+"k": "anti_poisontimereduce_p",
+"nhan": "Thời gian tạo thành trúng độc +%d%%",
+"v": [
+5,
+9,
+15,
+21,
+28,
+36,
+45,
+54,
+65,
+75
+],
+"w": 4
+},
+{
+"id": 18,
+"ten": "Quỷ Bí Tinh Thần Thạch",
+"jx": 164,
+"k": "poisonenhance_p",
+"nhan": "Rút ngắn thời gian độc phát +%d%%",
+"v": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+10,
+12
+],
+"w": 4
+},
+{
+"id": 19,
+"ten": "Tiên Lượng Tinh Thần Thạch",
+"jx": 108,
+"k": "poisontimereduce_p",
+"nhan": "Giảm thời gian trúng độc %d%%",
+"v": [
+7,
+12,
+20,
+28,
+37,
+48,
+60,
+72,
+87,
+100
+],
+"w": 4
+},
+{
+"id": 20,
+"ten": "Băng Hàn Tinh Thần Thạch",
+"jx": 161,
+"k": "coldenhance_p",
+"nhan": "Thời gian làm chậm (gây) +%d%%",
+"v": [
+5,
+9,
+15,
+21,
+28,
+36,
+45,
+54,
+65,
+75
+],
+"w": 3
+},
+{
+"id": 21,
+"ten": "Tấn Tiệp Tinh Thần Thạch",
+"jx": 106,
+"k": "freezetimereduce_p",
+"nhan": "Giảm thời gian làm chậm %d%%",
+"v": [
+7,
+12,
+20,
+28,
+37,
+48,
+60,
+72,
+87,
+100
+],
+"w": 4
+},
+{
+"id": 22,
+"ten": "Kiên Nghị Tinh Thần Thạch",
+"jx": 110,
+"k": "stuntimereduce_p",
+"nhan": "Giảm thời gian choáng %d%%",
+"v": [
+4,
+8,
+12,
+17,
+23,
+29,
+36,
+44,
+52,
+60
+],
+"w": 4
+},
+{
+"id": 23,
+"ten": "Hoa Thái Tinh Thần Thạch",
+"jx": 88,
+"k": "lifereplenish_v",
+"nhan": "Phục hồi sinh lực mỗi nửa giây +%d",
+"v": [
+7,
+12,
+20,
+28,
+37,
+48,
+60,
+72,
+87,
+100
+],
+"w": 4
+},
+{
+"id": 24,
+"ten": "Sán Lạn Tinh Thần Thạch",
+"jx": 92,
+"k": "manareplenish_v",
+"nhan": "Phục hồi nội lực mỗi nửa giây +%d",
+"v": [
+7,
+12,
+20,
+28,
+37,
+48,
+60,
+72,
+87,
+100
+],
+"w": 4
+},
+{
+"id": 25,
+"ten": "Kiên Nhẫn Tinh Thần Thạch",
+"jx": 231,
+"k": "physicsres_yan_p",
+"nhan": "Phòng thủ vật lý (Dương) +%d%%",
+"v": [
+3,
+5,
+7,
+9,
+12,
+15,
+18,
+22,
+26,
+30
+],
+"w": 4
+},
+{
+"id": 26,
+"ten": "Cao Năng Tinh Thần Thạch",
+"jx": 230,
+"k": "fireres_yan_p",
+"nhan": "Kháng hỏa (Dương) +%d%%",
+"v": [
+3,
+5,
+7,
+9,
+12,
+15,
+18,
+22,
+26,
+30
+],
+"w": 4
+},
+{
+"id": 27,
+"ten": "Khinh Doanh Tinh Thần Thạch",
+"jx": 232,
+"k": "coldres_yan_p",
+"nhan": "Kháng băng (Dương) +%d%%",
+"v": [
+3,
+5,
+7,
+9,
+12,
+15,
+18,
+22,
+26,
+30
+],
+"w": 4
+},
+{
+"id": 28,
+"ten": "Phục Tô Tinh Thần Thạch",
+"jx": 228,
+"k": "poisonres_yan_p",
+"nhan": "Kháng độc (Dương) +%d%%",
+"v": [
+3,
+5,
+7,
+9,
+12,
+15,
+18,
+22,
+26,
+30
+],
+"w": 4
+},
+{
+"id": 29,
+"ten": "Thuần Tịnh Tinh Thần Thạch",
+"jx": 229,
+"k": "lightingres_yan_p",
+"nhan": "Kháng lôi (Dương) +%d%%",
+"v": [
+3,
+5,
+7,
+9,
+12,
+15,
+18,
+22,
+26,
+30
+],
+"w": 4
+},
+{
+"id": 30,
+"ten": "Lỗ Mãng Tinh Thần Thạch",
+"jx": 263,
+"k": "anti_physicsres_yan_p",
+"nhan": "Bỏ qua phổ phòng đối phương (Dương) %d%%",
+"v": [
+3,
+5,
+7,
+9,
+12,
+15,
+18,
+22,
+26,
+30
+],
+"w": 4
+},
+{
+"id": 31,
+"ten": "Cuồng Nhiệt Tinh Thần Thạch",
+"jx": 266,
+"k": "anti_fireres_yan_p",
+"nhan": "Bỏ qua hỏa phòng đối phương (Dương) %d%%",
+"v": [
+3,
+5,
+7,
+9,
+12,
+15,
+18,
+22,
+26,
+30
+],
+"w": 4
+},
+{
+"id": 32,
+"ten": "Thấu Minh Tinh Thần Thạch",
+"jx": 265,
+"k": "anti_coldres_yan_p",
+"nhan": "Bỏ qua băng phòng đối phương (Dương) %d%%",
+"v": [
+3,
+5,
+7,
+9,
+12,
+15,
+18,
+22,
+26,
+30
+],
+"w": 4
+},
+{
+"id": 33,
+"ten": "Cơ Mẫn Tinh Thần Thạch",
+"jx": 264,
+"k": "anti_poisonres_yan_p",
+"nhan": "Bỏ qua độc phòng đối phương (Dương) %d%%",
+"v": [
+3,
+5,
+7,
+9,
+12,
+15,
+18,
+22,
+26,
+30
+],
+"w": 4
+},
+{
+"id": 34,
+"ten": "Phản Quang Tinh Thần Thạch",
+"jx": 267,
+"k": "anti_lightingres_yan_p",
+"nhan": "Bỏ qua lôi phòng đối phương (Dương) %d%%",
+"v": [
+3,
+5,
+7,
+9,
+12,
+15,
+18,
+22,
+26,
+30
+],
+"w": 4
+}
+],
+"phu": [
+{
+"dam": "Thiên Kiếm Phù",
+"duoi": "Thanh",
+"jx": 264,
+"k": "anti_poisonres_yan_p",
+"nhan": "Bỏ qua độc phòng đối phương (Dương) %d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "kim"
+},
+{
+"dam": "Thiên Vi Phù",
+"duoi": "Chúc",
+"jx": 231,
+"k": "physicsres_yan_p",
+"nhan": "Phòng thủ vật lý (Dương) +%d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "kim"
+},
+{
+"dam": "Thiên Bại Phù",
+"duoi": "Thanh",
+"jx": 108,
+"k": "poisontimereduce_p",
+"nhan": "Giảm thời gian trúng độc %d%%",
+"v": [
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28,
+30,
+32
+],
+"he": "kim"
+},
+{
+"dam": "Thiên Hựu Phù",
+"duoi": "Chúc",
+"jx": 190,
+"k": "lifereplenish_p",
+"nhan": "Hiệu suất hồi sinh lực +%d%%",
+"v": [
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28
+],
+"he": "kim"
+},
+{
+"dam": "Thiên Hựu Phù",
+"duoi": "Thanh",
+"jx": 248,
+"k": "manareplenish_p",
+"nhan": "Hiệu suất hồi nội lực +%d%%",
+"v": [
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28
+],
+"he": "kim"
+},
+{
+"dam": "Thiên Sát Phù",
+"duoi": "Chúc",
+"jx": 269,
+"k": "anti_sorbdamage_yan_p",
+"nhan": "Gia tăng sát thương (Dương) +%d",
+"v": [
+11,
+13,
+15,
+17,
+19,
+21,
+23,
+25,
+27,
+29,
+31,
+33
+],
+"he": "kim"
+},
+{
+"dam": "Thiên Tổn Phù",
+"duoi": "Chúc",
+"jx": 259,
+"k": "p5_gayThuong_rate",
+"nhan": "Xác suất gây thọ thương +%d%%",
+"v": [
+2,
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24
+],
+"he": "kim"
+},
+{
+"dam": "Thiên Tội Phù",
+"duoi": "Thanh",
+"jx": 305,
+"k": "anti_enhancehiteffect_rate",
+"nhan": "Kháng hiệu quả trọng kích +%d%%",
+"v": [
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28
+],
+"he": "kim"
+},
+{
+"dam": "Thiên Dị Phù",
+"duoi": "Thanh",
+"jx": 267,
+"k": "anti_lightingres_yan_p",
+"nhan": "Bỏ qua lôi phòng đối phương (Dương) %d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "moc"
+},
+{
+"dam": "Thiên Kiếm Phù",
+"duoi": "Chúc",
+"jx": 228,
+"k": "poisonres_yan_p",
+"nhan": "Kháng độc (Dương) +%d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "moc"
+},
+{
+"dam": "Thiên Bại Phù",
+"duoi": "Chúc",
+"jx": 258,
+"k": "anti_poisontimereduce_p",
+"nhan": "Thời gian tạo thành trúng độc +%d%%",
+"v": [
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28,
+30,
+32
+],
+"he": "moc"
+},
+{
+"dam": "Thiên Huyền Phù",
+"duoi": "Thanh",
+"jx": 262,
+"k": "anti_do_stun_p",
+"nhan": "Tỉ lệ kháng choáng +%d%%",
+"v": [
+2,
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24
+],
+"he": "moc"
+},
+{
+"dam": "Thiên Lao Phù",
+"duoi": "Thanh",
+"jx": 110,
+"k": "stuntimereduce_p",
+"nhan": "Giảm thời gian choáng %d%%",
+"v": [
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28
+],
+"he": "moc"
+},
+{
+"dam": "Thiên Bạo Phù",
+"duoi": "Chúc",
+"jx": 227,
+"k": "enhancehit_rate",
+"nhan": "Xác suất trọng kích +%d%%",
+"v": [
+3,
+5,
+7,
+9,
+11,
+13,
+15,
+17,
+19,
+21,
+23,
+25
+],
+"he": "moc"
+},
+{
+"dam": "Thiên Cơ Phù",
+"duoi": "Thanh",
+"jx": 270,
+"k": "anti_block_rate",
+"nhan": "Xác suất bỏ qua hóa giải +%d%%",
+"v": [
+1,
+3,
+5,
+7,
+9,
+11,
+13,
+15,
+17,
+19,
+21,
+23
+],
+"he": "moc"
+},
+{
+"dam": "Thiên Tổn Phù",
+"duoi": "Thanh",
+"jx": 260,
+"k": "p5_khangThuong_rate",
+"nhan": "Kháng thọ thương +%d%%",
+"v": [
+2,
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24
+],
+"he": "moc"
+},
+{
+"dam": "Thiên Không Phù",
+"duoi": "Thanh",
+"jx": 266,
+"k": "anti_fireres_yan_p",
+"nhan": "Bỏ qua hỏa phòng đối phương (Dương) %d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "thuy"
+},
+{
+"dam": "Thiên Tuệ Phù",
+"duoi": "Chúc",
+"jx": 232,
+"k": "coldres_yan_p",
+"nhan": "Kháng băng (Dương) +%d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "thuy"
+},
+{
+"dam": "Thiên Tốc Phù",
+"duoi": "Chúc",
+"jx": 161,
+"k": "coldenhance_p",
+"nhan": "Thời gian làm chậm (gây) +%d%%",
+"v": [
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28,
+30,
+32
+],
+"he": "thuy"
+},
+{
+"dam": "Thiên Kiện Phù",
+"duoi": "Thanh",
+"jx": 236,
+"k": "manamax_p",
+"nhan": "Nội lực tối đa +%d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "thuy"
+},
+{
+"dam": "Thiên Thọ Phù",
+"duoi": "Thanh",
+"jx": 235,
+"k": "manamax_yan_v",
+"nhan": "Nội lực tối đa (Dương) +%d",
+"v": [
+500,
+600,
+700,
+800,
+900,
+1000,
+1100,
+1200,
+1300,
+1400,
+1500,
+1600
+],
+"he": "thuy"
+},
+{
+"dam": "Thiên Bạo Phù",
+"duoi": "Thanh",
+"jx": 271,
+"k": "anti_enhancehit_rate",
+"nhan": "Kháng trọng kích +%d%%",
+"v": [
+3,
+5,
+7,
+9,
+11,
+13,
+15,
+17,
+19,
+21,
+23,
+25
+],
+"he": "thuy"
+},
+{
+"dam": "Thiên Sát Phù",
+"duoi": "Thanh",
+"jx": 237,
+"k": "sorbdamage_yan_p",
+"nhan": "Triệt tiêu sát thương (Dương) +%d%%",
+"v": [
+11,
+13,
+15,
+17,
+19,
+21,
+23,
+25,
+27,
+29,
+31,
+33
+],
+"he": "thuy"
+},
+{
+"dam": "Thiên Thương Phù",
+"duoi": "Thanh",
+"jx": 245,
+"k": "fasthitrecover_yan_v",
+"nhan": "Thời gian phục hồi (Dương) -%d",
+"v": [
+2,
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24
+],
+"he": "thuy"
+},
+{
+"dam": "Thiên Vi Phù",
+"duoi": "Thanh",
+"jx": 263,
+"k": "anti_physicsres_yan_p",
+"nhan": "Bỏ qua phổ phòng đối phương (Dương) %d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "hoa"
+},
+{
+"dam": "Thiên Không Phù",
+"duoi": "Chúc",
+"jx": 230,
+"k": "fireres_yan_p",
+"nhan": "Kháng hỏa (Dương) +%d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "hoa"
+},
+{
+"dam": "Thiên Mãn Phù",
+"duoi": "Chúc",
+"jx": 88,
+"k": "lifereplenish_v",
+"nhan": "Phục hồi sinh lực mỗi nửa giây +%d",
+"v": [
+20,
+25,
+30,
+35,
+40,
+45,
+50,
+55,
+60,
+65,
+70,
+75
+],
+"he": "hoa"
+},
+{
+"dam": "Thiên Mãn Phù",
+"duoi": "Thanh",
+"jx": 92,
+"k": "manareplenish_v",
+"nhan": "Phục hồi nội lực mỗi nửa giây +%d",
+"v": [
+20,
+25,
+30,
+35,
+40,
+45,
+50,
+55,
+60,
+65,
+70,
+75
+],
+"he": "hoa"
+},
+{
+"dam": "Thiên Kiện Phù",
+"duoi": "Chúc",
+"jx": 234,
+"k": "lifemax_yan_p",
+"nhan": "Sinh lực tối đa (Dương) +%d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "hoa"
+},
+{
+"dam": "Thiên Tội Phù",
+"duoi": "Chúc",
+"jx": 304,
+"k": "enhancehiteffect_rate",
+"nhan": "Hiệu quả trọng kích +%d%%",
+"v": [
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28
+],
+"he": "hoa"
+},
+{
+"dam": "Thiên Cơ Phù",
+"duoi": "Chúc",
+"jx": 226,
+"k": "block_rate",
+"nhan": "Xác suất hóa giải sát thương +%d%%",
+"v": [
+1,
+3,
+5,
+7,
+9,
+11,
+13,
+15,
+17,
+19,
+21,
+23
+],
+"he": "hoa"
+},
+{
+"dam": "Thiên Khôi Phù",
+"duoi": "",
+"jx": 268,
+"k": "anti_allres_yan_p",
+"nhan": "Bỏ qua tất cả kháng tính đối phương (Dương) %d%%",
+"v": [
+3,
+5,
+7,
+9,
+11,
+13,
+15,
+17,
+19,
+21,
+23,
+25
+],
+"he": "hoa"
+},
+{
+"dam": "Thiên Tuệ Phù",
+"duoi": "Thanh",
+"jx": 265,
+"k": "anti_coldres_yan_p",
+"nhan": "Bỏ qua băng phòng đối phương (Dương) %d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "tho"
+},
+{
+"dam": "Thiên Dị Phù",
+"duoi": "Chúc",
+"jx": 229,
+"k": "lightingres_yan_p",
+"nhan": "Kháng lôi (Dương) +%d%%",
+"v": [
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26
+],
+"he": "tho"
+},
+{
+"dam": "Thiên Huyền Phù",
+"duoi": "Chúc",
+"jx": 261,
+"k": "do_stun_p",
+"nhan": "Tỷ lệ tạo thành choáng +%d%%",
+"v": [
+2,
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24
+],
+"he": "tho"
+},
+{
+"dam": "Thiên Lao Phù",
+"duoi": "Chúc",
+"jx": 220,
+"k": "anti_stuntimereduce_p",
+"nhan": "Tạo thành thời gian choáng +%d%%",
+"v": [
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28
+],
+"he": "tho"
+},
+{
+"dam": "Thiên Tốc Phù",
+"duoi": "Thanh",
+"jx": 106,
+"k": "freezetimereduce_p",
+"nhan": "Giảm thời gian làm chậm %d%%",
+"v": [
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28,
+30,
+32
+],
+"he": "tho"
+},
+{
+"dam": "Thiên Thọ Phù",
+"duoi": "Chúc",
+"jx": 233,
+"k": "lifemax_yan_v",
+"nhan": "Sinh lực tối đa (Dương) +%d",
+"v": [
+500,
+600,
+700,
+800,
+900,
+1000,
+1100,
+1200,
+1300,
+1400,
+1500,
+1600
+],
+"he": "tho"
+},
+{
+"dam": "Thiên Thương Phù",
+"duoi": "Chúc",
+"jx": 219,
+"k": "p5_thoiGianThuong_p",
+"nhan": "Thời gian gây thọ thương +%d%%",
+"v": [
+2,
+4,
+6,
+8,
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24
+],
+"he": "tho"
+},
+{
+"dam": "Thiên Cang Phù",
+"duoi": "",
+"jx": 243,
+"k": "skill_enhance",
+"nhan": "Tăng công kích kỹ năng +%d%%",
+"v": [
+10,
+12,
+14,
+16,
+18,
+20,
+22,
+24,
+26,
+28,
+30,
+32
+],
+"he": "tho"
+}
+],
+"dau": [
+{
+"ten": "Thanh",
+"lo": 1,
+"hi": 4
+},
+{
+"ten": "Thương",
+"lo": 3,
+"hi": 6
+},
+{
+"ten": "Huyền",
+"lo": 5,
+"hi": 8
+},
+{
+"ten": "Tử",
+"lo": 7,
+"hi": 10
+},
+{
+"ten": "Chu",
+"lo": 9,
+"hi": 12
+}
+],
+"nguyenThach": [
+[
+"ace:ms:4546",
+15,
+40.0
+],
+[
+"ace:ms:4546",
+20,
+30.0
+],
+[
+"ace:ms:4546",
+50,
+10.5
+],
+[
+"ace:ms:4546",
+70,
+7.5
+],
+[
+"ace:ms:4546",
+90,
+5.0
+],
+[
+"ace:ms:4548",
+1,
+5.0
+],
+[
+"ace:ms:4552",
+1,
+2.0
+]
+]
+}

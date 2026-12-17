@@ -1,0 +1,2455 @@
+{
+  "format": "ace-v5-titles",
+  "version": 1,
+  "count": 370,
+  "gfx": {
+    "7": {
+      "file": "g_7.png",
+      "w": 220,
+      "h": 220,
+      "cx": 110,
+      "cy": 140,
+      "n": 20,
+      "ms": 50,
+      "pos": "Body"
+    },
+    "13": {
+      "file": "g_13.png",
+      "w": 320,
+      "h": 320,
+      "cx": 150,
+      "cy": 199,
+      "n": 20,
+      "ms": 50,
+      "pos": "Body"
+    },
+    "21": {
+      "file": "g_21.png",
+      "w": 320,
+      "h": 320,
+      "cx": 160,
+      "cy": 196,
+      "n": 15,
+      "ms": 64,
+      "pos": "Body"
+    },
+    "32": {
+      "file": "g_32.png",
+      "w": 320,
+      "h": 320,
+      "cx": 160,
+      "cy": 196,
+      "n": 16,
+      "ms": 60,
+      "pos": "Body"
+    },
+    "43": {
+      "file": "g_43.png",
+      "w": 320,
+      "h": 320,
+      "cx": 160,
+      "cy": 196,
+      "n": 16,
+      "ms": 60,
+      "pos": "Body"
+    },
+    "81": {
+      "file": "g_81.png",
+      "w": 250,
+      "h": 188,
+      "cx": 125,
+      "cy": 98,
+      "n": 10,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "82": {
+      "file": "g_82.png",
+      "w": 156,
+      "h": 149,
+      "cx": 76,
+      "cy": 115,
+      "n": 10,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "83": {
+      "file": "g_83.png",
+      "w": 640,
+      "h": 480,
+      "cx": 320,
+      "cy": 268,
+      "n": 11,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "84": {
+      "file": "g_84.png",
+      "w": 156,
+      "h": 149,
+      "cx": 77,
+      "cy": 110,
+      "n": 10,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "85": {
+      "file": "g_85.png",
+      "w": 640,
+      "h": 480,
+      "cx": 318,
+      "cy": 274,
+      "n": 10,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "96": {
+      "file": "g_96.png",
+      "w": 128,
+      "h": 128,
+      "cx": 64,
+      "cy": 61,
+      "n": 20,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "107": {
+      "file": "g_107.png",
+      "w": 180,
+      "h": 200,
+      "cx": 93,
+      "cy": 96,
+      "n": 16,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "108": {
+      "file": "g_108.png",
+      "w": 160,
+      "h": 128,
+      "cx": 83,
+      "cy": 60,
+      "n": 16,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "124": {
+      "file": "g_124.png",
+      "w": 220,
+      "h": 181,
+      "cx": 109,
+      "cy": 88,
+      "n": 17,
+      "ms": 56,
+      "pos": "Foot"
+    },
+    "135": {
+      "file": "g_135.png",
+      "w": 300,
+      "h": 200,
+      "cx": 144,
+      "cy": 117,
+      "n": 10,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "136": {
+      "file": "g_136.png",
+      "w": 112,
+      "h": 92,
+      "cx": 56,
+      "cy": 51,
+      "n": 15,
+      "ms": 64,
+      "pos": "Foot"
+    },
+    "137": {
+      "file": "g_137.png",
+      "w": 103,
+      "h": 116,
+      "cx": 51,
+      "cy": 78,
+      "n": 11,
+      "ms": 75,
+      "pos": "Foot"
+    },
+    "138": {
+      "file": "g_138.png",
+      "w": 128,
+      "h": 128,
+      "cx": 64,
+      "cy": 84,
+      "n": 20,
+      "ms": 50,
+      "pos": "Foot"
+    },
+    "139": {
+      "file": "g_139.png",
+      "w": 179,
+      "h": 148,
+      "cx": 88,
+      "cy": 106,
+      "n": 15,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "140": {
+      "file": "g_140.png",
+      "w": 145,
+      "h": 128,
+      "cx": 72,
+      "cy": 80,
+      "n": 15,
+      "ms": 64,
+      "pos": "Foot"
+    },
+    "145": {
+      "file": "g_145.png",
+      "w": 128,
+      "h": 128,
+      "cx": 64,
+      "cy": 82,
+      "n": 15,
+      "ms": 64,
+      "pos": "Foot"
+    },
+    "149": {
+      "file": "g_149.png",
+      "w": 130,
+      "h": 100,
+      "cx": 65,
+      "cy": 50,
+      "n": 15,
+      "ms": 64,
+      "pos": "Foot"
+    },
+    "151": {
+      "file": "g_151.png",
+      "w": 138,
+      "h": 110,
+      "cx": 70,
+      "cy": 61,
+      "n": 15,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "157": {
+      "file": "g_157.png",
+      "w": 160,
+      "h": 180,
+      "cx": 80,
+      "cy": 120,
+      "n": 20,
+      "ms": 56,
+      "pos": "Foot"
+    },
+    "158": {
+      "file": "g_158.png",
+      "w": 160,
+      "h": 180,
+      "cx": 80,
+      "cy": 114,
+      "n": 20,
+      "ms": 56,
+      "pos": "Foot"
+    },
+    "162": {
+      "file": "g_162.png",
+      "w": 162,
+      "h": 190,
+      "cx": 78,
+      "cy": 114,
+      "n": 20,
+      "ms": 75,
+      "pos": "Foot"
+    },
+    "163": {
+      "file": "g_163.png",
+      "w": 162,
+      "h": 190,
+      "cx": 79,
+      "cy": 114,
+      "n": 20,
+      "ms": 75,
+      "pos": "Foot"
+    },
+    "164": {
+      "file": "g_164.png",
+      "w": 162,
+      "h": 190,
+      "cx": 80,
+      "cy": 114,
+      "n": 20,
+      "ms": 75,
+      "pos": "Foot"
+    },
+    "165": {
+      "file": "g_165.png",
+      "w": 128,
+      "h": 100,
+      "cx": 64,
+      "cy": 48,
+      "n": 20,
+      "ms": 56,
+      "pos": "Foot"
+    },
+    "170": {
+      "file": "g_170.png",
+      "w": 154,
+      "h": 144,
+      "cx": 76,
+      "cy": 95,
+      "n": 15,
+      "ms": 75,
+      "pos": "Body"
+    },
+    "171": {
+      "file": "g_171.png",
+      "w": 150,
+      "h": 150,
+      "cx": 77,
+      "cy": 99,
+      "n": 20,
+      "ms": 75,
+      "pos": "Foot"
+    },
+    "172": {
+      "file": "g_172.png",
+      "w": 135,
+      "h": 100,
+      "cx": 66,
+      "cy": 50,
+      "n": 15,
+      "ms": 60,
+      "pos": "Foot"
+    },
+    "173": {
+      "file": "g_173.png",
+      "w": 150,
+      "h": 120,
+      "cx": 75,
+      "cy": 74,
+      "n": 15,
+      "ms": 60,
+      "pos": "Foot"
+    },
+    "174": {
+      "file": "g_174.png",
+      "w": 156,
+      "h": 135,
+      "cx": 78,
+      "cy": 89,
+      "n": 15,
+      "ms": 60,
+      "pos": "Foot"
+    },
+    "175": {
+      "file": "g_175.png",
+      "w": 154,
+      "h": 120,
+      "cx": 77,
+      "cy": 69,
+      "n": 15,
+      "ms": 60,
+      "pos": "Foot"
+    },
+    "176": {
+      "file": "g_176.png",
+      "w": 150,
+      "h": 145,
+      "cx": 75,
+      "cy": 100,
+      "n": 15,
+      "ms": 64,
+      "pos": "Foot"
+    },
+    "186": {
+      "file": "g_186.png",
+      "w": 130,
+      "h": 110,
+      "cx": 65,
+      "cy": 55,
+      "n": 15,
+      "ms": 75,
+      "pos": "Foot"
+    },
+    "187": {
+      "file": "g_187.png",
+      "w": 135,
+      "h": 105,
+      "cx": 65,
+      "cy": 51,
+      "n": 15,
+      "ms": 60,
+      "pos": "Foot"
+    },
+    "193": {
+      "file": "g_193.png",
+      "w": 135,
+      "h": 100,
+      "cx": 66,
+      "cy": 50,
+      "n": 15,
+      "ms": 60,
+      "pos": "Foot"
+    },
+    "194": {
+      "file": "g_194.png",
+      "w": 150,
+      "h": 120,
+      "cx": 75,
+      "cy": 74,
+      "n": 15,
+      "ms": 60,
+      "pos": "Foot"
+    },
+    "195": {
+      "file": "g_195.png",
+      "w": 156,
+      "h": 135,
+      "cx": 78,
+      "cy": 89,
+      "n": 15,
+      "ms": 60,
+      "pos": "Foot"
+    },
+    "196": {
+      "file": "g_196.png",
+      "w": 154,
+      "h": 120,
+      "cx": 77,
+      "cy": 69,
+      "n": 15,
+      "ms": 60,
+      "pos": "Foot"
+    },
+    "197": {
+      "file": "g_197.png",
+      "w": 128,
+      "h": 128,
+      "cx": 64,
+      "cy": 61,
+      "n": 20,
+      "ms": 50,
+      "pos": "Foot"
+    },
+    "200": {
+      "file": "g_200.png",
+      "w": 128,
+      "h": 128,
+      "cx": 64,
+      "cy": 90,
+      "n": 15,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "201": {
+      "file": "g_201.png",
+      "w": 128,
+      "h": 128,
+      "cx": 64,
+      "cy": 90,
+      "n": 15,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "202": {
+      "file": "g_202.png",
+      "w": 128,
+      "h": 128,
+      "cx": 64,
+      "cy": 86,
+      "n": 15,
+      "ms": 45,
+      "pos": "Foot"
+    },
+    "244": {
+      "file": "g_244.png",
+      "w": 200,
+      "h": 200,
+      "cx": 100,
+      "cy": 125,
+      "n": 15,
+      "ms": 60,
+      "pos": "Foot"
+    },
+    "245": {
+      "file": "g_245.png",
+      "w": 250,
+      "h": 250,
+      "cx": 125,
+      "cy": 165,
+      "n": 15,
+      "ms": 70,
+      "pos": "Foot"
+    },
+    "246": {
+      "file": "g_246.png",
+      "w": 191,
+      "h": 145,
+      "cx": 95,
+      "cy": 85,
+      "n": 13,
+      "ms": 74,
+      "pos": "Foot"
+    },
+    "247": {
+      "file": "g_247.png",
+      "w": 145,
+      "h": 128,
+      "cx": 72,
+      "cy": 80,
+      "n": 15,
+      "ms": 64,
+      "pos": "Foot"
+    },
+    "248": {
+      "file": "g_248.png",
+      "w": 160,
+      "h": 180,
+      "cx": 81,
+      "cy": 121,
+      "n": 20,
+      "ms": 50,
+      "pos": "Foot"
+    }
+  },
+  "titles": [
+    {
+      "id": 1,
+      "name": "Binh sĩ"
+    },
+    {
+      "id": 2,
+      "name": "Hiệu úy",
+      "gfx": 7
+    },
+    {
+      "id": 3,
+      "name": "Thống Lĩnh",
+      "gfx": 13
+    },
+    {
+      "id": 4,
+      "name": "Phó tướng",
+      "gfx": 21
+    },
+    {
+      "id": 5,
+      "name": "Đại tướng",
+      "gfx": 32
+    },
+    {
+      "id": 6,
+      "name": "Nguyên Soái",
+      "gfx": 43
+    },
+    {
+      "id": 7,
+      "name": "Võ Lâm Đại hội Tổng lãnh đội",
+      "gfx": 84
+    },
+    {
+      "id": 8,
+      "name": "Võ Lâm Đại hội Thập đại cao thủ",
+      "gfx": 84
+    },
+    {
+      "id": 9,
+      "name": "Võ Lâm Đại hội Thiếu Lâm cao thủ",
+      "gfx": 83
+    },
+    {
+      "id": 10,
+      "name": "Võ Lâm Đại hội Thiên Vương cao thủ",
+      "gfx": 83
+    },
+    {
+      "id": 11,
+      "name": "Võ Lâm Đại hội Đường Môn cao thủ",
+      "gfx": 83
+    },
+    {
+      "id": 12,
+      "name": "Võ Lâm Đại hội Ngũ Độc cao thủ",
+      "gfx": 83
+    },
+    {
+      "id": 13,
+      "name": "Võ Lâm Đại hội Nga Mi cao thủ",
+      "gfx": 83
+    },
+    {
+      "id": 14,
+      "name": "Võ Lâm Đại hội Thúy Yên cao thủ",
+      "gfx": 83
+    },
+    {
+      "id": 15,
+      "name": "Võ Lâm Đại hội Cái Bang cao thủ",
+      "gfx": 83
+    },
+    {
+      "id": 16,
+      "name": "Võ Lâm Đại hội Thiên Nhẫn cao thủ",
+      "gfx": 83
+    },
+    {
+      "id": 17,
+      "name": "Võ Lâm Đại hội Võ Đang cao thủ",
+      "gfx": 83
+    },
+    {
+      "id": 18,
+      "name": "Võ Lâm Đại hội Côn Lôn cao thủ",
+      "gfx": 83
+    },
+    {
+      "id": 19,
+      "name": "Võ Lâm Đại hội tuyển thủ",
+      "gfx": 82
+    },
+    {
+      "id": 20,
+      "name": "Thiếu Lâm kiệt xuất",
+      "gfx": 81
+    },
+    {
+      "id": 21,
+      "name": "Thiên Vương kiệt xuất",
+      "gfx": 81
+    },
+    {
+      "id": 22,
+      "name": "Đường Môn kiệt xuất",
+      "gfx": 81
+    },
+    {
+      "id": 23,
+      "name": "Ngũ Độc kiệt xuất",
+      "gfx": 81
+    },
+    {
+      "id": 24,
+      "name": "Nga Mi kiệt xuất",
+      "gfx": 81
+    },
+    {
+      "id": 25,
+      "name": "Thúy Yên kiệt xuất",
+      "gfx": 81
+    },
+    {
+      "id": 26,
+      "name": "Cái Bang kiệt xuất",
+      "gfx": 81
+    },
+    {
+      "id": 27,
+      "name": "Thiên Nhẫn kiệt xuất",
+      "gfx": 81
+    },
+    {
+      "id": 28,
+      "name": "Võ Đang kiệt xuất",
+      "gfx": 81
+    },
+    {
+      "id": 29,
+      "name": "Côn Lôn kiệt xuất",
+      "gfx": 81
+    },
+    {
+      "id": 30,
+      "name": "Võ Lâm Đại hội phóng viên chiến trường"
+    },
+    {
+      "id": 31,
+      "name": "Võ Lâm Đại hội nhân viên công tác"
+    },
+    {
+      "id": 32,
+      "name": "Võ Lâm Đại hội Thiếu Lâm Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 33,
+      "name": "Võ Lâm Đại hội Thiên Vương Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 34,
+      "name": "Võ Lâm Đại hội Đường Môn Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 35,
+      "name": "Võ Lâm Đại hội Ngũ Độc Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 36,
+      "name": "Võ Lâm Đại hội Nga Mi Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 37,
+      "name": "Võ Lâm Đại hội Thúy Yên Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 38,
+      "name": "Võ Lâm Đại hội Cái Bang Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 39,
+      "name": "Võ Lâm Đại hội Thiên Nhẫn Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 40,
+      "name": "Võ Lâm Đại hội Võ Đang Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 41,
+      "name": "Võ Lâm Đại hội Côn Lôn Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 42,
+      "name": "Võ Lâm Đại hội Thiếu Lâm á quân",
+      "gfx": 81
+    },
+    {
+      "id": 43,
+      "name": "Võ Lâm Đại hội Thiên Vương á quân",
+      "gfx": 81
+    },
+    {
+      "id": 44,
+      "name": "Võ Lâm Đại hội Đường Môn á quân",
+      "gfx": 81
+    },
+    {
+      "id": 45,
+      "name": "Võ Lâm Đại hội Ngũ Độc á quân",
+      "gfx": 81
+    },
+    {
+      "id": 46,
+      "name": "Võ Lâm Đại hội Nga Mi á quân",
+      "gfx": 81
+    },
+    {
+      "id": 47,
+      "name": "Võ Lâm Đại hội Thúy Yên á quân",
+      "gfx": 81
+    },
+    {
+      "id": 48,
+      "name": "Võ Lâm Đại hội Cái Bang á quân",
+      "gfx": 81
+    },
+    {
+      "id": 49,
+      "name": "Võ Lâm Đại hội Thiên Nhẫn á quân",
+      "gfx": 81
+    },
+    {
+      "id": 50,
+      "name": "Võ Lâm Đại hội Võ Đang á quân",
+      "gfx": 81
+    },
+    {
+      "id": 51,
+      "name": "Võ Lâm Đại hội Côn Lôn á quân",
+      "gfx": 81
+    },
+    {
+      "id": 52,
+      "name": "Võ Lâm Đại hội Thiếu Lâm hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 53,
+      "name": "Võ Lâm Đại hội Thiên Vương hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 54,
+      "name": "Võ Lâm Đại hội Đường Môn hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 55,
+      "name": "Võ Lâm Đại hội Ngũ Độc hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 56,
+      "name": "Võ Lâm Đại hội Nga Mi hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 57,
+      "name": "Võ Lâm Đại hội Thúy Yên hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 58,
+      "name": "Võ Lâm Đại hội Cái Bang hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 59,
+      "name": "Võ Lâm Đại hội Thiên Nhẫn hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 60,
+      "name": "Võ Lâm Đại hội Võ Đang hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 61,
+      "name": "Võ Lâm Đại hội Côn Lôn hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 62,
+      "name": "Võ Lâm Đại hội Quán quân Song đấu",
+      "gfx": 84
+    },
+    {
+      "id": 63,
+      "name": "Võ Lâm Đại hội á quân Song đấu",
+      "gfx": 81
+    },
+    {
+      "id": 64,
+      "name": "Võ Lâm Đại hội hạng 3 Song đấu",
+      "gfx": 83
+    },
+    {
+      "id": 65,
+      "name": "Võ Lâm Đại hội Quán quân Ngũ hành đấu",
+      "gfx": 84
+    },
+    {
+      "id": 66,
+      "name": "Võ Lâm Đại hội á quân Ngũ hành đấu",
+      "gfx": 81
+    },
+    {
+      "id": 67,
+      "name": "Võ Lâm Đại hội hạng 3 Ngũ hành đấu",
+      "gfx": 83
+    },
+    {
+      "id": 68,
+      "name": "Võ Lâm Đại hội Quán quân Thập đấu",
+      "gfx": 84
+    },
+    {
+      "id": 69,
+      "name": "Võ Lâm Đại hội á quân Thập đấu",
+      "gfx": 81
+    },
+    {
+      "id": 70,
+      "name": "Võ Lâm Đại hội hạng 3 Thập đấu",
+      "gfx": 83
+    },
+    {
+      "id": 71,
+      "name": "Võ Lâm Đại hội Quán quân Thập lục đấu",
+      "gfx": 84
+    },
+    {
+      "id": 72,
+      "name": "Võ Lâm Đại hội á quân Thập lục đấu",
+      "gfx": 81
+    },
+    {
+      "id": 73,
+      "name": "Võ Lâm Đại hội hạng 3 Thập lục đấu",
+      "gfx": 83
+    },
+    {
+      "id": 74,
+      "name": "Võ Lâm Đại hội Quán quân toàn khu vực",
+      "gfx": 84
+    },
+    {
+      "id": 75,
+      "name": "Võ Lâm Đại hội á quân toàn khu vực",
+      "gfx": 81
+    },
+    {
+      "id": 76,
+      "name": "Võ Lâm Đại hội hạng 3 toàn khu vực",
+      "gfx": 83
+    },
+    {
+      "id": 77,
+      "name": "Thanh Long Võ sĩ",
+      "gfx": 96
+    },
+    {
+      "id": 78,
+      "name": "Thanh Long Kiếm Sát"
+    },
+    {
+      "id": 79,
+      "name": "Thanh Long Vũ Tuyệt"
+    },
+    {
+      "id": 80,
+      "name": "Long Thần Kiếm"
+    },
+    {
+      "id": 81,
+      "name": "Võ lâm liên đấu Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 82,
+      "name": "Võ lâm liên đấu á quân",
+      "gfx": 81
+    },
+    {
+      "id": 83,
+      "name": "Võ lâm liên đấu hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 84,
+      "name": "Võ lâm liên đấu hạng tư",
+      "gfx": 82
+    },
+    {
+      "id": 85,
+      "name": "Võ lâm kiệt xuất liên đấu Quán quân",
+      "gfx": 84
+    },
+    {
+      "id": 86,
+      "name": "Võ lâm kiệt xuất liên đấu á quân",
+      "gfx": 81
+    },
+    {
+      "id": 87,
+      "name": "Võ lâm kiệt xuất liên đấu hạng 3",
+      "gfx": 83
+    },
+    {
+      "id": 88,
+      "name": "Võ lâm kiệt xuất liên đấu hạng tư",
+      "gfx": 82
+    },
+    {
+      "id": 89,
+      "name": "Binh sĩ"
+    },
+    {
+      "id": 90,
+      "name": "Hiệu úy"
+    },
+    {
+      "id": 91,
+      "name": "Thống lĩnh"
+    },
+    {
+      "id": 92,
+      "name": "Phó tướng"
+    },
+    {
+      "id": 93,
+      "name": "Đại tướng"
+    },
+    {
+      "id": 94,
+      "name": "Binh sĩ"
+    },
+    {
+      "id": 95,
+      "name": "Hiệu úy"
+    },
+    {
+      "id": 96,
+      "name": "Thống Lĩnh"
+    },
+    {
+      "id": 97,
+      "name": "Phó tướng"
+    },
+    {
+      "id": 98,
+      "name": "Đại tướng"
+    },
+    {
+      "id": 99,
+      "name": "Tuyển thủ võ lâm lần 2"
+    },
+    {
+      "id": 100,
+      "name": "Binh sĩ"
+    },
+    {
+      "id": 101,
+      "name": "Hiệu úy"
+    },
+    {
+      "id": 102,
+      "name": "Thống Lĩnh"
+    },
+    {
+      "id": 103,
+      "name": "Phó tướng"
+    },
+    {
+      "id": 104,
+      "name": "Đại tướng"
+    },
+    {
+      "id": 105,
+      "name": "Võ Lâm Đệ Nhất Bang",
+      "gfx": 107,
+      "attrs": {
+        "hpMax": 400,
+        "runPct": 20
+      }
+    },
+    {
+      "id": 106,
+      "name": "Võ Lâm Đệ Nhất Bang",
+      "gfx": 108,
+      "attrs": {
+        "hpMax": 400,
+        "runPct": 20
+      }
+    },
+    {
+      "id": 107,
+      "name": "Quán quân Thiếu Lâm đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 108,
+      "name": "Quán quân Thiên Vương đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 109,
+      "name": "Quán quân Đường Môn đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 110,
+      "name": "Quán quân Ngũ Độc đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 111,
+      "name": "Quán quân Nga Mi đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 112,
+      "name": "Quán quân Thúy Yên đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 113,
+      "name": "Quán quân Cái Bang đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 114,
+      "name": "Quán quân Thiên Nhẫn đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 115,
+      "name": "Quán quân Võ Đang đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 116,
+      "name": "Quán quân Côn Luân đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 117,
+      "name": "á quân Thiếu Lâm đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 118,
+      "name": "á quân Thiên Vương đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 119,
+      "name": "á quân Đường Môn đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 120,
+      "name": "á quân Ngũ Độc đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 121,
+      "name": "á quân Nga Mi đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 122,
+      "name": "á quân Thúy Yên đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 123,
+      "name": "á quân Cái Bang đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 124,
+      "name": "á quân Thiên Nhẫn đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 125,
+      "name": "á quân Võ Đang đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 126,
+      "name": "á quân Côn Luân đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 127,
+      "name": "Tế quân Thiếu Lâm đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 128,
+      "name": "Tế quân Thiên Vương đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 129,
+      "name": "Tế quân Đường Môn đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 130,
+      "name": "Tế quân Ngũ Độc đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 131,
+      "name": "Tế quân Nga Mi đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 132,
+      "name": "Tế quân Thúy Yên đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 133,
+      "name": "Tế quân Cái Bang đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 134,
+      "name": "Tế quân Thiên Nhẫn đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 135,
+      "name": "Tế quân Võ Đang đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 136,
+      "name": "Tế quân Côn Luân đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 137,
+      "name": "Quán quân song đấu đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 138,
+      "name": "á quân song đấu đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 139,
+      "name": "Tế quân song đấu đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 140,
+      "name": "Quán quân chiến đội ngũ hành đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 141,
+      "name": "á quân chiến đội ngũ hành đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 142,
+      "name": "Tế quân chiến đội ngũ hành đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 143,
+      "name": "Quán quân Chiến đội thập toàn đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 144,
+      "name": "á quân Chiến đội thập toàn đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 145,
+      "name": "Tế quân Chiến đội thập toàn đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 146,
+      "name": "Quán quân tam đấu đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 147,
+      "name": "á quân tam đấu đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 148,
+      "name": "Tế quân tam đấu đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 149,
+      "name": "Quán quân chiến đội server đại hội Võ Lâm lần 2",
+      "gfx": 84
+    },
+    {
+      "id": 150,
+      "name": "á quân chiến đội server đại hội Võ Lâm lần 2",
+      "gfx": 81
+    },
+    {
+      "id": 151,
+      "name": "Tế quân chiến đội server đại hội Võ Lâm lần 2",
+      "gfx": 83
+    },
+    {
+      "id": 152,
+      "name": "Thập đại cao thủ võ lâm"
+    },
+    {
+      "id": 153,
+      "name": "Thái thú Phượng Tường",
+      "gfx": 107
+    },
+    {
+      "id": 154,
+      "name": "Thái thú Thành Đô",
+      "gfx": 107
+    },
+    {
+      "id": 155,
+      "name": "Thái thú Đại Lý",
+      "gfx": 107
+    },
+    {
+      "id": 156,
+      "name": "Thái thú Biện Kinh",
+      "gfx": 85
+    },
+    {
+      "id": 157,
+      "name": "Thái thú Tương Dương",
+      "gfx": 107
+    },
+    {
+      "id": 158,
+      "name": "Thái thú Dương Châu",
+      "gfx": 107
+    },
+    {
+      "id": 159,
+      "name": "Thái thú Lâm An",
+      "gfx": 85
+    },
+    {
+      "id": 160,
+      "name": "Mộng long vô ảnh thần chưởng",
+      "gfx": 135
+    },
+    {
+      "id": 161,
+      "name": "Phục ma hộ quốc thần binh",
+      "gfx": 135
+    },
+    {
+      "id": 162,
+      "name": "Tứ không kim đao hộ pháp",
+      "gfx": 135
+    },
+    {
+      "id": 163,
+      "name": "Kế nghiệp kim thương báo quốc",
+      "gfx": 135
+    },
+    {
+      "id": 164,
+      "name": "Hám thiên tế thế thần chùy",
+      "gfx": 135
+    },
+    {
+      "id": 165,
+      "name": "Ngự long cuồng đao bá khách",
+      "gfx": 135
+    },
+    {
+      "id": 166,
+      "name": "Vô yểm thanh đăng hồng nhan",
+      "gfx": 135
+    },
+    {
+      "id": 167,
+      "name": "Vô gián kiếm trảm tình tơ",
+      "gfx": 135
+    },
+    {
+      "id": 168,
+      "name": "Thê phụng phong vũ cửu thiên",
+      "gfx": 135
+    },
+    {
+      "id": 169,
+      "name": "Bích hải tuyệt thế khuynh thành",
+      "gfx": 135
+    },
+    {
+      "id": 170,
+      "name": "U long độc bộ võ lâm",
+      "gfx": 135
+    },
+    {
+      "id": 171,
+      "name": "Minh hoan hoành đao đoạt mệnh",
+      "gfx": 135
+    },
+    {
+      "id": 172,
+      "name": "Băng hàn nhân nghĩa vô song",
+      "gfx": 135
+    },
+    {
+      "id": 173,
+      "name": "Thiên quang vạn hoa đoạt hồn",
+      "gfx": 135
+    },
+    {
+      "id": 174,
+      "name": "Sâm hoang thiên lý tuyệt sát",
+      "gfx": 135
+    },
+    {
+      "id": 175,
+      "name": "Đồng cừu long giáng tứ hải",
+      "gfx": 135
+    },
+    {
+      "id": 176,
+      "name": "Địch khái côn tảo bất bình",
+      "gfx": 135
+    },
+    {
+      "id": 177,
+      "name": "Ma sát thiên diệm chiến hỏa",
+      "gfx": 135
+    },
+    {
+      "id": 178,
+      "name": "Ma phệ xích nhật mê tình",
+      "gfx": 135
+    },
+    {
+      "id": 179,
+      "name": "Lăng nhạc khí quán trường không",
+      "gfx": 135
+    },
+    {
+      "id": 180,
+      "name": "Cập phong đạo cốt tiên phong",
+      "gfx": 135
+    },
+    {
+      "id": 181,
+      "name": "Sương tinh phong khiếu tuyết vũ",
+      "gfx": 135
+    },
+    {
+      "id": 182,
+      "name": "Lôi khung diệt ma thần lôi",
+      "gfx": 135
+    },
+    {
+      "id": 183,
+      "name": "Chiêu Võ Hiệu úy",
+      "gfx": 136,
+      "attrs": {
+        "hpMax": 200,
+        "mpMax": 200
+      }
+    },
+    {
+      "id": 184,
+      "name": "Vũ Lâm Trung Lang Tướng",
+      "gfx": 137,
+      "attrs": {
+        "hpMax": 400,
+        "mpMax": 400
+      }
+    },
+    {
+      "id": 185,
+      "name": "Phiêu mã đại tướng quân",
+      "gfx": 138,
+      "attrs": {
+        "hpMax": 600,
+        "mpMax": 600
+      }
+    },
+    {
+      "id": 186,
+      "name": "An Bang Đại Tướng Quân",
+      "gfx": 139,
+      "attrs": {
+        "hpMax": 800,
+        "mpMax": 800
+      }
+    },
+    {
+      "id": 187,
+      "name": "Định Quốc Nguyên Soái",
+      "gfx": 140,
+      "attrs": {
+        "hpMax": 1000,
+        "mpMax": 1000
+      }
+    },
+    {
+      "id": 188,
+      "name": "Võ Lâm Minh Chủ",
+      "gfx": 145
+    },
+    {
+      "id": 189,
+      "name": "Thiên Hạ Đệ Nhất Bang",
+      "gfx": 145
+    },
+    {
+      "id": 190,
+      "name": "Phong Vân Nhân Vật Kiếm Võng Hè 2008",
+      "gfx": 151
+    },
+    {
+      "id": 191,
+      "name": "Kiếm Hiệp Tình Duyên Thập Đại Mãnh Tướng"
+    },
+    {
+      "id": 192,
+      "name": "Thập đại cao thủ võ lâm"
+    },
+    {
+      "id": 193,
+      "name": "Quán Quân Đồng Đội Kiếm Võng Hè 2008"
+    },
+    {
+      "id": 194,
+      "name": "Á Quân Đồng Đội Kiếm Võng Hè 2008"
+    },
+    {
+      "id": 195,
+      "name": "Quý Quân Đồng Đội Kiếm Võng Hè 2008"
+    },
+    {
+      "id": 196,
+      "name": "Tống Quân Đốc Quân"
+    },
+    {
+      "id": 197,
+      "name": "Kim Quân Đốc Quân"
+    },
+    {
+      "id": 198,
+      "name": "Siêu Cấp Đệ Nhất Bang",
+      "gfx": 157,
+      "attrs": {
+        "hpMax": 600,
+        "runPct": 40
+      }
+    },
+    {
+      "id": 199,
+      "name": "Cao Cấp Đệ Nhất Bang",
+      "gfx": 158,
+      "attrs": {
+        "hpMax": 600
+      }
+    },
+    {
+      "id": 200,
+      "name": "Võ lâm liên đấu Quán quân",
+      "gfx": 84,
+      "attrs": {
+        "hpMax": 500,
+        "runPct": 40
+      }
+    },
+    {
+      "id": 201,
+      "name": "Võ lâm liên đấu á quân",
+      "gfx": 81,
+      "attrs": {
+        "hpMax": 400,
+        "runPct": 20
+      }
+    },
+    {
+      "id": 202,
+      "name": "Võ lâm liên đấu hạng 3",
+      "gfx": 83,
+      "attrs": {
+        "hpMax": 300,
+        "runPct": 20
+      }
+    },
+    {
+      "id": 203,
+      "name": "Võ lâm liên đấu hạng tư",
+      "gfx": 82,
+      "attrs": {
+        "hpMax": 200,
+        "runPct": 20
+      }
+    },
+    {
+      "id": 204,
+      "name": "Võ lâm liên đấu Quán quân",
+      "gfx": 84,
+      "attrs": {
+        "hpMax": 500,
+        "allRes": 10
+      }
+    },
+    {
+      "id": 205,
+      "name": "Võ lâm liên đấu á quân",
+      "gfx": 81,
+      "attrs": {
+        "hpMax": 400,
+        "allRes": 6
+      }
+    },
+    {
+      "id": 206,
+      "name": "Võ lâm liên đấu hạng 3",
+      "gfx": 83,
+      "attrs": {
+        "hpMax": 300,
+        "allRes": 6
+      }
+    },
+    {
+      "id": 207,
+      "name": "Võ lâm liên đấu hạng tư",
+      "gfx": 82,
+      "attrs": {
+        "hpMax": 200,
+        "allRes": 6
+      }
+    },
+    {
+      "id": 208,
+      "name": "Võ Lâm Cao Thủ",
+      "gfx": 145,
+      "attrs": {
+        "hpMax": 200,
+        "mpMax": 200
+      }
+    },
+    {
+      "id": 209,
+      "name": "Võ Lâm Hào Kiệt",
+      "gfx": 162,
+      "attrs": {
+        "hpMax": 300,
+        "mpMax": 300
+      }
+    },
+    {
+      "id": 210,
+      "name": "Võ Lâm Chí Tôn",
+      "gfx": 163,
+      "attrs": {
+        "hpMax": 400,
+        "mpMax": 400
+      }
+    },
+    {
+      "id": 211,
+      "name": "Thiên Hạ Vô Song",
+      "gfx": 164,
+      "attrs": {
+        "hpMax": 500,
+        "mpMax": 500
+      }
+    },
+    {
+      "id": 212,
+      "name": "Tài Cao Bát Đẩu",
+      "gfx": 165
+    },
+    {
+      "id": 213,
+      "name": "Kiếm Võng Đệ Nhất Tài Tử",
+      "gfx": 165
+    },
+    {
+      "id": 214,
+      "name": "Kiếm Võng Đệ Nhất Tài Nữ",
+      "gfx": 165
+    },
+    {
+      "id": 215,
+      "name": "Vô Sở Bất Tri",
+      "gfx": 165
+    },
+    {
+      "id": 216,
+      "name": "Trạng Nguyên Lang",
+      "gfx": 165
+    },
+    {
+      "id": 217,
+      "name": "Học Phú Ngũ Xa",
+      "gfx": 165
+    },
+    {
+      "id": 218,
+      "name": "Giang Hồ Hiệp Sĩ"
+    },
+    {
+      "id": 219,
+      "name": "Giang Hồ Tiền Bối"
+    },
+    {
+      "id": 220,
+      "name": "Giang Hồ Lão Thủ"
+    },
+    {
+      "id": 221,
+      "name": "Giang Hồ Nguyên Lão"
+    },
+    {
+      "id": 222,
+      "name": "Phi Hổ Mãnh Tướng"
+    },
+    {
+      "id": 223,
+      "name": "Quán Quân Thành Chủ"
+    },
+    {
+      "id": 224,
+      "name": "Thư Hương Mặc Ảnh Ngạo Quần Hiệp"
+    },
+    {
+      "id": 225,
+      "name": "Ngạo Thế Hào Hiệp Thiên Bôi Ẩm",
+      "gfx": 145
+    },
+    {
+      "id": 226,
+      "name": "Hiệp Cốt Đan Tâm Diệu Cửu Châu",
+      "gfx": 162
+    },
+    {
+      "id": 227,
+      "name": "Ngạo Thế Kiếm Quyết Chấn Thương Khung",
+      "gfx": 163
+    },
+    {
+      "id": 228,
+      "name": "Thiên Hạ Anh Hùng Mạc Năng Đương",
+      "gfx": 164
+    },
+    {
+      "id": 229,
+      "name": "Thập Đại Bang Hội",
+      "gfx": 149
+    },
+    {
+      "id": 230,
+      "name": "Tổng Quán Quân Giải Trung-Việt Lần 1",
+      "gfx": 170
+    },
+    {
+      "id": 231,
+      "name": "Kim Sơn Luận Kiếm Anh Hùng Tụ Thủ",
+      "gfx": 171
+    },
+    {
+      "id": 232,
+      "name": "Giang Hồ Cao Thủ",
+      "gfx": 172
+    },
+    {
+      "id": 233,
+      "name": "Võ Lâm Hào Kiệt",
+      "gfx": 173
+    },
+    {
+      "id": 234,
+      "name": "Kiếm Hiệp Chí Tôn",
+      "gfx": 174
+    },
+    {
+      "id": 235,
+      "name": "Độc Bộ Thiên Hạ",
+      "gfx": 175
+    },
+    {
+      "id": 236,
+      "name": "Long Tranh Hổ đấu"
+    },
+    {
+      "id": 237,
+      "name": "Độc Cô Cầu Bại"
+    },
+    {
+      "id": 238,
+      "name": "Võ Lâm Chí Tôn"
+    },
+    {
+      "id": 239,
+      "name": "Nhất Đại Tông sư"
+    },
+    {
+      "id": 240,
+      "name": "Tuyệt Thế Cao Thủ"
+    },
+    {
+      "id": 241,
+      "name": "Vang Danh Giang Hồ"
+    },
+    {
+      "id": 242,
+      "name": "Hiệp Danh Viễn Bá"
+    },
+    {
+      "id": 243,
+      "name": "Võ Lâm Tân Tú"
+    },
+    {
+      "id": 244,
+      "name": "Mới nhập giang hồ"
+    },
+    {
+      "id": 245,
+      "name": "Nhập Môn Đệ Tử"
+    },
+    {
+      "id": 3000,
+      "name": "Võ Lâm Minh Chủ",
+      "gfx": 162,
+      "attrs": {
+        "hpMax": 2000,
+        "runPct": 40
+      }
+    },
+    {
+      "id": 3001,
+      "name": "Thập Đại Cao Thủ",
+      "gfx": 162,
+      "attrs": {
+        "hpMax": 1200,
+        "runPct": 40
+      }
+    },
+    {
+      "id": 246,
+      "name": "Đệ Nhất Chủ Soái"
+    },
+    {
+      "id": 247,
+      "name": "Tích Nhật Đại Hiệp",
+      "gfx": 176
+    },
+    {
+      "id": 248,
+      "name": "Võ Lâm Thiên Kiêu",
+      "gfx": 176
+    },
+    {
+      "id": 249,
+      "name": "Giang Hồ Hào Hiệp",
+      "gfx": 176
+    },
+    {
+      "id": 250,
+      "name": "Kiếm Diệu Cửu Châu"
+    },
+    {
+      "id": 251,
+      "name": "Sơ Khuy Môn Kính"
+    },
+    {
+      "id": 252,
+      "name": "Đệ Nhất Bang Vòng Loại Trung-Việt",
+      "gfx": 187
+    },
+    {
+      "id": 253,
+      "name": "Top 8 Tuyển Thủ Vòng Loại Trung-Việt",
+      "gfx": 187
+    },
+    {
+      "id": 254,
+      "name": "Long Chi Đội Giải Trung-Việt Lần 2",
+      "gfx": 186
+    },
+    {
+      "id": 255,
+      "name": "Thiên Hạ Vô Song",
+      "gfx": 193
+    },
+    {
+      "id": 256,
+      "name": "Thân Thủ Bất Phàm",
+      "gfx": 194
+    },
+    {
+      "id": 257,
+      "name": "Vang Danh Tứ Phương",
+      "gfx": 195
+    },
+    {
+      "id": 258,
+      "name": "Võ Học Kỳ Tài",
+      "gfx": 196
+    },
+    {
+      "id": 259,
+      "name": "Huynh Đệ Vô Số"
+    },
+    {
+      "id": 260,
+      "name": "Đệ Nhất Cao Thủ Cấp 200 Kiếm Hiệp",
+      "gfx": 197
+    },
+    {
+      "id": 261,
+      "name": "Giang Hồ Nhi Nữ",
+      "gfx": 172
+    },
+    {
+      "id": 262,
+      "name": "Tứ Hải Hiệp Khách",
+      "gfx": 173
+    },
+    {
+      "id": 263,
+      "name": "Võ Lâm Hào Hiệp",
+      "gfx": 174
+    },
+    {
+      "id": 264,
+      "name": "Thiên Hạ Chí Tôn",
+      "gfx": 175
+    },
+    {
+      "id": 265,
+      "name": "Nhất Nhân Đắc Đạo"
+    },
+    {
+      "id": 266,
+      "name": "Nhị Long Đằng Phi"
+    },
+    {
+      "id": 267,
+      "name": "Tam Dương Khai Thái"
+    },
+    {
+      "id": 268,
+      "name": "Tứ Phương Bức Thấu"
+    },
+    {
+      "id": 269,
+      "name": "Ngũ Phúc Lâm Môn"
+    },
+    {
+      "id": 270,
+      "name": "Lục Hợp Đồng Phong"
+    },
+    {
+      "id": 271,
+      "name": "Thất Tinh Cao Chiếu"
+    },
+    {
+      "id": 272,
+      "name": "Bát Diện Uy Phong"
+    },
+    {
+      "id": 273,
+      "name": "Cửu Chuyển Công Thành"
+    },
+    {
+      "id": 274,
+      "name": "Thập Toàn Thập Mỹ"
+    },
+    {
+      "id": 275,
+      "name": "Vũ Thược"
+    },
+    {
+      "id": 276,
+      "name": "Kim Thoa"
+    },
+    {
+      "id": 277,
+      "name": "Đậu Khấu"
+    },
+    {
+      "id": 278,
+      "name": "Bích Ngọc"
+    },
+    {
+      "id": 279,
+      "name": "Đào Lý"
+    },
+    {
+      "id": 280,
+      "name": "Hoa Tín"
+    },
+    {
+      "id": 281,
+      "name": "Nhược Quán"
+    },
+    {
+      "id": 282,
+      "name": "Nhi Lập"
+    },
+    {
+      "id": 283,
+      "name": "Bất Hoặc"
+    },
+    {
+      "id": 284,
+      "name": "Niên Niên Hữu Dư"
+    },
+    {
+      "id": 285,
+      "name": "Đại Phú Đại Quý"
+    },
+    {
+      "id": 286,
+      "name": "Bằng Trình Vạn Lý"
+    },
+    {
+      "id": 287,
+      "name": "Đại Triển Hoành Đồ"
+    },
+    {
+      "id": 288,
+      "name": "Hạp Gia Đoàn Viên"
+    },
+    {
+      "id": 289,
+      "name": "Tuế Tuế Bình An"
+    },
+    {
+      "id": 290,
+      "name": "Bộ Bộ Cao Thăng"
+    },
+    {
+      "id": 291,
+      "name": "Hồng Án Tề Mi"
+    },
+    {
+      "id": 292,
+      "name": "Xuân Huyên Tịnh Mậu"
+    },
+    {
+      "id": 293,
+      "name": "Tài Lộc gặt hoài không hết"
+    },
+    {
+      "id": 294,
+      "name": "Đại Cát Đại Lợi"
+    },
+    {
+      "id": 295,
+      "name": "Long Phụng Trình Tường"
+    },
+    {
+      "id": 296,
+      "name": "Kim Ngọc Mãn Đường"
+    },
+    {
+      "id": 297,
+      "name": "Phúc Như Đông Hải"
+    },
+    {
+      "id": 298,
+      "name": "Thọ Tỷ Nam Sơn"
+    },
+    {
+      "id": 299,
+      "name": "Độc Cô Vô Địch"
+    },
+    {
+      "id": 300,
+      "name": "Kỷ Niệm Gặp Mặt Bang Hội 2012",
+      "attrs": {
+        "hpMax": 400,
+        "allRes": 8
+      }
+    },
+    {
+      "id": 301,
+      "name": "Thiên Hạ Đệ Nhất · Vô Song Vương Bang",
+      "gfx": 200
+    },
+    {
+      "id": 302,
+      "name": "Độc Bộ Giang Hồ · Cái Thế Hùng Sư",
+      "gfx": 201
+    },
+    {
+      "id": 303,
+      "name": "Top 16 Thiên Hạ Đệ Nhất Bang 2012",
+      "gfx": 202
+    },
+    {
+      "id": 304,
+      "name": "Đăng Phong Tạo Cực",
+      "gfx": 197
+    },
+    {
+      "id": 305,
+      "name": "Vi Tín Hào Hiệp"
+    },
+    {
+      "id": 306,
+      "name": "Tống binh"
+    },
+    {
+      "id": 307,
+      "name": "Tống Hiệu úy"
+    },
+    {
+      "id": 308,
+      "name": "Tống Thống lĩnh"
+    },
+    {
+      "id": 309,
+      "name": "Tống Phó tướng"
+    },
+    {
+      "id": 310,
+      "name": "Tống Đại tướng"
+    },
+    {
+      "id": 311,
+      "name": "Kim binh"
+    },
+    {
+      "id": 312,
+      "name": "Kim Hiệu úy"
+    },
+    {
+      "id": 313,
+      "name": "Kim Thống Lĩnh"
+    },
+    {
+      "id": 314,
+      "name": "Kim Phó tướng"
+    },
+    {
+      "id": 315,
+      "name": "Kim Đại tướng"
+    },
+    {
+      "id": 316,
+      "name": "Đồ Lang Cao Thủ"
+    },
+    {
+      "id": 317,
+      "name": "Kim Qua Thiết Mã"
+    },
+    {
+      "id": 318,
+      "name": "Trấn Viễn Đại Tướng Quân"
+    },
+    {
+      "id": 319,
+      "name": "Tuyên Uy Tướng Quân"
+    },
+    {
+      "id": 320,
+      "name": "Định Viễn Tướng Quân"
+    },
+    {
+      "id": 321,
+      "name": "Du Kỵ Tướng Quân"
+    },
+    {
+      "id": 322,
+      "name": "Chiêu Võ Hiệu úy"
+    },
+    {
+      "id": 323,
+      "name": "Nhân Anh Hiệu Úy"
+    },
+    {
+      "id": 324,
+      "name": "Thập Đại Cao Thủ Top 1",
+      "gfx": 135
+    },
+    {
+      "id": 325,
+      "name": "Thập Đại Cao Thủ Top 2",
+      "gfx": 172
+    },
+    {
+      "id": 326,
+      "name": "Thập Đại Cao Thủ Top 3",
+      "gfx": 171
+    },
+    {
+      "id": 327,
+      "name": "Lực áp Quần Hùng",
+      "attrs": {
+        "physPct": 20
+      }
+    },
+    {
+      "id": 328,
+      "name": "Tứ Tuyệt chiến trường",
+      "attrs": {
+        "physPct": 20
+      }
+    },
+    {
+      "id": 329,
+      "name": "Ngũ Tuyệt chiến trường",
+      "attrs": {
+        "physPct": 20
+      }
+    },
+    {
+      "id": 330,
+      "name": "Lục Tuyệt chiến trường",
+      "attrs": {
+        "physPct": 20
+      }
+    },
+    {
+      "id": 331,
+      "name": "Thất Tuyệt chiến trường",
+      "attrs": {
+        "physPct": 20
+      }
+    },
+    {
+      "id": 332,
+      "name": "Bát Tuyệt chiến trường",
+      "attrs": {
+        "physPct": 20
+      }
+    },
+    {
+      "id": 333,
+      "name": "Cửu Tuyệt chiến trường"
+    },
+    {
+      "id": 334,
+      "name": "Thập Tuyệt chiến trường"
+    },
+    {
+      "id": 335,
+      "name": "Hoa Sơn tuyệt đỉnh",
+      "attrs": {
+        "physPct": 25
+      }
+    },
+    {
+      "id": 336,
+      "name": "Giáp Quán Quần Hùng · Kiêu Anh Tuyệt Luân"
+    },
+    {
+      "id": 337,
+      "name": "Võ Lực Kinh Thế · Tuyệt Trận Nhung Ngũ"
+    },
+    {
+      "id": 338,
+      "name": "Hùng Tư Anh Phát · Bất Phàm Chiến Tích"
+    },
+    {
+      "id": 339,
+      "name": "Duyên Khiên Hoa Sơn"
+    },
+    {
+      "id": 340,
+      "name": "Hoa Sơn Luận Kiếm"
+    },
+    {
+      "id": 3002,
+      "name": "Huyền Vũ Hào Hiệp",
+      "gfx": 165,
+      "attrs": {
+        "hpMax": 400
+      }
+    },
+    {
+      "id": 3003,
+      "name": "Quán Quân Võ Lâm Ngũ Bá",
+      "gfx": 124,
+      "attrs": {
+        "runPct": 40,
+        "skillEnh": 10
+      }
+    },
+    {
+      "id": 3004,
+      "name": "Tiềm Long Nhất Hội",
+      "gfx": 135,
+      "attrs": {
+        "runPct": 20,
+        "skillEnh": 5
+      }
+    },
+    {
+      "id": 3005,
+      "name": "Đại Phú Hào",
+      "gfx": 172,
+      "attrs": {
+        "hpMax": 1000
+      }
+    },
+    {
+      "id": 3006,
+      "name": "Thập Đại Kỳ Nhân",
+      "gfx": 173
+    },
+    {
+      "id": 3007,
+      "name": "Hùng Binh Lưu Danh",
+      "gfx": 145
+    },
+    {
+      "id": 3008,
+      "name": "Nhật Nguyệt Kim Quang",
+      "gfx": 186,
+      "attrs": {
+        "hpMax": 500,
+        "runPct": 40,
+        "skillEnh": 10
+      }
+    },
+    {
+      "id": 3009,
+      "name": "Tân Thủ",
+      "gfx": 135,
+      "attrs": {
+        "hpMax": 3000,
+        "runPct": 40
+      }
+    },
+    {
+      "id": 3010,
+      "name": "Hạng Nhì Võ Lâm Ngũ Bá",
+      "gfx": 124,
+      "attrs": {
+        "runPct": 20,
+        "skillEnh": 10
+      }
+    },
+    {
+      "id": 3011,
+      "name": "Hạng Ba Võ Lâm Ngũ Bá",
+      "gfx": 124,
+      "attrs": {
+        "runPct": 20,
+        "skillEnh": 10
+      }
+    },
+    {
+      "id": 3012,
+      "name": "Ngọc Thụ Lâm Phong",
+      "gfx": 172,
+      "attrs": {
+        "hpMax": 500,
+        "runPct": 20
+      }
+    },
+    {
+      "id": 5000,
+      "name": "BQT VLTK OFFLINE"
+    },
+    {
+      "id": 3014,
+      "name": "Thiếu Lâm Chiến Tướng"
+    },
+    {
+      "id": 3015,
+      "name": "Thiên Vương Chiến Tướng"
+    },
+    {
+      "id": 3016,
+      "name": "Đường Môn Chiến Tướng"
+    },
+    {
+      "id": 3017,
+      "name": "Ngũ Độc Chiến Tướng"
+    },
+    {
+      "id": 3018,
+      "name": "Cái Bang Chiến Tướng"
+    },
+    {
+      "id": 3019,
+      "name": "Thiên Nhẫn Chiến Tướng"
+    },
+    {
+      "id": 3020,
+      "name": "Nga My Chiến Tướng"
+    },
+    {
+      "id": 3021,
+      "name": "Thuý Yên Chiến Tướng"
+    },
+    {
+      "id": 3022,
+      "name": "Võ Đang Chiến Tướng"
+    },
+    {
+      "id": 3023,
+      "name": "Côn Lôn Chiến Tướng"
+    },
+    {
+      "id": 362,
+      "name": "Cửu Ngũ Chí Tôn",
+      "gfx": 244,
+      "attrs": {
+        "runPct": 4,
+        "hpMax": 200,
+        "hitRec": 4,
+        "allRes": 4
+      }
+    },
+    {
+      "id": 363,
+      "name": "Kim Đỉnh Thánh Nữ",
+      "gfx": 247
+    },
+    {
+      "id": 364,
+      "name": "Chân Vũ Đạo Tôn",
+      "gfx": 245
+    },
+    {
+      "id": 365,
+      "name": "Vạn Độc Tôn Giả",
+      "gfx": 248
+    },
+    {
+      "id": 366,
+      "name": "Hàng Long Thần Cái",
+      "gfx": 246
+    },
+    {
+      "id": 367,
+      "name": "Thất Đại Thành Chủ",
+      "gfx": 246
+    },
+    {
+      "id": 5001,
+      "name": "Chuyển Sinh Lần 1",
+      "gfx": 81,
+      "attrs": {}
+    },
+    {
+      "id": 5002,
+      "name": "Chuyển Sinh Lần 2",
+      "gfx": 82,
+      "attrs": {}
+    },
+    {
+      "id": 5003,
+      "name": "Chuyển Sinh Lần 3",
+      "gfx": 83,
+      "attrs": {}
+    },
+    {
+      "id": 5004,
+      "name": "Chuyển Sinh Lần 4",
+      "gfx": 84,
+      "attrs": {}
+    },
+    {
+      "id": 5005,
+      "name": "Chuyển Sinh Lần 5",
+      "gfx": 85,
+      "attrs": {}
+    },
+    {
+      "id": 5101,
+      "name": "Phú Khả Địch Quốc",
+      "gfx": 81,
+      "attrs": { "luck": 15, "hpMax": 1500, "allRes": 8 }
+    },
+    {
+      "id": 5102,
+      "name": "Phá Quân",
+      "gfx": 82,
+      "attrs": { "physPct": 25, "crit": 5, "hpMax": 1200, "allSkill": 1 }
+    },
+    {
+      "id": 5103,
+      "name": "Võ Khúc",
+      "gfx": 83,
+      "attrs": { "skillEnh": 10, "crit": 6, "hpMax": 1800, "allSkill": 1 }
+    },
+    {
+      "id": 5104,
+      "name": "Tham Lang",
+      "gfx": 84,
+      "attrs": { "atkSpeed": 10, "castSpeed": 10, "crit": 8, "hpMax": 2200, "allSkill": 1 }
+    },
+    {
+      "id": 5105,
+      "name": "Thương Hân",
+      "gfx": 85,
+      "attrs": { "block": 8, "allRes": 12, "hpMax": 3000, "skillEnh": 12, "allSkill": 2 }
+    }
+  ]
+}

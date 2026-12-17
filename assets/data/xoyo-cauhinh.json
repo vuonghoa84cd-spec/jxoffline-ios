@@ -1,0 +1,9 @@
+{
+  "_ghiChu": "Cấu hình tab Ngoại trang XOYO (may-chu/xoyo-ngoaitrang.js). vinhVien: true = mọi thẻ / món đã có thành vĩnh viễn (thử). thuNghiem: true = chế độ thử (anh Khoai 11/12): cửa hàng bày MỌI thẻ ngoại trang XOYO theo từng loại, giá 0 — tắt khi làm xong lộ trình cày. boQuaHanShop: true = bày mọi món cửa hàng, bỏ qua ngày hiện/ẩn gốc của XOYO (đều là sự kiện năm 2026 đã qua). doiXu: đổi Xu (Kỳ Trân Các) lấy Điểm Quà, ty = số Điểm Quà cho 1 Xu; bat false = tắt. huanChuong: hạng tuần Mị Lực -> mã huân chương: Mị Lực Huân Chương 1 / 2 / 3 / 4-10 của XOYO (medal.txt: Thiên Khôi, Kinh Hồng, Lưu Hoa, Chiếu Ảnh = config 284..287).",
+  "boQuaHanShop": true,
+  "thuNghiem": true,
+  "vinhVien": true,
+  "doiXu": { "bat": true, "ty": 1 },
+  "gioToiDa": 10,
+  "huanChuong": [[1, 284], [2, 285], [3, 286], [10, 287]]
+}

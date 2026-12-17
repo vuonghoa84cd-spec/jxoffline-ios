@@ -1,0 +1,448 @@
+// WebGL2 Multi-Texture Sprite Batcher cho JXOFFLINE (PC & Safari iOS/iPadOS)
+// - Gom tới 4.096 sprite / 8 texture unit mỗi draw call GPU (giảm từ hàng trăm lệnh Canvas 2D xuống vài draw call).
+// - Hỗ trợ đầy đủ alpha blending chuẩn + additive blending ("lighter" cho vòng sáng/chiêu thức).
+// - Quản lý LRU WebGLTexture (tối đa 256 texture VRAM) chống tràn RAM GPU trên iPhone/iPad.
+// - Tự động fallback sang Canvas 2D nếu thiết bị không hỗ trợ WebGL2 hoặc mất ngữ cảnh (webglcontextlost).
+
+const MAX_QUADS = 4096;
+const MAX_TEX_SLOTS = 8;
+// PC đủ VRAM để giữ cả tile map + NPC/bóng + hàng trăm khung skill 15x; iPad 640 / iPhone 384 chống tràn RAM WebKit
+const _ua = typeof navigator !== "undefined" ? (navigator.userAgent || "") : "";
+const _plat = typeof navigator !== "undefined" ? (navigator.platform || "") : "";
+const _tp = typeof navigator !== "undefined" ? (navigator.maxTouchPoints || 0) : 0;
+const IS_IPAD = /iPad/i.test(_ua) || (_tp > 1 && /Mac/i.test(_plat || _ua));
+const IS_PHONE = !IS_IPAD && (/iPhone|iPod|Android.+Mobile|Mobile/i.test(_ua) ||
+  (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && typeof screen !== "undefined" && Math.min(screen.width, screen.height) < 600));
+const MAX_VRAM_TEX = IS_PHONE ? 384 : IS_IPAD ? 640 : 1536;
+const FLOATS_PER_VERT = 6; // x, y, u, v, alpha, texIdx
+
+const VS_SRC = `#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aPos;
+layout(location = 1) in vec2 aUv;
+layout(location = 2) in float aAlpha;
+layout(location = 3) in float aTex;
+uniform vec2 uRes;
+out vec2 vUv;
+out float vAlpha;
+out float vTex;
+void main() {
+  vec2 clip = (aPos / uRes) * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  vUv = aUv;
+  vAlpha = aAlpha;
+  vTex = aTex;
+}`;
+
+const FS_SRC = `#version 300 es
+precision mediump float;
+uniform sampler2D uTex[8];
+uniform mat3 uCM; // sáng*tương phản*bão hoà gộp thành 1 ma trận (ra-soat-1312: cùng công thức, ít phép tính hơn mỗi điểm ảnh)
+uniform float uCO;
+in vec2 vUv;
+in float vAlpha;
+in float vTex;
+out vec4 outColor;
+void main() {
+  int idx = int(vTex + 0.5);
+  vec4 c;
+  if (idx == 0) c = texture(uTex[0], vUv);
+  else if (idx == 1) c = texture(uTex[1], vUv);
+  else if (idx == 2) c = texture(uTex[2], vUv);
+  else if (idx == 3) c = texture(uTex[3], vUv);
+  else if (idx == 4) c = texture(uTex[4], vUv);
+  else if (idx == 5) c = texture(uTex[5], vUv);
+  else if (idx == 6) c = texture(uTex[6], vUv);
+  else c = texture(uTex[7], vUv);
+  if (c.a <= 0.004) discard;
+  // Toàn bộ texture (kể cả ImageBitmap) đều là premultiplied alpha -> tách về straight RGB trước khi chỉnh màu, rồi premult lại 1 lần chuẩn Canvas 2D
+  vec3 rgb = clamp(uCM * (c.rgb / c.a) + uCO, 0.0, 1.0);
+  float a = c.a * vAlpha;
+  if (a <= 0.004) discard;
+  outColor = vec4(rgb * a, a);
+}`;
+
+function compile(gl, type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    const err = gl.getShaderInfoLog(s);
+    gl.deleteShader(s);
+    throw new Error("GL2 shader: " + err);
+  }
+  return s;
+}
+
+export class GL2SpriteBatcher {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.gl = null;
+    this.ok = false;
+    this.lost = false;
+    this.w = 1;
+    this.h = 1;
+    this.stats = { sprites: 0, drawCalls: 0, textures: 0 };
+    this._texMap = new Map(); // source -> { tex, w, h, usedAt }
+    this._tick = 0;
+    this._count = 0;
+    this._slotCount = 0;
+    this._slots = new Array(MAX_TEX_SLOTS);
+    this._blend = "normal"; // normal | add
+    this._verts = new Float32Array(MAX_QUADS * 4 * FLOATS_PER_VERT);
+
+    const gl = canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      premultipliedAlpha: true,
+      powerPreference: "high-performance",
+      preserveDrawingBuffer: false,
+    });
+    if (!gl) return;
+    this.gl = gl;
+
+    this._colorAdj = [1.05, 1.06, 1.24];
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.lost = true; this.ok = false; });
+    canvas.addEventListener("webglcontextrestored", () => {
+      this.lost = false;
+      this._texMap.clear();
+      this._setupGL();
+    });
+    this._setupGL();
+  }
+
+  _setupGL() {
+    const gl = this.gl;
+    if (!gl) return;
+    try {
+      const vs = compile(gl, gl.VERTEX_SHADER, VS_SRC);
+      const fs = compile(gl, gl.FRAGMENT_SHADER, FS_SRC);
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      this._prog = prog;
+      this._uRes = gl.getUniformLocation(prog, "uRes");
+      this._uCM = gl.getUniformLocation(prog, "uCM");
+      this._uCO = gl.getUniformLocation(prog, "uCO");
+      this._uColorAdj = this._uCM;
+
+      gl.useProgram(prog);
+      const uTex = gl.getUniformLocation(prog, "uTex");
+      gl.uniform1iv(uTex, [0, 1, 2, 3, 4, 5, 6, 7]);
+      this._napMau();
+
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      this._vao = vao;
+
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, this._verts.byteLength, gl.DYNAMIC_DRAW);
+      this._vbo = vbo;
+
+      const stride = FLOATS_PER_VERT * 4;
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, stride, 8);
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 1, gl.FLOAT, false, stride, 16);
+      gl.enableVertexAttribArray(3);
+      gl.vertexAttribPointer(3, 1, gl.FLOAT, false, stride, 20);
+
+      const indices = new Uint16Array(MAX_QUADS * 6);
+      for (let i = 0, v = 0; i < MAX_QUADS; i++, v += 4) {
+        const o = i * 6;
+        indices[o] = v; indices[o + 1] = v + 1; indices[o + 2] = v + 2;
+        indices[o + 3] = v; indices[o + 4] = v + 2; indices[o + 5] = v + 3;
+      }
+      const ibo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+      this._ibo = ibo;
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      if (this.w > 1 && this.h > 1) gl.viewport(0, 0, this.w, this.h);
+      this.ok = true;
+    } catch (e) {
+      console.warn("[GL2] Không khởi tạo được WebGL2, dùng Canvas 2D:", e.message);
+      this.ok = false;
+    }
+  }
+
+  resize(w, h) {
+    if (!this.ok) return;
+    const nw = Math.max(1, w | 0), nh = Math.max(1, h | 0);
+    if (this.canvas.width !== nw || this.canvas.height !== nh) {
+      this.canvas.width = nw;
+      this.canvas.height = nh;
+    }
+    this.w = nw;
+    this.h = nh;
+    this.gl.viewport(0, 0, nw, nh);
+  }
+
+  setColorAdj(bright = 1.05, contrast = 1.06, sat = 1.24) {
+    this._colorAdj = [bright, contrast, sat];
+    if (this.ok && !this.lost && this._uColorAdj) {
+      this.gl.useProgram(this._prog);
+      this._napMau();
+    }
+  }
+
+  // rgb' = mix(lum, (rgb*b - 0.5)*c + 0.5, s)  ==  M*rgb + o  (affine, tổng hệ số lum = 1)
+  _napMau() {
+    const [b, c, s] = this._colorAdj || [1.05, 1.06, 1.24], k = b * c, w = [0.299, 0.587, 0.114], m = new Float32Array(9);
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) m[j * 3 + i] = k * ((i === j ? s : 0) + (1 - s) * w[j]);
+    this.gl.uniformMatrix3fv(this._uCM, false, m);
+    this.gl.uniform1f(this._uCO, 0.5 * (1 - c));
+  }
+
+  beginFrame(logicalW, logicalH) {
+    if (!this.ok || this.lost) return;
+    const gl = this.gl;
+    this._tick++;
+    this._count = 0;
+    this._slotCount = 0;
+    this._blend = "normal";
+    this.stats.sprites = 0;
+    this.stats.drawCalls = 0;
+    gl.useProgram(this._prog);
+    gl.bindVertexArray(this._vao);
+    gl.uniform2f(this._uRes, logicalW, logicalH);
+    if (this._uCM) this._napMau();
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0.043, 0.051, 0.055, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+
+  _getTex(src) {
+    let rec = this._texMap.get(src);
+    if (rec) {
+      rec.usedAt = this._tick;
+      return rec;
+    }
+    const w = src.width || src.naturalWidth || 0;
+    const h = src.height || src.naturalHeight || 0;
+    if (!w || !h) return null;
+    const gl = this.gl;
+    if (this._texMap.size >= MAX_VRAM_TEX) this._evictLRU();
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    } catch {
+      gl.deleteTexture(tex);
+      return null;
+    }
+    rec = { tex, w, h, usedAt: this._tick };
+    this._texMap.set(src, rec);
+    this.stats.textures = this._texMap.size;
+    return rec;
+  }
+
+  _evictLRU() {
+    const gl = this.gl;
+    // Giải phóng theo lô 32 texture cũ nhất 1 lần thay vì quét toàn bộ Map mỗi khi chạm trần
+    const cands = [];
+    for (const [k, v] of this._texMap) {
+      if (v.usedAt === this._tick) continue; // không xóa texture đang dùng trong chính khung hiện tại
+      cands.push([v.usedAt, k, v]);
+    }
+    if (!cands.length) return;
+    cands.sort((a, b) => a[0] - b[0]);
+    const n = Math.min(32, cands.length);
+    for (let i = 0; i < n; i++) {
+      const [, k, rec] = cands[i];
+      if (rec && rec.tex) gl.deleteTexture(rec.tex);
+      this._texMap.delete(k);
+    }
+    this.stats.textures = this._texMap.size;
+  }
+
+  draw(src, sx, sy, sw, sh, dx, dy, dw, dh, alpha = 1, additive = false) {
+    if (!this.ok || this.lost || !src || alpha <= 0.004 || dw === 0 || dh === 0) return false;
+    const rec = this._getTex(src);
+    if (!rec) return false;
+
+    const mode = additive ? "add" : "normal";
+    if (mode !== this._blend) {
+      this.flush();
+      this._blend = mode;
+      const gl = this.gl;
+      if (mode === "add") gl.blendFunc(gl.ONE, gl.ONE);
+      else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    }
+
+    let slot = -1;
+    for (let i = 0; i < this._slotCount; i++) {
+      if (this._slots[i] === rec.tex) { slot = i; break; }
+    }
+    if (slot < 0) {
+      if (this._slotCount >= MAX_TEX_SLOTS) this.flush();
+      slot = this._slotCount++;
+      this._slots[slot] = rec.tex;
+    }
+    if (this._count >= MAX_QUADS) this.flush();
+
+    const u0 = sx / rec.w, v0 = sy / rec.h;
+    const u1 = (sx + sw) / rec.w, v1 = (sy + sh) / rec.h;
+    const x0 = dx, y0 = dy, x1 = dx + dw, y1 = dy + dh;
+
+    const v = this._verts;
+    let o = this._count * 4 * FLOATS_PER_VERT;
+    v[o++] = x0; v[o++] = y0; v[o++] = u0; v[o++] = v0; v[o++] = alpha; v[o++] = slot;
+    v[o++] = x1; v[o++] = y0; v[o++] = u1; v[o++] = v0; v[o++] = alpha; v[o++] = slot;
+    v[o++] = x1; v[o++] = y1; v[o++] = u1; v[o++] = v1; v[o++] = alpha; v[o++] = slot;
+    v[o++] = x0; v[o++] = y1; v[o++] = u0; v[o++] = v1; v[o++] = alpha; v[o++] = slot;
+    this._count++;
+    this.stats.sprites++;
+    return true;
+  }
+
+  // Vẽ quad nghiêng (bóng đổ hình thân thật của quái / NPC trên GPU, cùng batch với sprite):
+  // gốc (ox, oy) = điểm chân; góc (x, y) -> (ox + x - kx*y, oy + ky*y)
+  drawSkewed(src, sx, sy, sw, sh, ox, oy, dx, dy, dw, dh, kx, ky, alpha = 1) {
+    if (!this.ok || this.lost || !src || alpha <= 0.004 || dw === 0 || dh === 0) return false;
+    const rec = this._getTex(src);
+    if (!rec) return false;
+
+    if (this._blend !== "normal") {
+      this.flush();
+      this._blend = "normal";
+      const gl = this.gl;
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    }
+
+    let slot = -1;
+    for (let i = 0; i < this._slotCount; i++) {
+      if (this._slots[i] === rec.tex) { slot = i; break; }
+    }
+    if (slot < 0) {
+      if (this._slotCount >= MAX_TEX_SLOTS) this.flush();
+      slot = this._slotCount++;
+      this._slots[slot] = rec.tex;
+    }
+    if (this._count >= MAX_QUADS) this.flush();
+
+    const u0 = sx / rec.w, v0 = sy / rec.h;
+    const u1 = (sx + sw) / rec.w, v1 = (sy + sh) / rec.h;
+    const lx0 = dx, ly0 = dy, lx1 = dx + dw, ly1 = dy + dh;
+
+    const v = this._verts;
+    let o = this._count * 4 * FLOATS_PER_VERT;
+    v[o++] = ox + lx0 - kx * ly0; v[o++] = oy + ky * ly0; v[o++] = u0; v[o++] = v0; v[o++] = alpha; v[o++] = slot;
+    v[o++] = ox + lx1 - kx * ly0; v[o++] = oy + ky * ly0; v[o++] = u1; v[o++] = v0; v[o++] = alpha; v[o++] = slot;
+    v[o++] = ox + lx1 - kx * ly1; v[o++] = oy + ky * ly1; v[o++] = u1; v[o++] = v1; v[o++] = alpha; v[o++] = slot;
+    v[o++] = ox + lx0 - kx * ly1; v[o++] = oy + ky * ly1; v[o++] = u0; v[o++] = v1; v[o++] = alpha; v[o++] = slot;
+    this._count++;
+    this.stats.sprites++;
+    return true;
+  }
+
+  flush() {
+    if (!this._count || !this.ok || this.lost) return;
+    const gl = this.gl;
+    for (let i = 0; i < this._slotCount; i++) {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, this._slots[i]);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, this._vbo);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._verts.subarray(0, this._count * 4 * FLOATS_PER_VERT));
+    gl.drawElements(gl.TRIANGLES, this._count * 6, gl.UNSIGNED_SHORT, 0);
+    this.stats.drawCalls++;
+    this._count = 0;
+    this._slotCount = 0;
+  }
+
+  endFrame() {
+    this.flush();
+  }
+
+  // Tạo ngữ cảnh Proxy tương thích 100% với CanvasRenderingContext2D:
+  // - Mọi lệnh drawImage() được gom thẳng vào WebGL2 Sprite Batcher (GPU)
+  // - Mọi lệnh vector/fallback hiếm gặp (beginPath, fillRect, arc...) tự chuyển tiếp an toàn sang fallback2d cùng hệ tọa độ!
+  createSpriteCtx(fallback2d) {
+    if (this._sCtx && this._sCtxFb === fallback2d) {
+      this._sCtxReset();
+      return this._sCtx;
+    }
+    const self = this;
+    const stack = [];
+    let tx = 0, ty = 0, sx = 1, sy = 1, alpha = 1, comp = "source-over";
+    this._sCtxReset = () => { stack.length = 0; tx = 0; ty = 0; sx = 1; sy = 1; alpha = 1; comp = "source-over"; };
+    this._sCtxFb = fallback2d;
+    const overrides = {
+      save() {
+        stack.push([tx, ty, sx, sy, alpha, comp]);
+        if (fallback2d) fallback2d.save();
+      },
+      restore() {
+        const s = stack.pop();
+        if (s) [tx, ty, sx, sy, alpha, comp] = s;
+        if (fallback2d) fallback2d.restore();
+      },
+      translate(dx, dy) {
+        tx += dx * sx; ty += dy * sy;
+        if (fallback2d) fallback2d.translate(dx, dy);
+      },
+      scale(fx, fy) {
+        sx *= fx; sy *= fy;
+        if (fallback2d) fallback2d.scale(fx, fy);
+      },
+      drawShadowQuad(img, rx, ry, rw, rh, ox, oy, dx, dy, dw, dh, kx, ky, a) {
+        self.drawSkewed(img, rx, ry, rw, rh, tx + ox * sx, ty + oy * sy, dx * sx, dy * sy, dw * sx, dh * sy, kx, ky, a * alpha);
+      },
+      drawImage(img, a, b, c, d, e, f, g, h) {
+        if (!img) return;
+        const iw = img.width || img.naturalWidth || 0;
+        const ih = img.height || img.naturalHeight || 0;
+        if (!iw || !ih) return;
+        let rx, ry, rw, rh, dx, dy, dw, dh;
+        if (arguments.length === 3) {
+          rx = 0; ry = 0; rw = iw; rh = ih; dx = a; dy = b; dw = iw; dh = ih;
+        } else if (arguments.length === 5) {
+          rx = 0; ry = 0; rw = iw; rh = ih; dx = a; dy = b; dw = c; dh = d;
+        } else {
+          rx = a; ry = b; rw = c; rh = d; dx = e; dy = f; dw = g; dh = h;
+        }
+        const ok = self.draw(img, rx, ry, rw, rh, tx + dx * sx, ty + dy * sy, dw * sx, dh * sy, alpha, comp === "lighter");
+        if (!ok && fallback2d) {
+          fallback2d.save();
+          fallback2d.globalAlpha = alpha;
+          fallback2d.globalCompositeOperation = comp;
+          fallback2d.drawImage(img, rx, ry, rw, rh, dx, dy, dw, dh);
+          fallback2d.restore();
+        }
+      },
+    };
+    return (this._sCtx = new Proxy(fallback2d || {}, {
+      get(target, prop) {
+        if (prop === "_isGL2") return true;
+        if (prop === "globalAlpha") return alpha;
+        if (prop === "globalCompositeOperation") return comp;
+        if (prop in overrides) return overrides[prop];
+        const v = target[prop];
+        return typeof v === "function" ? v.bind(target) : v;
+      },
+      set(target, prop, value) {
+        if (prop === "globalAlpha") { alpha = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1; if (fallback2d) fallback2d.globalAlpha = alpha; return true; }
+        if (prop === "globalCompositeOperation") { comp = value || "source-over"; if (fallback2d) fallback2d.globalCompositeOperation = comp; return true; }
+        target[prop] = value;
+        return true;
+      },
+    }));
+  }
+}

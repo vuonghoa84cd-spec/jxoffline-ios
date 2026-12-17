@@ -1,0 +1,392 @@
+// Vẽ nhân vật bằng hình GỐC của client Võ Lâm 1 PC (assets/jxchar/). Định dạng kho + quy tắc + bằng chứng: assets/jxchar/README.md
+//
+//   const jx = await JxChar.load("assets/jxchar/");
+//   const look = jx.look({ sex: "m", helm: 3, armor: 5, weapon: 12, horse: 0, mantle: 0 });
+//   await jx.ensure(look, "FightStand");
+//   jx.draw(ctx, look, { act: "FightStand", dir: 3, t: 0.4, x: 300, y: 260, scale: 1 });
+//
+// - id kiểu dáng = số hàng trong bảng client (tính từ 1), trùng id bộ A / B của assets/char/item-looks.json. 0 = không có
+//   (ngựa, áo choàng). Mũ -> đầu + tóc; áo -> vai + thân + 2 tay; vũ khí -> 2 vũ khí (+ hiệu ứng); ngựa -> 3 phần ngựa (+ hiệu ứng).
+// - Động tác: 14 tên logic của engine (FightStand, NormalStand1, NormalStand2, FightWalk, NormalWalk, FightRun, NormalRun, Wound,
+//   Die, Attack1, Attack2, Magic, SitDown, JunpFly — chữ "Junp" ghi sai y như client, nhận cả "JumpFly") được đổi sang tên động tác
+//   thật theo bảng ghép của HÀNG vũ khí (đi bộ / cưỡi ngựa). Truyền thẳng tên thật (vd "MeleeWCut") cũng được.
+// - Hướng 0..7 theo src/dir.js (0 = nam, theo chiều kim đồng hồ). Khung hướng h = h × (số khung mỗi hướng) + k.
+// - Thứ tự vẽ: dòng Line (mốc = số khung trên cả file thân) > Dir của động tác > [DEFAULT]. Bóng vẽ đầu tiên. Hiệu ứng vũ khí /
+//   ngựa vẽ ngay sau bộ phận gốc, kiểu CỘNG SÁNG ("lighter"): file hiệu ứng là ảnh tối trên nền đen đục (đen = không thêm sáng);
+//   hiệu ứng vũ khí nhuộm theo cột ChangeColor của bảng (màu điểm × màu nhuộm / 255).
+// - Nhịp: client ghi nhịp 1 cho hầu hết động tác nhân vật (tốc độ do logic game quyết). Mặc định 1 khung mỗi vòng engine
+//   (TICK_MS = 1000/18 ms); game muốn khác thì truyền opt.ms (ms / khung) hoặc opt.duration (giây / lượt) hoặc opt.frame.
+
+import { decodeSpr, buildAtlas, decodeAtlasAsync, anhLoc, closeSheet, TICK_MS } from "../jx/spr.js";
+import { layTep } from "../tai-tep.js"; // tải có hạn "khựng 15 giây thì bỏ" (anh 28/10 — thanh tải kẹt)
+
+const RETRY_MS = 2000;
+// Hào quang vũ khí / ngựa: hz = nhịp nhấp nháy (lần / giây); sang + nhay*sóng = lớp sáng thêm trùng chỗ; to = độ phóng lớp tỏa,
+// toa + toaNhay*sóng = độ đậm lớp tỏa. Đặt sang = nhay = toa = toaNhay = 0 là về y như hình gốc.
+const FX_GLOW = { hz: 2.4, sang: 0.18, nhay: 0.32, to: 1.18, toa: 0.12, toaNhay: 0.16 };
+const MAX_SHEETS = 320; // giới hạn LRU tấm nhân vật để tránh phình VRAM khi chơi lâu / đông người Tống Kim
+const LOGICAL_ALIAS = { JumpFly: "JunpFly" };
+const GROUP_OF = { head: "helm", hair: "helm", shoulder: "armor", body: "armor", lhand: "armor", rhand: "armor", lweapon: "weapon", rweapon: "weapon", horsef: "horse", horsem: "horse", horseb: "horse", mantle: "mantle" };
+const LOOP = /Stand|Walk|Run/;
+// Kiểu dáng khi KHÔNG mang đồ (nhân vật mới tạo): mũ #19 (Bố Cân), áo #19 (Áo vải thô), tay không (#1 "空手"). Bằng chứng:
+// client settings/item/helmres.txt, armorres.txt dòng 1 -> bộ phận 20 (= kiểu #19, vì số bộ phận = số thường + 1),
+// meleeres.txt dòng 1 -> 2 (= #1 tay không) — dòng 1 không ứng với món nào (món hàng r ở dòng r + 1); bản 2 js/jxparts.js
+// JXLOOK.none = { armor: 19, helm: 19, weapon: 1 }. Mũ / áo #1 là đồ Thiếu Lâm (Sa Di Giới Cô, Sa Di phục) — không phải mặc định.
+export const NONE = { helm: 19, armor: 19, weapon: 1 };
+// Lễ phục (anh 15/11 — Phi Phong bị đè lên áo có sẵn tà áo): áo kiểu 43–46 là hình liền cả bộ (躯体 ma_lf_00..03 / fm_lf_00..03, không vai / tay
+// riêng — Kinh Thiên giáp vẽ sẵn áo choàng đỏ, các bộ khác là áo dài lễ phục) -> không vẽ áo choàng (披风) lên. GIỐNG may-chu/do.js LE_PHUC.
+export const LE_PHUC = new Set([43, 44, 45, 46]);
+
+export class JxChar {
+  static async load(base) {
+    base = base.endsWith("/") ? base : base + "/";
+    const r = await fetch(base + "jxchar.json");
+    if (!r.ok) throw new Error(`Không đọc được ${base}jxchar.json (${r.status})`);
+    const meta = await r.json();
+    if (meta.format !== "vl-jxchar-pack" || meta.version !== 2) throw new Error("jxchar.json không đúng định dạng vl-jxchar-pack v2");
+    // Gói hình ngoại trang XOYO (tab XOYO riêng — mã từ 5000, không đụng mã sẵn có). Thiếu gói thì bỏ qua.
+    try { const rx = await fetch(base + "jxchar-xoyo.json"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
+    return new JxChar(base, meta);
+  }
+
+  static ghepXoyo(meta, px) {
+    if (!px || px.format !== "vl-jxchar-xoyo" || !Array.isArray(px.files)) return;
+    const off = meta.files.length;
+    for (const f of px.files) meta.files.push(f);
+    for (const [sx, S] of Object.entries(px.sex || {})) {
+      const R = meta.sex[sx] && meta.sex[sx].rows;
+      if (!R) continue;
+      for (const [part, m] of Object.entries(S.rows || {})) {
+        const dst = (R[part] = R[part] || {});
+        for (const [id, arr] of Object.entries(m)) if (!dst[id]) dst[id] = arr.map((v) => (v ? v + off : 0));
+      }
+    }
+    // Hào quang vũ khí 8 bộ Phong Vân XOYO (gốc không có — anh Khoai 13/12): mượn dòng hiệu ứng phát sáng cùng loại vũ khí của Node
+    // (45–62) + màu riêng của bộ. Bảng tools/xoyo-pipeline/hao_quang_pv.js
+    for (const [sx, m] of Object.entries(px.haoQuang || {})) {
+      const S = meta.sex[sx], R = S && S.rows;
+      if (!R) continue;
+      for (const [xh, [t, mau]] of Object.entries(m)) for (const [w, fx] of [["rweapon", "rweaponFx"], ["lweapon", "lweaponFx"]]) {
+        const tpl = R[fx] && R[fx][t];
+        if (!tpl || !(R[w] || {})[xh] || (R[fx] || {})[xh]) continue;
+        R[fx][xh] = tpl;
+        ((S.fxColor = S.fxColor || {})[fx] = S.fxColor[fx] || {})[xh] = mau;
+      }
+    }
+    meta.xoyo = { off, n: px.files.length, idOffset: px.idOffset || 5000, wAssoc: px.wAssoc || {}, thay: px.thay || {} }; // thay: món Hoàng Kim của phái khác giới (Thiếu Lâm / Nga Mi / Thúy Yên) -> hình bản Node // wAssoc: vũ khí hình XOYO (bộ Hoàng Kim) -> mã vũ khí Node cho bảng động tác
+  }
+
+  constructor(base, meta) {
+    this.base = base;
+    this.meta = meta;
+    this.codePart = Object.fromEntries(Object.entries(meta.parts).map(([p, v]) => [v.code, p]));
+    this.fxOf = {};
+    for (const [fx, v] of Object.entries(meta.fx)) (this.fxOf[v.of] = this.fxOf[v.of] || []).push(fx);
+    this._sheets = new Map(); // chỉ số file -> { canvas, rects }
+    this._load = new Map();   // chỉ số file -> { p, failed }
+    this._tint = new Map();   // "file|màu" -> tấm hiệu ứng đã nhuộm
+  }
+
+  // ---------- kiểu dáng ----------
+  // req: { sex: "m" | "f", helm, armor, weapon, horse, mantle }; nhóm bỏ trống / 0 = không mang món đó (kiểu NONE).
+  // Bộ phận không có hàng trong kho thì không vẽ (ghi vào notes).
+  look(req) {
+    const sex = req.sex === "f" ? "f" : "m", S = this.meta.sex[sex];
+    const ids = { helm: req.helm || NONE.helm, armor: req.armor || NONE.armor, weapon: req.weapon || NONE.weapon, horse: req.horse || 0, mantle: req.mantle || 0 };
+    // nón / áo hình XOYO (Hoàng Kim) mà giới tính này không có hình (XOYO chỉ vẽ cho đúng giới của phái) -> hình bản Node của món (13/12)
+    const th = this.meta.xoyo && this.meta.xoyo.thay && this.meta.xoyo.thay[sex];
+    if (th) for (const [g, p] of [["helm", "head"], ["armor", "body"]]) { const v = th[g] && th[g][ids[g]]; if (v && !(S.rows[p] || {})[ids[g]]) ids[g] = v; }
+    if (LE_PHUC.has(ids.armor)) ids.mantle = 0; // lễ phục: không khoác áo choàng (anh 15/11)
+    const parts = {}, notes = [];
+    // Các mã vũ khí ACEV5 thiếu bộ động tác chiến đấu/khinh công -> ánh xạ sang mã vũ khí đầy đủ cùng nhóm động tác
+    // Rà soát 13/12: chỉ còn 2 mã NAM mà client gốc (ACE lẫn XOYO) không có hình -> mượn hình CÙNG LOẠI (bảng XOYO trỏ sang hình nữ).
+    // 35/40/42 có hình đủ, 49–52/61/62 đã bổ sung hình XOYO (tools/xoyo-pipeline/vk_bosung2.py) — không ánh xạ nữa (trước: Thương 51/52
+    // hiện thành Côn 41 / Song Chùy 44, Song Đao 62 thành Song Chùy 44, Song Kiếm 43 thành Kiếm 22).
+    const FIX_W = sex === "m" ? { 34: 33, 37: 38, 43: 30 } : {};
+    const isWeaponPart = (p) => p === "rweapon" || p === "lweapon" || p === "rweaponFx" || p === "lweaponFx";
+    const xo = this.meta.xoyo, wAssoc = (xo && xo.wAssoc) || {};
+    const add = (part, id) => {
+      if (!id) return;
+      if (isWeaponPart(part) && FIX_W[id]) id = FIX_W[id];
+      const rowMap = S.rows[part] || {};
+      if (rowMap[id]) { parts[part] = id; return; }
+      // Không có hàng: hiệu ứng sáng / tay trái / vũ khí tay trái là phần PHỤ -> không vẽ. Trước 13/12 phần này cũng "mượn hàng gần nhất"
+      // nên mọi vũ khí bị gắn hiệu ứng sáng của vũ khí khác (từ khi gói XOYO có hàng hiệu ứng 5045+ thì mượn luôn hiệu ứng Hoàng Kim XOYO).
+      // vũ khí hình XOYO (bộ Hoàng Kim) mà giới tính này không có hình (vd. đao Thúy Yên cho nam) -> vũ khí bản Node cùng loại
+      if (id >= 5000 && (part === "rweapon" || part === "lweapon") && !(S.rows.rweapon || {})[id]) { const w = wAssoc[id]; if (w && rowMap[w]) parts[part] = w; return; }
+      if (/Fx$/.test(part) || part === "lweapon" || part === "lhand") return;
+      // Dự phòng cho ngựa, phi phong, áo & vũ khí có mã hình ngoài gói -> mã hợp lệ CÙNG KHO (mã < 5000 không bao giờ mượn hình XOYO 5000+)
+      if (part === "horsef" || part === "horsem" || part === "horseb" || part === "mantle" || part === "rhand" || part === "rweapon") {
+        const avail = Object.keys(rowMap).map(Number).filter((n) => n > 0 && (id >= 5000) === (n >= 5000)).sort((a, b) => a - b);
+        if (avail.length) { parts[part] = avail[(Math.abs(id | 0) - 1) % avail.length]; return; }
+      }
+      const names = (S.names && S.names[part]) || {};
+      if (((S.skipped || {})[part] || []).includes(id)) notes.push(`${part} #${id} (${names[id] || id}): chưa đóng gói`);
+      else if (names[id] && !/Fx$|^(shoulder|hair|lweapon)$/.test(part)) notes.push(`${part} #${id} (${names[id]}): client không có file nào`);
+    };
+    for (const [part, g] of Object.entries(GROUP_OF)) add(part, ids[g]);
+    for (const [fx, v] of Object.entries(this.meta.fx)) add(fx, ids[GROUP_OF[v.of]]);
+    // Đồng bộ ids.weapon theo rweapon đã chuẩn hóa để bảng assoc (Attack/Magic/Run) luôn khớp bộ hình vũ khí đang vẽ
+    if (parts.rweapon) ids.weapon = parts.rweapon;
+    // cưỡi ngựa khi có ít nhất 1 phần ngựa (nữ ngựa #18: client không có file phần giữa nhưng có phần trước / sau)
+    const riding = !!(parts.horsef || parts.horsem || parts.horseb);
+    return { sex, ids, parts, riding, notes, key: `${sex}|${JSON.stringify(parts)}` };
+  }
+
+  // ---------- động tác ----------
+  logicalNames(sex = "m") { return this.meta.sex[sex].assoc.logical; }
+  // Tên động tác thật (chỉ số trong meta.acts) cho 1 tên logic hoặc tên thật; -1 nếu vũ khí / trạng thái này không có động tác đó
+  actIndex(look, want) {
+    const A = this.meta.sex[look.sex].assoc;
+    const j = A.logical.indexOf(LOGICAL_ALIAS[want] || want);
+    if (j >= 0) {
+      const tbl = look.riding ? A.ride : A.walk;
+      const wa = this.meta.xoyo && this.meta.xoyo.wAssoc && this.meta.xoyo.wAssoc[look.ids.weapon]; // vũ khí hình XOYO: động tác theo mã vũ khí Node cũ của món
+      const row = tbl[(wa || look.ids.weapon) - 1] || tbl[0];
+      return row[j];
+    }
+    return this.meta.acts.indexOf(want);
+  }
+  actName(look, want) { const ai = this.actIndex(look, want); return ai >= 0 ? this.meta.acts[ai] : null; }
+
+  // ---------- file ----------
+  file(fi) { return fi ? this.meta.files[fi - 1] : null; }
+  fileUrl(fi) { return this.base + this.meta.prefix + this.meta.files[fi - 1][0] + ".spr"; }
+  _laLienThan(look, ai) {
+    const bd = look.parts.body && (this.meta.sex[look.sex].rows.body || {})[look.parts.body];
+    const f = bd && bd[ai];
+    if (!f) return false;
+    const F = this.meta.files[f - 1];
+    return !!F && /(^|\/)(ma|fm)_lf_/.test(F[0]);
+  }
+  partFile(look, part, ai) {
+    const id = look.parts[part];
+    if (!id) return 0;
+    const arr = (this.meta.sex[look.sex].rows[part] || {})[id];
+    if (!arr) return 0;
+    // Áo liền thân lễ phục (43–46, file thân "ma_lf_.. / fm_lf_..") ở thế đứng / chạy / ngồi: hình đã vẽ sẵn cả người (đầu, mũ, tay) và
+    // không cầm vũ khí -> không chồng nón / tóc / tay / vũ khí (+ hào quang) lên (anh Khoai 13/12 "hiển thị thêm cả trang phục khác").
+    // Các động tác còn lại bảng gốc dùng thân áo 19 + đủ bộ phận như thường.
+    if (part !== "body" && !/^horse|^mantle/.test(part) && this._laLienThan(look, ai)) return 0;
+    if (arr[ai]) return arr[ai];
+    // Tay / vai đi theo thân áo: thân có động tác này mà tay / vai không có thì là cố ý (áo liền thân lễ phục 43–46 "ma_lf / fm_lf" vẽ sẵn
+    // cả tay ở thế đứng / chạy / ngồi) -> không mượn tay áo 19 (tay áo xanh chồng lên — anh Khoai 13/12)
+    if (part === "lhand" || part === "rhand" || part === "shoulder") {
+      const bd = look.parts.body && (this.meta.sex[look.sex].rows.body || {})[look.parts.body];
+      if (bd && bd[ai]) return 0;
+    }
+    // Dự phòng khi bộ phận ngoại trang (áo, vai, vũ khí, phi phong, ngựa...) thiếu riêng động tác nhảy / xuất chiêu
+    const actName = this.meta.acts[ai] || "";
+    let cands;
+    if (actName === "Jump") {
+      cands = look.riding
+        ? ["RideRun", "RideStand", "FightRun", "MeleeWRun", "FreeRun", "NormalRun", "FreeStand2", "FreeStand1"]
+        : ["MeleeWRun", "RangeWRun", "DoubleWRun", "FreeRun", "NormalRun", "MeleeWStand", "FreeStand2", "FreeStand1", "FreeStand3"];
+    } else if (/^Ride/.test(actName)) {
+      cands = ["RideStand", "RideRun", "RideStand1", "RideStand2", "RideCut", "RideMagic"];
+    } else if (/Attack|Cut|Puncture|Pull|Pound|Chop|Throw|Magic/.test(actName)) {
+      cands = ["MeleeWCut", "FreeAttack", "MeleeWMagic", "FreeMagic", "MeleeWStand", "RangeWStand", "DoubleWStand", "FreeStand2", "FreeStand1", "FreeStand3"];
+    } else if (/Run|Walk/.test(actName)) {
+      cands = ["MeleeWRun", "FreeRun", "NormalRun", "RideRun", "MeleeWStand", "FreeStand2", "FreeStand1"];
+    } else {
+      cands = ["MeleeWStand", "FreeStand2", "FreeStand1", "FreeStand3", "RideStand"];
+    }
+    for (const cn of cands) {
+      const ci = this.meta.acts.indexOf(cn);
+      if (ci >= 0 && arr[ci]) return arr[ci];
+    }
+    // Cuối cùng: giữ nguyên bất kỳ khung đứng hợp lệ nào của chính bộ phận đó để không bị mất ngoại trang
+    for (let i = 0; i < arr.length; i++) if (arr[i]) return arr[i];
+    return 0;
+  }
+  shadowFile(look, ai) { return this.meta.sex[look.sex].shadow[ai] || 0; }
+  // Bộ phận chuẩn quyết định số khung của động tác: thân, không có thì ngựa giữa, không có nữa thì bộ phận đầu tiên có file
+  mainPart(look, ai) {
+    for (const p of ["body", "horsem", ...Object.keys(this.meta.parts)]) if (this.partFile(look, p, ai)) return p;
+    return null;
+  }
+  // Mọi file cần để vẽ 1 động tác
+  filesFor(look, ai) {
+    const out = new Set();
+    for (const part of Object.keys(look.parts)) { const fi = this.partFile(look, part, ai); if (fi) out.add(fi); }
+    const sh = this.shadowFile(look, ai); if (sh) out.add(sh);
+    return [...out];
+  }
+
+  // ---------- tải ----------
+  _sheet(fi) {
+    const c = this._load.get(fi);
+    if (c && (!c.failed || performance.now() - c.failed < RETRY_MS)) return c.p;
+    const e = { p: null, failed: 0 };
+    e.p = layTep(this.fileUrl(fi))
+      .then((ab) => decodeAtlasAsync(ab, this.file(fi)[3]))
+      .then((s) => {
+        this._sheets.set(fi, s);
+        if (this._sheets.size > MAX_SHEETS) this._evict();
+        return s;
+      })
+      .catch(() => { e.failed = performance.now(); return null; });
+    this._load.set(fi, e);
+    return e.p;
+  }
+  _evict() {
+    while (this._sheets.size > MAX_SHEETS) {
+      const oldFi = this._sheets.keys().next().value;
+      const oldS = this._sheets.get(oldFi);
+      this._sheets.delete(oldFi);
+      this._load.delete(oldFi);
+      closeSheet(oldS);
+      const pref = oldFi + "|";
+      for (const [k, c] of this._tint) if (k.startsWith(pref)) { if (c && typeof c.close === "function") try { c.close(); } catch {} this._tint.delete(k); }
+    }
+  }
+  async ensure(look, want) {
+    const ai = this.actIndex(look, want);
+    if (ai < 0) return false;
+    const r = await Promise.all(this.filesFor(look, ai).map((fi) => this._sheet(fi)));
+    return r.every(Boolean);
+  }
+
+  // ---------- khung + thứ tự ----------
+  // Số khung mỗi hướng của động tác (theo bộ phận chuẩn)
+  frameCount(look, want) { const ai = this.actIndex(look, want), p = ai >= 0 && this.mainPart(look, ai); return p ? this.file(this.partFile(look, p, ai))[3] : 0; }
+  loops(name) { return LOOP.test(name); }
+  // Khung k (0..n-1) tại thời điểm t giây. ms = ms mỗi khung (mặc định 1 vòng engine); duration (giây / lượt) thì chia đều.
+  frameAt(n, name, t, ms, duration) {
+    if (!n) return 0;
+    const step = duration > 0 ? (duration * 1000) / n : Math.max(ms || TICK_MS, 1);
+    const j = Math.floor(((t || 0) * 1000) / step);
+    return this.loops(name) ? ((j % n) + n) % n : Math.max(0, Math.min(j, n - 1));
+  }
+  // Hàng (hướng trong file) cho hướng 0..7
+  row(F, dir) { const ud = F[2]; return ud >= 8 ? dir * (ud / 8) : Math.floor((dir * ud) / 8); }
+  // Khung của 1 file khi bộ phận chuẩn ở khung k / n. Cùng số khung -> k. File 1 hướng / hiệu ứng có số khung khác -> vòng riêng.
+  // Còn lại (vài file khác số khung thân, xem README) -> chia tỉ lệ.
+  partFrame(F, dir, k, n, t, own) {
+    const per = F[3];
+    let kk;
+    if (per === n) kk = k;
+    else if (own) kk = t == null ? k % per : Math.floor((t * 1000) / TICK_MS) % per;
+    else kk = Math.min(per - 1, Math.floor((k * per) / n));
+    return this.row(F, dir) * per + kk;
+  }
+  // Thứ tự vẽ (mã bộ phận) cho động tác ai, hướng dir, khung trên cả file thân g
+  order(sex, ai, dir, g) {
+    const O = this.meta.sex[sex].order, a = O.act[ai];
+    return (a && a.line && a.line[g]) || (a && a.dir && a.dir[dir]) || O.def[dir];
+  }
+  // Màu nhuộm hiệu ứng (cột ChangeColor, 0xRRGGBB) hoặc null (vẽ nguyên màu)
+  fxColor(look, fx) { const c = ((this.meta.sex[look.sex].fxColor || {})[fx] || {})[look.parts[fx]]; return c == null ? null : c; }
+  // Tấm hiệu ứng (hào quang vũ khí / ngựa) đã đổi "nền đen" thành trong suốt, nhớ đệm theo file + màu.
+  // File hiệu ứng là ảnh tối trên nền đen đục, vốn chỉ đúng khi cộng sáng lên nền đục (bản đồ). Vẽ lên khung trong suốt
+  // (xem trước Cẩm Tú Nương / XOYO / tủ đồ) thì nền đen hiện thành quầng đen. Ở đây lấy độ sáng làm alpha:
+  // alpha = max(r,g,b), màu = màu / alpha. Bản premultiplied trùng đúng ảnh gốc nên cộng sáng lên bản đồ không đổi,
+  // còn chỗ đen thành trong suốt. Có màu nhuộm (cột ChangeColor) thì nhân màu trước: màu điểm × màu nhuộm / 255.
+  _fxSheet(fi, S, color) {
+    const key = fi + "|" + (color == null ? "fx" : color);
+    let c = this._tint.get(key);
+    if (c) return c;
+    const W = S.canvas.width, H = S.canvas.height;
+    c = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(W, H) : Object.assign(document.createElement("canvas"), { width: W, height: H });
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(S.canvas, 0, 0);
+    try {
+      const img = g.getImageData(0, 0, W, H), d = img.data;
+      const cr = color == null ? 255 : (color >> 16) & 255, cg = color == null ? 255 : (color >> 8) & 255, cb = color == null ? 255 : color & 255;
+      for (let i = 0; i < d.length; i += 4) {
+        const A = d[i + 3];
+        if (!A) continue;
+        let r = d[i], gg = d[i + 1], b = d[i + 2];
+        if (color != null) { r = (r * cr + 127) / 255; gg = (gg * cg + 127) / 255; b = (b * cb + 127) / 255; }
+        const m = r > gg ? (r > b ? r : b) : gg > b ? gg : b;
+        if (m < 1) { d[i + 3] = 0; continue; }
+        const k = 255 / m;
+        d[i] = r * k; d[i + 1] = gg * k; d[i + 2] = b * k; d[i + 3] = (m * A) / 255;
+      }
+      g.putImageData(img, 0, 0);
+    } catch {}
+    const bmp = c.transferToImageBitmap ? c.transferToImageBitmap() : c;
+    this._tint.set(key, bmp);
+    return bmp;
+  }
+  // Thứ tự trên lấy từ đâu: "line" | "dir" | "default"
+  orderSource(sex, ai, dir, g) {
+    const a = this.meta.sex[sex].order.act[ai];
+    return a && a.line && a.line[g] ? "line" : a && a.dir && a.dir[dir] ? "dir" : "default";
+  }
+
+  // ---------- vẽ ----------
+  // opt: { act, dir 0..7, t (giây) | frame, ms, duration, x, y (điểm chân), scale, alpha, shadow (mặc định true),
+  //        orderFn(sex, ai, dir, g, k) -> [mã] (chỉ để trang xem so cách đọc khác; game không dùng) }
+  // Trả về { act, frame, n, top, missing } hoặc null nếu chưa tải xong bộ phận chuẩn.
+  draw(ctx, look, opt) {
+    const ai = this.actIndex(look, opt.act);
+    if (ai < 0) return null;
+    const name = this.meta.acts[ai], main = this.mainPart(look, ai);
+    if (!main) return null;
+    const MF = this.file(this.partFile(look, main, ai)), n = MF[3];
+    const dir = (((opt.dir | 0) % 8) + 8) % 8, sc = opt.scale || 1;
+    const k = opt.frame != null ? Math.max(0, Math.min(n - 1, opt.frame | 0)) : this.frameAt(n, name, opt.t, opt.ms, opt.duration);
+    const g = this.row(MF, dir) * n + k;
+    const tOwn = opt.frame != null ? null : opt.t || 0;
+    const pa = ctx.globalAlpha, ps = ctx.imageSmoothingEnabled;
+    ctx.globalAlpha = opt.alpha == null ? 1 : opt.alpha;
+    ctx.imageSmoothingEnabled = sc !== 1;
+    let top = 0, pending = false, drewMain = false;
+    const missing = [];
+    // fx = null (bộ phận thường) | { color } (hiệu ứng: nhuộm màu nếu có rồi vẽ cộng sáng)
+    const blit = (fi, own, fx) => {
+      const F = this.file(fi), S = this._sheets.get(fi);
+      if (!S) { pending = true; this._sheet(fi); return false; }
+      if (this._sheets.size > MAX_SHEETS * 0.75) { this._sheets.delete(fi); this._sheets.set(fi, S); }
+      const r = S.rects[this.partFrame(F, dir, k, n, tOwn, own)];
+      if (!r) return false;
+      const ax = F.length > 4 ? F[4] : this.meta.anchor[0], ay = F.length > 4 ? F[5] : this.meta.anchor[1];
+      const fsc = sc * (F.length > 6 ? F[6] : 1);
+      if (r.w && r.h) {
+        // opt.loc: tô màu choáng / chậm / độc cả người (bản giữ sẵn — spr.js anhLoc; bộ phận hiệu ứng cộng sáng giữ nguyên)
+        const src = fx ? this._fxSheet(fi, S, fx.color) : opt.loc ? anhLoc(S, opt.loc) : S.canvas;
+        if (fx) {
+          const prevComp = ctx.globalCompositeOperation;
+          ctx.globalCompositeOperation = "lighter";
+          const dx = Math.round(opt.x + (r.ox - ax) * fsc), dy = Math.round(opt.y + (r.oy - ay) * fsc), dw = r.w * fsc, dh = r.h * fsc;
+          ctx.drawImage(src, r.x, r.y, r.w, r.h, dx, dy, dw, dh);
+          // Hào quang nhấp nháy + tỏa rộng (anh Khoai 13/12 "tăng nhịp nhấp nháy và phát hào quang lên 1 chút"): khung hiệu ứng phải khớp
+          // khung thân (bám theo vũ khí) nên không tăng tốc khung, mà vẽ thêm 2 lớp cộng sáng có độ đậm dao động theo đồng hồ:
+          // lớp 1 trùng chỗ (sáng hơn), lớp 2 phóng to quanh tâm khung (quầng tỏa ra). Chỉnh FX_GLOW ở đầu file.
+          const a0 = ctx.globalAlpha, G = FX_GLOW;
+          const song = 0.5 + 0.5 * Math.sin((performance.now() / 1000) * Math.PI * 2 * G.hz);
+          ctx.globalAlpha = a0 * (G.sang + G.nhay * song);
+          ctx.drawImage(src, r.x, r.y, r.w, r.h, dx, dy, dw, dh);
+          const k = G.to, cx = dx + dw / 2, cy = dy + dh / 2;
+          ctx.globalAlpha = a0 * (G.toa + G.toaNhay * song);
+          const sm = ctx.imageSmoothingEnabled;
+          ctx.imageSmoothingEnabled = true; // lớp tỏa phóng to: nội suy mịn cho quầng mềm
+          ctx.drawImage(src, r.x, r.y, r.w, r.h, cx - (dw * k) / 2, cy - (dh * k) / 2, dw * k, dh * k);
+          ctx.imageSmoothingEnabled = sm;
+          ctx.globalAlpha = a0;
+          ctx.globalCompositeOperation = prevComp;
+        } else {
+          ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * fsc), Math.round(opt.y + (r.oy - ay) * fsc), r.w * fsc, r.h * fsc);
+        }
+      }
+      return r;
+    };
+    if (opt.shadow !== false) { const sh = this.shadowFile(look, ai); if (sh) blit(sh, false); }
+    for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
+      const part = this.codePart[code];
+      if (!part || !look.parts[part]) continue;
+      const fi = this.partFile(look, part, ai);
+      if (!fi) { missing.push(part); continue; }
+      const F = this.file(fi);
+      const r = blit(fi, F[2] === 1 && F[3] !== n);
+      if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
+      if (r && part === main) drewMain = true;
+      for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
+    }
+    ctx.globalAlpha = pa;
+    ctx.imageSmoothingEnabled = ps;
+    if (pending) this.ensure(look, opt.act);
+    return drewMain ? { act: name, ai, frame: k, n, g, top, missing } : null;
+  }
+}

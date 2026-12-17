@@ -1,0 +1,2079 @@
+{
+  "format": "ace-v5-meridian",
+  "version": 1,
+  "built": "2026-12-05T12:06:58.922Z",
+  "maxCN": 1000000,
+  "hmdKey": "ace:ms:3203",
+  "rates": [
+    100,
+    100,
+    95,
+    95,
+    90,
+    90,
+    85,
+    85,
+    80,
+    80,
+    75,
+    75,
+    70,
+    65,
+    60,
+    55
+  ],
+  "costs": [
+    200,
+    300,
+    450,
+    650,
+    900,
+    1200,
+    1600,
+    2100,
+    2700,
+    3400,
+    4200,
+    5200,
+    6500,
+    8000,
+    10000,
+    12500
+  ],
+  "meridians": [
+    {
+      "id": 1,
+      "name": "Đốc Mạch",
+      "taskId": 4001,
+      "nodes": [
+        {
+          "lv": 1,
+          "name": "Thừa Khấp",
+          "desc": "Ngoại công",
+          "rate": 100,
+          "costCN": 200,
+          "costHMD": 20,
+          "attrs": [
+            {
+              "aid": 99,
+              "k": "vitality_v",
+              "v": 10
+            }
+          ]
+        },
+        {
+          "lv": 2,
+          "name": "Thừa Tương",
+          "desc": "Nội công",
+          "rate": 100,
+          "costCN": 300,
+          "costHMD": 30,
+          "attrs": [
+            {
+              "aid": 100,
+              "k": "energy_v",
+              "v": 10
+            }
+          ]
+        },
+        {
+          "lv": 3,
+          "name": "Liêm Tuyền",
+          "desc": "Thân pháp",
+          "rate": 95,
+          "costCN": 450,
+          "costHMD": 45,
+          "attrs": [
+            {
+              "aid": 98,
+              "k": "dexterity_v",
+              "v": 20
+            }
+          ]
+        },
+        {
+          "lv": 4,
+          "name": "Thiên Đột",
+          "desc": "Sức mạnh",
+          "rate": 95,
+          "costCN": 650,
+          "costHMD": 65,
+          "attrs": [
+            {
+              "aid": 97,
+              "k": "strength_v",
+              "v": 20
+            }
+          ]
+        },
+        {
+          "lv": 5,
+          "name": "Tuyền Ki",
+          "desc": "Giới hạn sinh mệnh %",
+          "rate": 90,
+          "costCN": 900,
+          "costHMD": 95,
+          "attrs": [
+            {
+              "aid": 234,
+              "k": "lifemax_yan_p",
+              "v": 10
+            }
+          ]
+        },
+        {
+          "lv": 6,
+          "name": "Hoa Cái",
+          "desc": "Hiệu quả hồi phục sinh mệnh",
+          "rate": 90,
+          "costCN": 1200,
+          "costHMD": 130,
+          "attrs": [
+            {
+              "aid": 190,
+              "k": "lifereplenish_p",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 7,
+          "name": "Tử Cung",
+          "desc": "Trị số cường hóa ngũ hành",
+          "rate": 85,
+          "costCN": 1600,
+          "costHMD": 175,
+          "attrs": [
+            {
+              "aid": 246,
+              "k": "five_elements_enhance_v",
+              "v": 400
+            }
+          ]
+        },
+        {
+          "lv": 8,
+          "name": "Ngọc Đường",
+          "desc": "Trị số nhược hóa ngũ hành",
+          "rate": 85,
+          "costCN": 2100,
+          "costHMD": 230,
+          "attrs": [
+            {
+              "aid": 247,
+              "k": "five_elements_resist_v",
+              "v": 400
+            }
+          ]
+        },
+        {
+          "lv": 9,
+          "name": "Đãn Trung",
+          "desc": "Toàn kháng",
+          "rate": 80,
+          "costCN": 2700,
+          "costHMD": 300,
+          "attrs": [
+            {
+              "aid": 241,
+              "k": "allres_yan_p",
+              "v": 14
+            }
+          ]
+        },
+        {
+          "lv": 10,
+          "name": "Trung Đình",
+          "desc": "Bỏ qua kháng tất cả",
+          "rate": 80,
+          "costCN": 3400,
+          "costHMD": 390,
+          "attrs": [
+            {
+              "aid": 268,
+              "k": "reduceskillcd2",
+              "v": 14
+            }
+          ]
+        },
+        {
+          "lv": 11,
+          "name": "Cưu Vĩ",
+          "desc": "Tăng lực sát thương",
+          "rate": 75,
+          "costCN": 4200,
+          "costHMD": 500,
+          "attrs": [
+            {
+              "aid": 269,
+              "k": "anti_sorbdamage_yan_p",
+              "v": 60
+            }
+          ]
+        },
+        {
+          "lv": 12,
+          "name": "Cự Khuyết",
+          "desc": "Bổ sung đối với kỹ năng công kích",
+          "rate": 75,
+          "costCN": 5200,
+          "costHMD": 640,
+          "attrs": [
+            {
+              "aid": 243,
+              "k": "skill_enhance",
+              "v": 70
+            }
+          ]
+        },
+        {
+          "lv": 13,
+          "name": "Thượng Oản",
+          "desc": "Trọng Kích",
+          "rate": 70,
+          "costCN": 6500,
+          "costHMD": 820,
+          "attrs": [
+            {
+              "aid": 227,
+              "k": "enhancehit_rate",
+              "v": 7
+            }
+          ]
+        },
+        {
+          "lv": 14,
+          "name": "Trung Oản",
+          "desc": "Trọng Kích tuyệt đối",
+          "rate": 65,
+          "costCN": 8000,
+          "costHMD": 1050,
+          "attrs": [
+            {
+              "aid": 271,
+              "k": "addblockrate",
+              "v": 7
+            }
+          ]
+        },
+        {
+          "lv": 15,
+          "name": "Kiến Lí",
+          "desc": "Hóa Giải sát thương",
+          "rate": 60,
+          "costCN": 10000,
+          "costHMD": 1350,
+          "attrs": [
+            {
+              "aid": 226,
+              "k": "block_rate",
+              "v": 8
+            }
+          ]
+        },
+        {
+          "lv": 16,
+          "name": "Hạ Oản",
+          "desc": "Tốc độ đánh ngoại công - nội công",
+          "rate": 55,
+          "costCN": 12500,
+          "costHMD": 1750,
+          "attrs": [
+            {
+              "aid": 115,
+              "k": "attackspeed_v",
+              "v": 5
+            },
+            {
+              "aid": 116,
+              "k": "castspeed_v",
+              "v": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Nhâm Mạch",
+      "taskId": 4002,
+      "nodes": [
+        {
+          "lv": 1,
+          "name": "Tiền Đình",
+          "desc": "Hóa Giải sát thương",
+          "rate": 100,
+          "costCN": 200,
+          "costHMD": 20,
+          "attrs": [
+            {
+              "aid": 226,
+              "k": "block_rate",
+              "v": 1
+            }
+          ]
+        },
+        {
+          "lv": 2,
+          "name": "Bách Hội",
+          "desc": "Tốc độ đánh ngoại công - nội công",
+          "rate": 100,
+          "costCN": 300,
+          "costHMD": 30,
+          "attrs": [
+            {
+              "aid": 115,
+              "k": "attackspeed_v",
+              "v": 5
+            },
+            {
+              "aid": 116,
+              "k": "castspeed_v",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 3,
+          "name": "Hậu Đình",
+          "desc": "Ngoại công",
+          "rate": 95,
+          "costCN": 450,
+          "costHMD": 45,
+          "attrs": [
+            {
+              "aid": 99,
+              "k": "vitality_v",
+              "v": 20
+            }
+          ]
+        },
+        {
+          "lv": 4,
+          "name": "Cường Gian",
+          "desc": "Nội công",
+          "rate": 95,
+          "costCN": 650,
+          "costHMD": 65,
+          "attrs": [
+            {
+              "aid": 100,
+              "k": "energy_v",
+              "v": 20
+            }
+          ]
+        },
+        {
+          "lv": 5,
+          "name": "Não Hộ",
+          "desc": "Thân pháp",
+          "rate": 90,
+          "costCN": 900,
+          "costHMD": 95,
+          "attrs": [
+            {
+              "aid": 98,
+              "k": "dexterity_v",
+              "v": 30
+            }
+          ]
+        },
+        {
+          "lv": 6,
+          "name": "Phong Phủ",
+          "desc": "Sức mạnh",
+          "rate": 90,
+          "costCN": 1200,
+          "costHMD": 130,
+          "attrs": [
+            {
+              "aid": 97,
+              "k": "strength_v",
+              "v": 30
+            }
+          ]
+        },
+        {
+          "lv": 7,
+          "name": "Nha Môn",
+          "desc": "Giới hạn sinh mệnh %",
+          "rate": 85,
+          "costCN": 1600,
+          "costHMD": 175,
+          "attrs": [
+            {
+              "aid": 234,
+              "k": "lifemax_yan_p",
+              "v": 12
+            }
+          ]
+        },
+        {
+          "lv": 8,
+          "name": "Đại Trùy",
+          "desc": "Hiệu quả hồi phục sinh mệnh",
+          "rate": 85,
+          "costCN": 2100,
+          "costHMD": 230,
+          "attrs": [
+            {
+              "aid": 190,
+              "k": "lifereplenish_p",
+              "v": 6
+            }
+          ]
+        },
+        {
+          "lv": 9,
+          "name": "Dao Đạo",
+          "desc": "Trị số cường hóa ngũ hành",
+          "rate": 80,
+          "costCN": 2700,
+          "costHMD": 300,
+          "attrs": [
+            {
+              "aid": 246,
+              "k": "five_elements_enhance_v",
+              "v": 500
+            }
+          ]
+        },
+        {
+          "lv": 10,
+          "name": "Thân Trụ",
+          "desc": "Trị số nhược hóa ngũ hành",
+          "rate": 80,
+          "costCN": 3400,
+          "costHMD": 390,
+          "attrs": [
+            {
+              "aid": 247,
+              "k": "five_elements_resist_v",
+              "v": 500
+            }
+          ]
+        },
+        {
+          "lv": 11,
+          "name": "Thần Đạo",
+          "desc": "Toàn kháng",
+          "rate": 75,
+          "costCN": 4200,
+          "costHMD": 500,
+          "attrs": [
+            {
+              "aid": 241,
+              "k": "allres_yan_p",
+              "v": 16
+            }
+          ]
+        },
+        {
+          "lv": 12,
+          "name": "Linh Đài",
+          "desc": "Bỏ qua kháng tất cả",
+          "rate": 75,
+          "costCN": 5200,
+          "costHMD": 640,
+          "attrs": [
+            {
+              "aid": 268,
+              "k": "reduceskillcd2",
+              "v": 16
+            }
+          ]
+        },
+        {
+          "lv": 13,
+          "name": "Chí Dương",
+          "desc": "Tăng lực sát thương",
+          "rate": 70,
+          "costCN": 6500,
+          "costHMD": 820,
+          "attrs": [
+            {
+              "aid": 269,
+              "k": "anti_sorbdamage_yan_p",
+              "v": 70
+            }
+          ]
+        },
+        {
+          "lv": 14,
+          "name": "Cân Súc",
+          "desc": "Bổ sung đối với kỹ năng công kích",
+          "rate": 65,
+          "costCN": 8000,
+          "costHMD": 1050,
+          "attrs": [
+            {
+              "aid": 243,
+              "k": "skill_enhance",
+              "v": 80
+            }
+          ]
+        },
+        {
+          "lv": 15,
+          "name": "Trung Xu",
+          "desc": "Trọng Kích",
+          "rate": 60,
+          "costCN": 10000,
+          "costHMD": 1350,
+          "attrs": [
+            {
+              "aid": 227,
+              "k": "enhancehit_rate",
+              "v": 8
+            }
+          ]
+        },
+        {
+          "lv": 16,
+          "name": "Tích Trung",
+          "desc": "Trọng Kích tuyệt đối",
+          "rate": 55,
+          "costCN": 12500,
+          "costHMD": 1750,
+          "attrs": [
+            {
+              "aid": 271,
+              "k": "addblockrate",
+              "v": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Xung Mạch",
+      "taskId": 4003,
+      "nodes": [
+        {
+          "lv": 1,
+          "name": "U Môn",
+          "desc": "Trọng Kích",
+          "rate": 100,
+          "costCN": 200,
+          "costHMD": 20,
+          "attrs": [
+            {
+              "aid": 227,
+              "k": "enhancehit_rate",
+              "v": 1
+            }
+          ]
+        },
+        {
+          "lv": 2,
+          "name": "Thông Cốc",
+          "desc": "Trọng Kích tuyệt đối",
+          "rate": 100,
+          "costCN": 300,
+          "costHMD": 30,
+          "attrs": [
+            {
+              "aid": 271,
+              "k": "addblockrate",
+              "v": 1
+            }
+          ]
+        },
+        {
+          "lv": 3,
+          "name": "Âm Đô",
+          "desc": "Hóa Giải sát thương",
+          "rate": 95,
+          "costCN": 450,
+          "costHMD": 45,
+          "attrs": [
+            {
+              "aid": 226,
+              "k": "block_rate",
+              "v": 2
+            }
+          ]
+        },
+        {
+          "lv": 4,
+          "name": "Thạch Quan",
+          "desc": "Tốc độ đánh ngoại công - nội công",
+          "rate": 95,
+          "costCN": 650,
+          "costHMD": 65,
+          "attrs": [
+            {
+              "aid": 115,
+              "k": "attackspeed_v",
+              "v": 5
+            },
+            {
+              "aid": 116,
+              "k": "castspeed_v",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 5,
+          "name": "Thương Khúc",
+          "desc": "Ngoại công",
+          "rate": 90,
+          "costCN": 900,
+          "costHMD": 95,
+          "attrs": [
+            {
+              "aid": 99,
+              "k": "vitality_v",
+              "v": 30
+            }
+          ]
+        },
+        {
+          "lv": 6,
+          "name": "Khí Xung",
+          "desc": "Nội công",
+          "rate": 90,
+          "costCN": 1200,
+          "costHMD": 130,
+          "attrs": [
+            {
+              "aid": 100,
+              "k": "energy_v",
+              "v": 30
+            }
+          ]
+        },
+        {
+          "lv": 7,
+          "name": "Manh Du",
+          "desc": "Thân pháp",
+          "rate": 85,
+          "costCN": 1600,
+          "costHMD": 175,
+          "attrs": [
+            {
+              "aid": 98,
+              "k": "dexterity_v",
+              "v": 40
+            }
+          ]
+        },
+        {
+          "lv": 8,
+          "name": "Trung Chú",
+          "desc": "Sức mạnh",
+          "rate": 85,
+          "costCN": 2100,
+          "costHMD": 230,
+          "attrs": [
+            {
+              "aid": 97,
+              "k": "strength_v",
+              "v": 40
+            }
+          ]
+        },
+        {
+          "lv": 9,
+          "name": "Tứ Mãn",
+          "desc": "Giới hạn sinh mệnh %",
+          "rate": 80,
+          "costCN": 2700,
+          "costHMD": 300,
+          "attrs": [
+            {
+              "aid": 234,
+              "k": "lifemax_yan_p",
+              "v": 14
+            }
+          ]
+        },
+        {
+          "lv": 10,
+          "name": "Khí Huyệt",
+          "desc": "Hiệu quả hồi phục sinh mệnh",
+          "rate": 80,
+          "costCN": 3400,
+          "costHMD": 390,
+          "attrs": [
+            {
+              "aid": 190,
+              "k": "lifereplenish_p",
+              "v": 7
+            }
+          ]
+        },
+        {
+          "lv": 11,
+          "name": "Đại Hách",
+          "desc": "Trị số cường hóa ngũ hành",
+          "rate": 75,
+          "costCN": 4200,
+          "costHMD": 500,
+          "attrs": [
+            {
+              "aid": 246,
+              "k": "five_elements_enhance_v",
+              "v": 600
+            }
+          ]
+        },
+        {
+          "lv": 12,
+          "name": "Hoành Cốt",
+          "desc": "Trị số nhược hóa ngũ hành",
+          "rate": 75,
+          "costCN": 5200,
+          "costHMD": 640,
+          "attrs": [
+            {
+              "aid": 247,
+              "k": "five_elements_resist_v",
+              "v": 600
+            }
+          ]
+        },
+        {
+          "lv": 13,
+          "name": "Thái ất",
+          "desc": "Toàn kháng",
+          "rate": 70,
+          "costCN": 6500,
+          "costHMD": 820,
+          "attrs": [
+            {
+              "aid": 241,
+              "k": "allres_yan_p",
+              "v": 18
+            }
+          ]
+        },
+        {
+          "lv": 14,
+          "name": "Quan Môn",
+          "desc": "Bỏ qua kháng tất cả",
+          "rate": 65,
+          "costCN": 8000,
+          "costHMD": 1050,
+          "attrs": [
+            {
+              "aid": 268,
+              "k": "reduceskillcd2",
+              "v": 18
+            }
+          ]
+        },
+        {
+          "lv": 15,
+          "name": "Quy Lai",
+          "desc": "Tăng lực sát thương",
+          "rate": 60,
+          "costCN": 10000,
+          "costHMD": 1350,
+          "attrs": [
+            {
+              "aid": 269,
+              "k": "anti_sorbdamage_yan_p",
+              "v": 80
+            }
+          ]
+        },
+        {
+          "lv": 16,
+          "name": "Thủy Đạo",
+          "desc": "Bổ sung đối với kỹ năng công kích",
+          "rate": 55,
+          "costCN": 12500,
+          "costHMD": 1750,
+          "attrs": [
+            {
+              "aid": 243,
+              "k": "skill_enhance",
+              "v": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Đới Mạch",
+      "taskId": 4004,
+      "nodes": [
+        {
+          "lv": 1,
+          "name": "Ngũ Xu",
+          "desc": "Tăng lực sát thương",
+          "rate": 100,
+          "costCN": 200,
+          "costHMD": 20,
+          "attrs": [
+            {
+              "aid": 269,
+              "k": "anti_sorbdamage_yan_p",
+              "v": 10
+            }
+          ]
+        },
+        {
+          "lv": 2,
+          "name": "Thiên Xung",
+          "desc": "Bổ sung đối với kỹ năng công kích",
+          "rate": 100,
+          "costCN": 300,
+          "costHMD": 30,
+          "attrs": [
+            {
+              "aid": 243,
+              "k": "skill_enhance",
+              "v": 20
+            }
+          ]
+        },
+        {
+          "lv": 3,
+          "name": "Mục Song",
+          "desc": "Trọng Kích",
+          "rate": 95,
+          "costCN": 450,
+          "costHMD": 45,
+          "attrs": [
+            {
+              "aid": 227,
+              "k": "enhancehit_rate",
+              "v": 2
+            }
+          ]
+        },
+        {
+          "lv": 4,
+          "name": "Thừa Linh",
+          "desc": "Trọng Kích tuyệt đối",
+          "rate": 95,
+          "costCN": 650,
+          "costHMD": 65,
+          "attrs": [
+            {
+              "aid": 271,
+              "k": "addblockrate",
+              "v": 2
+            }
+          ]
+        },
+        {
+          "lv": 5,
+          "name": "Quang Minh",
+          "desc": "Hóa Giải sát thương",
+          "rate": 90,
+          "costCN": 900,
+          "costHMD": 95,
+          "attrs": [
+            {
+              "aid": 226,
+              "k": "block_rate",
+              "v": 3
+            }
+          ]
+        },
+        {
+          "lv": 6,
+          "name": "Huyền Chung",
+          "desc": "Tốc độ đánh ngoại công - nội công",
+          "rate": 90,
+          "costCN": 1200,
+          "costHMD": 130,
+          "attrs": [
+            {
+              "aid": 115,
+              "k": "attackspeed_v",
+              "v": 5
+            },
+            {
+              "aid": 116,
+              "k": "castspeed_v",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 7,
+          "name": "Duy Đạo",
+          "desc": "Ngoại công",
+          "rate": 85,
+          "costCN": 1600,
+          "costHMD": 175,
+          "attrs": [
+            {
+              "aid": 99,
+              "k": "vitality_v",
+              "v": 40
+            }
+          ]
+        },
+        {
+          "lv": 8,
+          "name": "Phù Bạch",
+          "desc": "Nội công",
+          "rate": 85,
+          "costCN": 2100,
+          "costHMD": 230,
+          "attrs": [
+            {
+              "aid": 100,
+              "k": "energy_v",
+              "v": 40
+            }
+          ]
+        },
+        {
+          "lv": 9,
+          "name": "Hoàn Cốt",
+          "desc": "Thân pháp",
+          "rate": 80,
+          "costCN": 2700,
+          "costHMD": 300,
+          "attrs": [
+            {
+              "aid": 98,
+              "k": "dexterity_v",
+              "v": 50
+            }
+          ]
+        },
+        {
+          "lv": 10,
+          "name": "Bổn Thần",
+          "desc": "Sức mạnh",
+          "rate": 80,
+          "costCN": 3400,
+          "costHMD": 390,
+          "attrs": [
+            {
+              "aid": 97,
+              "k": "strength_v",
+              "v": 50
+            }
+          ]
+        },
+        {
+          "lv": 11,
+          "name": "Dương Bạch",
+          "desc": "Giới hạn sinh mệnh %",
+          "rate": 75,
+          "costCN": 4200,
+          "costHMD": 500,
+          "attrs": [
+            {
+              "aid": 234,
+              "k": "lifemax_yan_p",
+              "v": 16
+            }
+          ]
+        },
+        {
+          "lv": 12,
+          "name": "Chính Doanh",
+          "desc": "Hiệu quả hồi phục sinh mệnh",
+          "rate": 75,
+          "costCN": 5200,
+          "costHMD": 640,
+          "attrs": [
+            {
+              "aid": 190,
+              "k": "lifereplenish_p",
+              "v": 8
+            }
+          ]
+        },
+        {
+          "lv": 13,
+          "name": "Não Không",
+          "desc": "Trị số cường hóa ngũ hành",
+          "rate": 70,
+          "costCN": 6500,
+          "costHMD": 820,
+          "attrs": [
+            {
+              "aid": 246,
+              "k": "five_elements_enhance_v",
+              "v": 700
+            }
+          ]
+        },
+        {
+          "lv": 14,
+          "name": "Ngoại Khiêu",
+          "desc": "Trị số nhược hóa ngũ hành",
+          "rate": 65,
+          "costCN": 8000,
+          "costHMD": 1050,
+          "attrs": [
+            {
+              "aid": 247,
+              "k": "five_elements_resist_v",
+              "v": 700
+            }
+          ]
+        },
+        {
+          "lv": 15,
+          "name": "Khiêu Khư",
+          "desc": "Toàn kháng",
+          "rate": 60,
+          "costCN": 10000,
+          "costHMD": 1350,
+          "attrs": [
+            {
+              "aid": 241,
+              "k": "allres_yan_p",
+              "v": 20
+            }
+          ]
+        },
+        {
+          "lv": 16,
+          "name": "Dương Phụ",
+          "desc": "Bỏ qua kháng tất cả",
+          "rate": 55,
+          "costCN": 12500,
+          "costHMD": 1750,
+          "attrs": [
+            {
+              "aid": 268,
+              "k": "reduceskillcd2",
+              "v": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Âm Duy Mạch",
+      "taskId": 4005,
+      "nodes": [
+        {
+          "lv": 1,
+          "name": "Tình Minh",
+          "desc": "Toàn kháng",
+          "rate": 100,
+          "costCN": 200,
+          "costHMD": 20,
+          "attrs": [
+            {
+              "aid": 241,
+              "k": "allres_yan_p",
+              "v": 6
+            }
+          ]
+        },
+        {
+          "lv": 2,
+          "name": "Nhân Nghênh",
+          "desc": "Bỏ qua kháng tất cả",
+          "rate": 100,
+          "costCN": 300,
+          "costHMD": 30,
+          "attrs": [
+            {
+              "aid": 268,
+              "k": "reduceskillcd2",
+              "v": 6
+            }
+          ]
+        },
+        {
+          "lv": 3,
+          "name": "Bồn Khuyết",
+          "desc": "Tăng lực sát thương",
+          "rate": 95,
+          "costCN": 450,
+          "costHMD": 45,
+          "attrs": [
+            {
+              "aid": 269,
+              "k": "anti_sorbdamage_yan_p",
+              "v": 20
+            }
+          ]
+        },
+        {
+          "lv": 4,
+          "name": "Nhũ Căn",
+          "desc": "Bổ sung đối với kỹ năng công kích",
+          "rate": 95,
+          "costCN": 650,
+          "costHMD": 65,
+          "attrs": [
+            {
+              "aid": 243,
+              "k": "skill_enhance",
+              "v": 30
+            }
+          ]
+        },
+        {
+          "lv": 5,
+          "name": "Vị Kinh",
+          "desc": "Trọng Kích",
+          "rate": 90,
+          "costCN": 900,
+          "costHMD": 95,
+          "attrs": [
+            {
+              "aid": 227,
+              "k": "enhancehit_rate",
+              "v": 3
+            }
+          ]
+        },
+        {
+          "lv": 6,
+          "name": "Thận Kinh",
+          "desc": "Trọng Kích tuyệt đối",
+          "rate": 90,
+          "costCN": 1200,
+          "costHMD": 130,
+          "attrs": [
+            {
+              "aid": 271,
+              "k": "addblockrate",
+              "v": 3
+            }
+          ]
+        },
+        {
+          "lv": 7,
+          "name": "Âm Cốc",
+          "desc": "Hóa Giải sát thương",
+          "rate": 85,
+          "costCN": 1600,
+          "costHMD": 175,
+          "attrs": [
+            {
+              "aid": 226,
+              "k": "block_rate",
+              "v": 4
+            }
+          ]
+        },
+        {
+          "lv": 8,
+          "name": "Giao Tín",
+          "desc": "Tốc độ đánh ngoại công - nội công",
+          "rate": 85,
+          "costCN": 2100,
+          "costHMD": 230,
+          "attrs": [
+            {
+              "aid": 115,
+              "k": "attackspeed_v",
+              "v": 5
+            },
+            {
+              "aid": 116,
+              "k": "castspeed_v",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 9,
+          "name": "Chiếu Hải",
+          "desc": "Ngoại công",
+          "rate": 80,
+          "costCN": 2700,
+          "costHMD": 300,
+          "attrs": [
+            {
+              "aid": 99,
+              "k": "vitality_v",
+              "v": 50
+            }
+          ]
+        },
+        {
+          "lv": 10,
+          "name": "Nhiên Cốc",
+          "desc": "Nội công",
+          "rate": 80,
+          "costCN": 3400,
+          "costHMD": 390,
+          "attrs": [
+            {
+              "aid": 100,
+              "k": "energy_v",
+              "v": 50
+            }
+          ]
+        },
+        {
+          "lv": 11,
+          "name": "Hoành Cốc",
+          "desc": "Thân pháp",
+          "rate": 75,
+          "costCN": 4200,
+          "costHMD": 500,
+          "attrs": [
+            {
+              "aid": 98,
+              "k": "dexterity_v",
+              "v": 60
+            }
+          ]
+        },
+        {
+          "lv": 12,
+          "name": "Âm Khí Xung",
+          "desc": "Sức mạnh",
+          "rate": 75,
+          "costCN": 5200,
+          "costHMD": 640,
+          "attrs": [
+            {
+              "aid": 97,
+              "k": "strength_v",
+              "v": 60
+            }
+          ]
+        },
+        {
+          "lv": 13,
+          "name": "Bất Dung",
+          "desc": "Giới hạn sinh mệnh %",
+          "rate": 70,
+          "costCN": 6500,
+          "costHMD": 820,
+          "attrs": [
+            {
+              "aid": 234,
+              "k": "lifemax_yan_p",
+              "v": 18
+            }
+          ]
+        },
+        {
+          "lv": 14,
+          "name": "Lương Môn",
+          "desc": "Hiệu quả hồi phục sinh mệnh",
+          "rate": 65,
+          "costCN": 8000,
+          "costHMD": 1050,
+          "attrs": [
+            {
+              "aid": 190,
+              "k": "lifereplenish_p",
+              "v": 9
+            }
+          ]
+        },
+        {
+          "lv": 15,
+          "name": "Hoành Tì",
+          "desc": "Trị số cường hóa ngũ hành",
+          "rate": 60,
+          "costCN": 10000,
+          "costHMD": 1350,
+          "attrs": [
+            {
+              "aid": 246,
+              "k": "five_elements_enhance_v",
+              "v": 800
+            }
+          ]
+        },
+        {
+          "lv": 16,
+          "name": "Phong Long",
+          "desc": "Trị số nhược hóa ngũ hành",
+          "rate": 55,
+          "costCN": 12500,
+          "costHMD": 1750,
+          "attrs": [
+            {
+              "aid": 247,
+              "k": "five_elements_resist_v",
+              "v": 800
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Dương Duy Mạch",
+      "taskId": 4006,
+      "nodes": [
+        {
+          "lv": 1,
+          "name": "Phong Trì",
+          "desc": "Trị số cường hóa ngũ hành",
+          "rate": 100,
+          "costCN": 200,
+          "costHMD": 20,
+          "attrs": [
+            {
+              "aid": 246,
+              "k": "five_elements_enhance_v",
+              "v": 100
+            }
+          ]
+        },
+        {
+          "lv": 2,
+          "name": "Tình Minh",
+          "desc": "Trị số nhược hóa ngũ hành",
+          "rate": 100,
+          "costCN": 300,
+          "costHMD": 30,
+          "attrs": [
+            {
+              "aid": 247,
+              "k": "five_elements_resist_v",
+              "v": 100
+            }
+          ]
+        },
+        {
+          "lv": 3,
+          "name": "Thừa Khấp",
+          "desc": "Toàn kháng",
+          "rate": 95,
+          "costCN": 450,
+          "costHMD": 45,
+          "attrs": [
+            {
+              "aid": 241,
+              "k": "allres_yan_p",
+              "v": 8
+            }
+          ]
+        },
+        {
+          "lv": 4,
+          "name": "Cự Liêu",
+          "desc": "Bỏ qua kháng tất cả",
+          "rate": 95,
+          "costCN": 650,
+          "costHMD": 65,
+          "attrs": [
+            {
+              "aid": 268,
+              "k": "reduceskillcd2",
+              "v": 8
+            }
+          ]
+        },
+        {
+          "lv": 5,
+          "name": "Địa Thương",
+          "desc": "Tăng lực sát thương",
+          "rate": 90,
+          "costCN": 900,
+          "costHMD": 95,
+          "attrs": [
+            {
+              "aid": 269,
+              "k": "anti_sorbdamage_yan_p",
+              "v": 30
+            }
+          ]
+        },
+        {
+          "lv": 6,
+          "name": "Thiên Liêu",
+          "desc": "Bổ sung đối với kỹ năng công kích",
+          "rate": 90,
+          "costCN": 1200,
+          "costHMD": 130,
+          "attrs": [
+            {
+              "aid": 243,
+              "k": "skill_enhance",
+              "v": 40
+            }
+          ]
+        },
+        {
+          "lv": 7,
+          "name": "Cự Cốt",
+          "desc": "Trọng Kích",
+          "rate": 85,
+          "costCN": 1600,
+          "costHMD": 175,
+          "attrs": [
+            {
+              "aid": 227,
+              "k": "enhancehit_rate",
+              "v": 4
+            }
+          ]
+        },
+        {
+          "lv": 8,
+          "name": "Kiên Liêu",
+          "desc": "Trọng Kích tuyệt đối",
+          "rate": 85,
+          "costCN": 2100,
+          "costHMD": 230,
+          "attrs": [
+            {
+              "aid": 271,
+              "k": "addblockrate",
+              "v": 4
+            }
+          ]
+        },
+        {
+          "lv": 9,
+          "name": "Phụ Dương",
+          "desc": "Hóa Giải sát thương",
+          "rate": 80,
+          "costCN": 2700,
+          "costHMD": 300,
+          "attrs": [
+            {
+              "aid": 226,
+              "k": "block_rate",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 10,
+          "name": "Thân Mạch",
+          "desc": "Tốc độ đánh ngoại công - nội công",
+          "rate": 80,
+          "costCN": 3400,
+          "costHMD": 390,
+          "attrs": [
+            {
+              "aid": 115,
+              "k": "attackspeed_v",
+              "v": 5
+            },
+            {
+              "aid": 116,
+              "k": "castspeed_v",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 11,
+          "name": "Bộc Tham",
+          "desc": "Ngoại công",
+          "rate": 75,
+          "costCN": 4200,
+          "costHMD": 500,
+          "attrs": [
+            {
+              "aid": 99,
+              "k": "vitality_v",
+              "v": 60
+            }
+          ]
+        },
+        {
+          "lv": 12,
+          "name": "Cư Liêu",
+          "desc": "Nội công",
+          "rate": 75,
+          "costCN": 5200,
+          "costHMD": 640,
+          "attrs": [
+            {
+              "aid": 100,
+              "k": "energy_v",
+              "v": 60
+            }
+          ]
+        },
+        {
+          "lv": 13,
+          "name": "Ngũ Xứ",
+          "desc": "Thân pháp",
+          "rate": 70,
+          "costCN": 6500,
+          "costHMD": 820,
+          "attrs": [
+            {
+              "aid": 98,
+              "k": "dexterity_v",
+              "v": 70
+            }
+          ]
+        },
+        {
+          "lv": 14,
+          "name": "Thừa Quang",
+          "desc": "Sức mạnh",
+          "rate": 65,
+          "costCN": 8000,
+          "costHMD": 1050,
+          "attrs": [
+            {
+              "aid": 97,
+              "k": "strength_v",
+              "v": 70
+            }
+          ]
+        },
+        {
+          "lv": 15,
+          "name": "Lạc Tức",
+          "desc": "Giới hạn sinh mệnh %",
+          "rate": 60,
+          "costCN": 10000,
+          "costHMD": 1350,
+          "attrs": [
+            {
+              "aid": 234,
+              "k": "lifemax_yan_p",
+              "v": 20
+            }
+          ]
+        },
+        {
+          "lv": 16,
+          "name": "Thừa Sơn",
+          "desc": "Hiệu quả hồi phục sinh mệnh",
+          "rate": 55,
+          "costCN": 12500,
+          "costHMD": 1750,
+          "attrs": [
+            {
+              "aid": 190,
+              "k": "lifereplenish_p",
+              "v": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Âm Khiêu Mạch",
+      "taskId": 4007,
+      "nodes": [
+        {
+          "lv": 1,
+          "name": "Nội Quan",
+          "desc": "Giới hạn sinh mệnh %",
+          "rate": 100,
+          "costCN": 200,
+          "costHMD": 20,
+          "attrs": [
+            {
+              "aid": 234,
+              "k": "lifemax_yan_p",
+              "v": 6
+            }
+          ]
+        },
+        {
+          "lv": 2,
+          "name": "Liêm Tuyền",
+          "desc": "Hiệu quả hồi phục sinh mệnh",
+          "rate": 100,
+          "costCN": 300,
+          "costHMD": 30,
+          "attrs": [
+            {
+              "aid": 190,
+              "k": "lifereplenish_p",
+              "v": 3
+            }
+          ]
+        },
+        {
+          "lv": 3,
+          "name": "Thiên Đột",
+          "desc": "Trị số cường hóa ngũ hành",
+          "rate": 95,
+          "costCN": 450,
+          "costHMD": 45,
+          "attrs": [
+            {
+              "aid": 246,
+              "k": "five_elements_enhance_v",
+              "v": 200
+            }
+          ]
+        },
+        {
+          "lv": 4,
+          "name": "Kỳ Môn",
+          "desc": "Trị số nhược hóa ngũ hành",
+          "rate": 95,
+          "costCN": 650,
+          "costHMD": 65,
+          "attrs": [
+            {
+              "aid": 247,
+              "k": "five_elements_resist_v",
+              "v": 200
+            }
+          ]
+        },
+        {
+          "lv": 5,
+          "name": "Phúc Ai",
+          "desc": "Toàn kháng",
+          "rate": 90,
+          "costCN": 900,
+          "costHMD": 95,
+          "attrs": [
+            {
+              "aid": 241,
+              "k": "allres_yan_p",
+              "v": 10
+            }
+          ]
+        },
+        {
+          "lv": 6,
+          "name": "Đại Hoành",
+          "desc": "Bỏ qua kháng tất cả",
+          "rate": 90,
+          "costCN": 1200,
+          "costHMD": 130,
+          "attrs": [
+            {
+              "aid": 268,
+              "k": "reduceskillcd2",
+              "v": 10
+            }
+          ]
+        },
+        {
+          "lv": 7,
+          "name": "Phủ Xá",
+          "desc": "Tăng lực sát thương",
+          "rate": 85,
+          "costCN": 1600,
+          "costHMD": 175,
+          "attrs": [
+            {
+              "aid": 269,
+              "k": "anti_sorbdamage_yan_p",
+              "v": 40
+            }
+          ]
+        },
+        {
+          "lv": 8,
+          "name": "Xung Môn",
+          "desc": "Bổ sung đối với kỹ năng công kích",
+          "rate": 85,
+          "costCN": 2100,
+          "costHMD": 230,
+          "attrs": [
+            {
+              "aid": 243,
+              "k": "skill_enhance",
+              "v": 50
+            }
+          ]
+        },
+        {
+          "lv": 9,
+          "name": "Trúc Tân",
+          "desc": "Trọng Kích",
+          "rate": 80,
+          "costCN": 2700,
+          "costHMD": 300,
+          "attrs": [
+            {
+              "aid": 227,
+              "k": "enhancehit_rate",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 10,
+          "name": "Thiểu Xung",
+          "desc": "Trọng Kích tuyệt đối",
+          "rate": 80,
+          "costCN": 3400,
+          "costHMD": 390,
+          "attrs": [
+            {
+              "aid": 271,
+              "k": "addblockrate",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 11,
+          "name": "Thiểu Phủ",
+          "desc": "Hóa Giải sát thương",
+          "rate": 75,
+          "costCN": 4200,
+          "costHMD": 500,
+          "attrs": [
+            {
+              "aid": 226,
+              "k": "block_rate",
+              "v": 6
+            }
+          ]
+        },
+        {
+          "lv": 12,
+          "name": "Thần Môn",
+          "desc": "Tốc độ đánh ngoại công - nội công",
+          "rate": 75,
+          "costCN": 5200,
+          "costHMD": 640,
+          "attrs": [
+            {
+              "aid": 115,
+              "k": "attackspeed_v",
+              "v": 5
+            },
+            {
+              "aid": 116,
+              "k": "castspeed_v",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 13,
+          "name": "Thủy Phân",
+          "desc": "Ngoại công",
+          "rate": 70,
+          "costCN": 6500,
+          "costHMD": 820,
+          "attrs": [
+            {
+              "aid": 99,
+              "k": "vitality_v",
+              "v": 70
+            }
+          ]
+        },
+        {
+          "lv": 14,
+          "name": "Khí Hải",
+          "desc": "Nội công",
+          "rate": 65,
+          "costCN": 8000,
+          "costHMD": 1050,
+          "attrs": [
+            {
+              "aid": 100,
+              "k": "energy_v",
+              "v": 70
+            }
+          ]
+        },
+        {
+          "lv": 15,
+          "name": "Trung Cực",
+          "desc": "Thân pháp",
+          "rate": 60,
+          "costCN": 10000,
+          "costHMD": 1350,
+          "attrs": [
+            {
+              "aid": 98,
+              "k": "dexterity_v",
+              "v": 80
+            }
+          ]
+        },
+        {
+          "lv": 16,
+          "name": "Khúc Cốt",
+          "desc": "Sức mạnh",
+          "rate": 55,
+          "costCN": 12500,
+          "costHMD": 1750,
+          "attrs": [
+            {
+              "aid": 97,
+              "k": "strength_v",
+              "v": 80
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Dương Khiêu Mạch",
+      "taskId": 4008,
+      "nodes": [
+        {
+          "lv": 1,
+          "name": "Ngoại Quan",
+          "desc": "Thân pháp",
+          "rate": 100,
+          "costCN": 200,
+          "costHMD": 20,
+          "attrs": [
+            {
+              "aid": 98,
+              "k": "dexterity_v",
+              "v": 10
+            }
+          ]
+        },
+        {
+          "lv": 2,
+          "name": "á Môn",
+          "desc": "Sức mạnh",
+          "rate": 100,
+          "costCN": 300,
+          "costHMD": 30,
+          "attrs": [
+            {
+              "aid": 97,
+              "k": "strength_v",
+              "v": 10
+            }
+          ]
+        },
+        {
+          "lv": 3,
+          "name": "Phong Phủ",
+          "desc": "Giới hạn sinh mệnh %",
+          "rate": 95,
+          "costCN": 450,
+          "costHMD": 45,
+          "attrs": [
+            {
+              "aid": 234,
+              "k": "lifemax_yan_p",
+              "v": 8
+            }
+          ]
+        },
+        {
+          "lv": 4,
+          "name": "Phong Trì",
+          "desc": "Hiệu quả hồi phục sinh mệnh",
+          "rate": 95,
+          "costCN": 650,
+          "costHMD": 65,
+          "attrs": [
+            {
+              "aid": 190,
+              "k": "lifereplenish_p",
+              "v": 4
+            }
+          ]
+        },
+        {
+          "lv": 5,
+          "name": "Não Không",
+          "desc": "Trị số cường hóa ngũ hành",
+          "rate": 90,
+          "costCN": 900,
+          "costHMD": 95,
+          "attrs": [
+            {
+              "aid": 246,
+              "k": "five_elements_enhance_v",
+              "v": 300
+            }
+          ]
+        },
+        {
+          "lv": 6,
+          "name": "Thừa Linh",
+          "desc": "Trị số nhược hóa ngũ hành",
+          "rate": 90,
+          "costCN": 1200,
+          "costHMD": 130,
+          "attrs": [
+            {
+              "aid": 247,
+              "k": "five_elements_resist_v",
+              "v": 300
+            }
+          ]
+        },
+        {
+          "lv": 7,
+          "name": "Chính Doanh",
+          "desc": "Toàn kháng",
+          "rate": 85,
+          "costCN": 1600,
+          "costHMD": 175,
+          "attrs": [
+            {
+              "aid": 241,
+              "k": "allres_yan_p",
+              "v": 12
+            }
+          ]
+        },
+        {
+          "lv": 8,
+          "name": "Mục Song",
+          "desc": "Bỏ qua kháng tất cả",
+          "rate": 85,
+          "costCN": 2100,
+          "costHMD": 230,
+          "attrs": [
+            {
+              "aid": 268,
+              "k": "reduceskillcd2",
+              "v": 12
+            }
+          ]
+        },
+        {
+          "lv": 9,
+          "name": "Đầu Lâm Khấp",
+          "desc": "Tăng lực sát thương",
+          "rate": 80,
+          "costCN": 2700,
+          "costHMD": 300,
+          "attrs": [
+            {
+              "aid": 269,
+              "k": "anti_sorbdamage_yan_p",
+              "v": 50
+            }
+          ]
+        },
+        {
+          "lv": 10,
+          "name": "Dương Bạch",
+          "desc": "Bổ sung đối với kỹ năng công kích",
+          "rate": 80,
+          "costCN": 3400,
+          "costHMD": 390,
+          "attrs": [
+            {
+              "aid": 243,
+              "k": "skill_enhance",
+              "v": 60
+            }
+          ]
+        },
+        {
+          "lv": 11,
+          "name": "Bổn Thần",
+          "desc": "Trọng Kích",
+          "rate": 75,
+          "costCN": 4200,
+          "costHMD": 500,
+          "attrs": [
+            {
+              "aid": 227,
+              "k": "enhancehit_rate",
+              "v": 6
+            }
+          ]
+        },
+        {
+          "lv": 12,
+          "name": "Đầu Duy",
+          "desc": "Trọng Kích tuyệt đối",
+          "rate": 75,
+          "costCN": 5200,
+          "costHMD": 640,
+          "attrs": [
+            {
+              "aid": 271,
+              "k": "addblockrate",
+              "v": 6
+            }
+          ]
+        },
+        {
+          "lv": 13,
+          "name": "Kiên Tịnh",
+          "desc": "Hóa Giải sát thương",
+          "rate": 70,
+          "costCN": 6500,
+          "costHMD": 820,
+          "attrs": [
+            {
+              "aid": 226,
+              "k": "block_rate",
+              "v": 7
+            }
+          ]
+        },
+        {
+          "lv": 14,
+          "name": "Thiên Liêu",
+          "desc": "Tốc độ đánh ngoại công - nội công",
+          "rate": 65,
+          "costCN": 8000,
+          "costHMD": 1050,
+          "attrs": [
+            {
+              "aid": 115,
+              "k": "attackspeed_v",
+              "v": 5
+            },
+            {
+              "aid": 116,
+              "k": "castspeed_v",
+              "v": 5
+            }
+          ]
+        },
+        {
+          "lv": 15,
+          "name": "Noãn Du",
+          "desc": "Ngoại công",
+          "rate": 60,
+          "costCN": 10000,
+          "costHMD": 1350,
+          "attrs": [
+            {
+              "aid": 99,
+              "k": "vitality_v",
+              "v": 80
+            }
+          ]
+        },
+        {
+          "lv": 16,
+          "name": "Dương Giao",
+          "desc": "Nội công",
+          "rate": 55,
+          "costCN": 12500,
+          "costHMD": 1750,
+          "attrs": [
+            {
+              "aid": 100,
+              "k": "energy_v",
+              "v": 80
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "costsHMD": [
+    20,
+    30,
+    45,
+    65,
+    95,
+    130,
+    175,
+    230,
+    300,
+    390,
+    500,
+    640,
+    820,
+    1050,
+    1350,
+    1750
+  ]
+}

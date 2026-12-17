@@ -1,0 +1,12 @@
+# Dữ liệu người chơi, sao lưu, nhật ký (đã có sao lưu tự động mỗi ngày ở du-lieu/sao-luu)
+du-lieu/
+# Node.js đi kèm, tranh đã chuyển đổi (rất lớn — dựng lại bằng tools/)
+node/
+assets/web/
+# bản dựng trình khởi chạy
+tools/launcher/bin/
+tools/launcher/obj/
+tools/launcher/out/
+*.exe
+*.bak*
+*.log

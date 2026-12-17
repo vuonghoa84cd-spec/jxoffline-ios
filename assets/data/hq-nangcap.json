@@ -1,0 +1,1531 @@
+{
+ "format": "ace-v5-hq-nangcap",
+ "version": 1,
+ "built": "2026-12-11T05:58:08.256Z",
+ "source": "Jxser_ACEV5 script/global/mel/feature/upgrade/{tuyetdinhvukhi,tuyetdinhhoangkimmonphai}.lua",
+ "vuKhi": {
+  "Thiếu Lâm": [
+   {
+    "he": "Quyền",
+    "bk": [
+     6,
+     1,
+     56
+    ],
+    "k": "ace:ge:1119",
+    "ten": "Tuyệt Đỉnh Đạt Ma Triền Thủ",
+    "bo": [
+     "Mộng Long Chính Hồng Tăng Mão",
+     "Mộng Long Kim Ti Chính Hồng Cà Sa",
+     "Mộng Long Huyền Ti Phát Đái",
+     "Mộng Long Phật Pháp Huyền Bội",
+     "Mộng Long Đạt Ma Tăng Hài"
+    ]
+   },
+   {
+    "he": "Bổng",
+    "bk": [
+     6,
+     1,
+     57
+    ],
+    "k": "ace:ge:1120",
+    "ten": "Tuyệt Đỉnh Hoành Tảo Côn",
+    "bo": [
+     "Phục Ma Tử Kim Côn",
+     "Phục Ma Huyền Hoàng Cà Sa",
+     "Phục Ma Ô Kim Nhuyễn Điều",
+     "Phục Ma Phật Tâm Nhuyễn Khấu",
+     "Phục Ma Phổ Độ Tăng Hài"
+    ]
+   },
+   {
+    "he": "Đao",
+    "bk": [
+     6,
+     1,
+     58
+    ],
+    "k": "ace:ge:1121",
+    "ten": "Tuyệt Đỉnh Vô Tướng Đao",
+    "bo": [
+     "Tứ Không Giáng Ma Giới Đao",
+     "Tứ Không Tử Kim Cà Sa",
+     "Tứ Không Hộ pháp Yêu Đái",
+     "Tứ Không Nhuyễn Bì Hộ Uyển",
+     "Tứ Không Giới Luật Pháp Giới"
+    ]
+   }
+  ],
+  "Thiên Vương": [
+   {
+    "he": "Chùy",
+    "bk": [
+     6,
+     1,
+     37
+    ],
+    "k": "ace:ge:1122",
+    "ten": "Tuyệt Đỉnh Truy Phong Chùy",
+    "bo": [
+     "Hám Thiên Kim Hoàn Đại Nhãn Thần Chùy",
+     "Hám Thiên Vũ Thần Tương Kim Giáp",
+     "Hám Thiên Uy Vũ Thúc Yêu Đái",
+     "Hám Thiên Hổ đầu Khẩn Thúc Uyển",
+     "Hám Thiên Thừa Long Chiến Ngoa"
+    ]
+   },
+   {
+    "he": "Thương",
+    "bk": [
+     6,
+     1,
+     38
+    ],
+    "k": "ace:ge:1123",
+    "ten": "Tuyệt Đỉnh Truy Tinh Thương",
+    "bo": [
+     "Kế Nghiệp Bôn Lôi Toàn Long Thương",
+     "Kế Nghiệp Huyền Vũ Hoàng Kim Khải",
+     "Kế Nghiệp Bạch Hổ Vô Song Khấu",
+     "Kế Nghiệp Hỏa Vân Kỳ Lân Thủ",
+     "Kế Nghiệp Chu Tước Lăng Vân Ngoa"
+    ]
+   },
+   {
+    "he": "Đao",
+    "bk": [
+     6,
+     1,
+     39
+    ],
+    "k": "ace:ge:1124",
+    "ten": "Tuyệt Đỉnh Phá Thiên Đao",
+    "bo": [
+     "Ngự Long Lượng Ngân Bảo Đao",
+     "Ngự Long Chiến Thần Phi Quải Giáp",
+     "Ngự Long Thiên Môn Thúc Yêu Hoàn",
+     "Ngự Long Tấn Phong Hộ Uyển",
+     "Ngự Long Tuyệt Mệnh Chỉ Hoàn"
+    ]
+   }
+  ],
+  "Nga My": [
+   {
+    "he": "Kiếm",
+    "bk": [
+     6,
+     1,
+     42
+    ],
+    "k": "ace:ge:1125",
+    "ten": "Tuyệt Đỉnh Tam Nga Kiếm",
+    "bo": [
+     "Vô Gian ỷ Thiên Kiếm",
+     "Vô Gian Thanh Phong Truy Y",
+     "Vô Gian Phất Vân Ti Đái",
+     "Vô Gian Cầm Vận Hộ Uyển",
+     "Vô Gian Bạch Ngọc Bàn Chỉ"
+    ]
+   },
+   {
+    "he": "Chưởng",
+    "bk": [
+     6,
+     1,
+     43
+    ],
+    "k": "ace:ge:1126",
+    "ten": "Tuyệt Đỉnh Phong Sương Triền Thủ",
+    "bo": [
+     "Vô Ma Ma Ni Quán",
+     "Vô Ma Tử Khâm Cà Sa",
+     "Vô Ma Băng Tinh Chỉ Hoàn",
+     "Vô Ma Tẩy Tượng Ngọc Khấu",
+     "Vô Ma Hồng Truy Nhuyễn Tháp Hài"
+    ]
+   }
+  ],
+  "Thúy Yên": [
+   {
+    "he": "Đao",
+    "bk": [
+     6,
+     1,
+     40
+    ],
+    "k": "ace:ge:1127",
+    "ten": "Tuyệt Đỉnh Băng Tung Đao",
+    "bo": [
+     "Tê Hoàng Phụng Nghi Đao",
+     "Tê Hoàng Tuệ Tâm Khinh Sa Y",
+     "Tê Hoàng Phong Tuyết Bạch Vân Thúc Đái",
+     "Tê Hoàng Băng Tung Cẩm Uyển",
+     "Tê Hoàng Thúy Ngọc Chỉ Hoàn"
+    ]
+   },
+   {
+    "he": "Song Đao",
+    "bk": [
+     6,
+     1,
+     41
+    ],
+    "k": "ace:ge:1128",
+    "ten": "Tuyệt Đỉnh Băng Tâm Song Đao",
+    "bo": [
+     "Bích Hải Uyên Ương Liên Hoàn Đao",
+     "Bích Hải Hoàn Châu Vũ Liên",
+     "Bích Hải Hồng Linh Kim Ti Đái",
+     "Bích Hải Hồng Lăng Ba",
+     "Bích Hải Khiên Tế Chỉ Hoàn"
+    ]
+   }
+  ],
+  "Ngũ Độc": [
+   {
+    "he": "Chưởng",
+    "bk": [
+     6,
+     1,
+     47
+    ],
+    "k": "ace:ge:1129",
+    "ten": "Tuyệt Đỉnh Âm Phong Triền Thủ",
+    "bo": [
+     "U Lung Kim Xà Phát Đái",
+     "U Lung Xích Yết Mật Trang",
+     "U Lung Thanh Ngô Triền Yêu",
+     "U Lung Ngân Thềm Hộ Uyển",
+     "U Lung Mặc Thù Nhuyễn Lý"
+    ]
+   },
+   {
+    "he": "Đao",
+    "bk": [
+     6,
+     1,
+     48
+    ],
+    "k": "ace:ge:1130",
+    "ten": "Tuyệt Đỉnh Huyền Âm Đao",
+    "bo": [
+     "Minh ảo Tà Sát Độc Nhận",
+     "Minh ảo U Độc ám Y",
+     "Minh ảo Độc Yết Chỉ Hoàn",
+     "Minh ảo Hủ Cốt Hộ Uyển",
+     "Minh ảo Song Hoàn Xà Hài"
+    ]
+   }
+  ],
+  "Đường Môn": [
+   {
+    "he": "Phi Đao",
+    "bk": [
+     6,
+     1,
+     45
+    ],
+    "k": "ace:ge:1131",
+    "ten": "Tuyệt Đỉnh Nhiếp Hồn Phi Đao",
+    "bo": [
+     "Băng Hàn Đơn Chỉ Phi Đao",
+     "Băng Hàn Huyền Y Thúc Giáp",
+     "Băng Hàn Tâm Tiễn Yêu Khấu",
+     "Băng Hàn Huyền Thiên Băng Hỏa Bội",
+     "Băng Hàn Nguyệt ảnh Ngoa"
+    ]
+   },
+   {
+    "he": "Tụ Tiễn",
+    "bk": [
+     6,
+     1,
+     27
+    ],
+    "k": "ace:ge:1132",
+    "ten": "Tuyệt Đỉnh Bạo Vũ Tụ Tiễn",
+    "bo": [
+     "Thiên Quang Hoa Vũ Mạn Thiên",
+     "Thiên Quang Định Tâm Ngưng Thần Phù",
+     "Thiên Quang Sâm La Thúc Đái",
+     "Thiên Quang Song Bạo Hàn Thiết Trạc",
+     "Thiên Quang Thúc Thiên Phược Địa Hoàn"
+    ]
+   },
+   {
+    "he": "Phi Tiêu",
+    "bk": [
+     6,
+     1,
+     46
+    ],
+    "k": "ace:ge:1133",
+    "ten": "Tuyệt Đỉnh Cửu Cung Phi Tiêu",
+    "bo": [
+     "Sâm Hoang Phi Tinh Đoạt Hồn",
+     "Sâm Hoang Kim Tiền Liên Hoàn Giáp",
+     "Sâm Hoang Hồn Giảo Yêu Thúc",
+     "Sâm Hoang Huyền Thiết Tương Ngọc Bội",
+     "Sâm Hoang Tinh Vẫn Phi Lý"
+    ]
+   }
+  ],
+  "Cái Bang": [
+   {
+    "he": "Chưởng",
+    "bk": [
+     6,
+     1,
+     54
+    ],
+    "k": "ace:ge:1134",
+    "ten": "Tuyệt Đỉnh Phi Long Triền Thủ",
+    "bo": [
+     "Đồng Cừu Phi Long Đầu Hoàn",
+     "Đồng Cừu Giáng Long Cái Y",
+     "Đồng Cừu Tiềm Long Yêu Đái",
+     "Đồng Cừu Kháng Long Hộ Uyển",
+     "Đồng Cừu Kiến Long Ban Chỉ"
+    ]
+   },
+   {
+    "he": "Bổng",
+    "bk": [
+     6,
+     1,
+     55
+    ],
+    "k": "ace:ge:1135",
+    "ten": "Tuyệt Đỉnh Thiên Hạ Bổng",
+    "bo": [
+     "Địch Khái Lục Ngọc Trượng",
+     "Địch Khái Cửu Đại Cái Y",
+     "Địch Khái Triền Mãng Yêu Đái",
+     "Địch Khái Cẩu Tích Bì Hộ Uyển",
+     "Địch Khái Thảo Gian Thạch Giới"
+    ]
+   }
+  ],
+  "Thiên Nhẫn": [
+   {
+    "he": "Thương",
+    "bk": [
+     6,
+     1,
+     35
+    ],
+    "k": "ace:ge:1136",
+    "ten": "Tuyệt Đỉnh Vân Long Thương",
+    "bo": [
+     "Ma Sát Quỷ Cốc U Minh Thương",
+     "Ma Sát Tàn Dương ảnh Huyết Giáp",
+     "Ma Sát Xích Ký Tỏa Yêu Khấu",
+     "Ma Sát Cử Hỏa Liêu Thiên Uyển",
+     "Ma Sát Vân Long Thổ Châu Giới"
+    ]
+   },
+   {
+    "he": "Chưởng",
+    "bk": [
+     6,
+     1,
+     36
+    ],
+    "k": "ace:ge:1137",
+    "ten": "Tuyệt Đỉnh Thiên Ngoại Đao",
+    "bo": [
+     "Ma Thị Liệt Diệm Quán Miện",
+     "Ma Thị Lệ Ma Phệ Tâm Liên",
+     "Ma Thị Nghiệp Hỏa U Minh Giới",
+     "Ma Thị Huyết Ngọc Thất Sát Bội",
+     "Ma Thị Sơn Hải Phi Hồng Lý"
+    ]
+   }
+  ],
+  "Võ Đang": [
+   {
+    "he": "Chưởng",
+    "bk": [
+     6,
+     1,
+     33
+    ],
+    "k": "ace:ge:1138",
+    "ten": "Tuyệt Đỉnh Thiên Địa Kiếm",
+    "bo": [
+     "Lăng Nhạc Thái Cực Kiếm",
+     "Lăng Nhạc Vô Ngã Đạo Bào",
+     "Lăng Nhạc Nộ Lôi Giới",
+     "Lăng Nhạc Vô Cực Huyền Ngọc Bội",
+     "Lăng Nhạc Thiên Địa Huyền Hoàng Giới"
+    ]
+   },
+   {
+    "he": "Kiếm",
+    "bk": [
+     6,
+     1,
+     34
+    ],
+    "k": "ace:ge:1139",
+    "ten": "Tuyệt Đỉnh Nhân Kiếm Kiếm",
+    "bo": [
+     "Cập Phong Chân Vũ Kiếm",
+     "Cập Phong Tam Thanh Phù",
+     "Cập Phong Huyền Ti Tam Đoạn Cẩm",
+     "Cập Phong Thúy Ngọc Huyền Hoàng Bội",
+     "Cập Phong Thanh Tùng Pháp Giới"
+    ]
+   }
+  ],
+  "Côn Lôn": [
+   {
+    "he": "Đao",
+    "bk": [
+     6,
+     1,
+     50
+    ],
+    "k": "ace:ge:1140",
+    "ten": "Tuyệt Đỉnh Ngạo Tuyết Đao",
+    "bo": [
+     "Sương Tinh Thiên Niên Hàn Thiết",
+     "Sương Tinh Ngạo Sương Đạo Bào",
+     "Sương Tinh Thanh Phong Lũ Đái",
+     "Sương Tinh Thiên Tinh Băng Tinh Thủ",
+     "Sương Tinh Phong Bạo Chỉ Hoàn"
+    ]
+   },
+   {
+    "he": "Kiếm",
+    "bk": [
+     6,
+     1,
+     51
+    ],
+    "k": "ace:ge:1141",
+    "ten": "Tuyệt Đỉnh Lôi Động Kiếm",
+    "bo": [
+     "Lôi Khung Hàn Tung Băng Bạch Quan",
+     "Lôi Khung Thiên Địa Hộ Phù",
+     "Lôi Khung Phong Lôi Thanh Cẩm Đái",
+     "Lôi Khung Linh Ngọc Uẩn Lôi",
+     "Lôi Khung Cửu Thiên Dẫn Lôi Giới"
+    ]
+   }
+  ]
+ },
+ "hkmp": {
+  "Thiếu Lâm": [
+   {
+    "he": "Quyền",
+    "bk": [
+     6,
+     1,
+     56
+    ],
+    "mon": [
+     {
+      "ten": "Mộng Long Chính Hồng Tăng Mão",
+      "tu": "ace:ge:1",
+      "ra": "ace:ge:905"
+     },
+     {
+      "ten": "Mộng Long Kim Ti Chính Hồng Cà Sa",
+      "tu": "ace:ge:2",
+      "ra": "ace:ge:906"
+     },
+     {
+      "ten": "Mộng Long Huyền Ti Phát Đái",
+      "tu": "ace:ge:3",
+      "ra": "ace:ge:907"
+     },
+     {
+      "ten": "Mộng Long Phật Pháp Huyền Bội",
+      "tu": "ace:ge:4",
+      "ra": "ace:ge:908"
+     },
+     {
+      "ten": "Mộng Long Đạt Ma Tăng Hài",
+      "tu": "ace:ge:5",
+      "ra": "ace:ge:909"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Mộng Long Tử Kim Bát Nhã Giới",
+      "tu": "ace:ge:769",
+      "ra": "ace:ge:1045"
+     }
+    ]
+   },
+   {
+    "he": "Bổng",
+    "bk": [
+     6,
+     1,
+     57
+    ],
+    "mon": [
+     {
+      "ten": "Phục Ma Tử Kim Côn",
+      "tu": "ace:ge:6",
+      "ra": "ace:ge:910"
+     },
+     {
+      "ten": "Phục Ma Huyền Hoàng Cà Sa",
+      "tu": "ace:ge:7",
+      "ra": "ace:ge:911"
+     },
+     {
+      "ten": "Phục Ma Ô Kim Nhuyễn Điều",
+      "tu": "ace:ge:8",
+      "ra": "ace:ge:912"
+     },
+     {
+      "ten": "Phục Ma Phật Tâm Nhuyễn Khấu",
+      "tu": "ace:ge:9",
+      "ra": "ace:ge:913"
+     },
+     {
+      "ten": "Phục Ma Phổ Độ Tăng Hài",
+      "tu": "ace:ge:10",
+      "ra": "ace:ge:914"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Phục Ma Vô Lượng Kim Cang Uyển",
+      "tu": "ace:ge:771",
+      "ra": "ace:ge:1046"
+     }
+    ]
+   },
+   {
+    "he": "Đao",
+    "bk": [
+     6,
+     1,
+     58
+    ],
+    "mon": [
+     {
+      "ten": "Tứ Không Giáng Ma Giới Đao",
+      "tu": "ace:ge:11",
+      "ra": "ace:ge:915"
+     },
+     {
+      "ten": "Tứ Không Tử Kim Cà Sa",
+      "tu": "ace:ge:12",
+      "ra": "ace:ge:916"
+     },
+     {
+      "ten": "Tứ Không Hộ pháp Yêu Đái",
+      "tu": "ace:ge:13",
+      "ra": "ace:ge:917"
+     },
+     {
+      "ten": "Tứ Không Nhuyễn Bì Hộ Uyển",
+      "tu": "ace:ge:14",
+      "ra": "ace:ge:918"
+     },
+     {
+      "ten": "Tứ Không Giới Luật Pháp Giới",
+      "tu": "ace:ge:15",
+      "ra": "ace:ge:919"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Tứ Không Đạt Ma Tăng Hài",
+      "tu": "ace:ge:776",
+      "ra": "ace:ge:1047"
+     }
+    ]
+   }
+  ],
+  "Thiên Vương": [
+   {
+    "he": "Chùy",
+    "bk": [
+     6,
+     1,
+     37
+    ],
+    "mon": [
+     {
+      "ten": "Hám Thiên Kim Hoàn Đại Nhãn Thần Chùy",
+      "tu": "ace:ge:16",
+      "ra": "ace:ge:920"
+     },
+     {
+      "ten": "Hám Thiên Vũ Thần Tương Kim Giáp",
+      "tu": "ace:ge:17",
+      "ra": "ace:ge:921"
+     },
+     {
+      "ten": "Hám Thiên Uy Vũ Thúc Yêu Đái",
+      "tu": "ace:ge:18",
+      "ra": "ace:ge:922"
+     },
+     {
+      "ten": "Hám Thiên Hổ đầu Khẩn Thúc Uyển",
+      "tu": "ace:ge:19",
+      "ra": "ace:ge:923"
+     },
+     {
+      "ten": "Hám Thiên Thừa Long Chiến Ngoa",
+      "tu": "ace:ge:20",
+      "ra": "ace:ge:924"
+     }
+    ]
+   },
+   {
+    "he": "Thương",
+    "bk": [
+     6,
+     1,
+     38
+    ],
+    "mon": [
+     {
+      "ten": "Kế Nghiệp Bôn Lôi Toàn Long Thương",
+      "tu": "ace:ge:21",
+      "ra": "ace:ge:925"
+     },
+     {
+      "ten": "Kế Nghiệp Huyền Vũ Hoàng Kim Khải",
+      "tu": "ace:ge:22",
+      "ra": "ace:ge:926"
+     },
+     {
+      "ten": "Kế Nghiệp Bạch Hổ Vô Song Khấu",
+      "tu": "ace:ge:23",
+      "ra": "ace:ge:927"
+     },
+     {
+      "ten": "Kế Nghiệp Hỏa Vân Kỳ Lân Thủ",
+      "tu": "ace:ge:24",
+      "ra": "ace:ge:928"
+     },
+     {
+      "ten": "Kế Nghiệp Chu Tước Lăng Vân Ngoa",
+      "tu": "ace:ge:25",
+      "ra": "ace:ge:929"
+     }
+    ]
+   },
+   {
+    "he": "Đao",
+    "bk": [
+     6,
+     1,
+     39
+    ],
+    "mon": [
+     {
+      "ten": "Ngự Long Lượng Ngân Bảo Đao",
+      "tu": "ace:ge:26",
+      "ra": "ace:ge:930"
+     },
+     {
+      "ten": "Ngự Long Chiến Thần Phi Quải Giáp",
+      "tu": "ace:ge:27",
+      "ra": "ace:ge:931"
+     },
+     {
+      "ten": "Ngự Long Thiên Môn Thúc Yêu Hoàn",
+      "tu": "ace:ge:28",
+      "ra": "ace:ge:932"
+     },
+     {
+      "ten": "Ngự Long Tấn Phong Hộ Uyển",
+      "tu": "ace:ge:29",
+      "ra": "ace:ge:933"
+     },
+     {
+      "ten": "Ngự Long Tuyệt Mệnh Chỉ Hoàn",
+      "tu": "ace:ge:30",
+      "ra": "ace:ge:934"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Ngự Long Tấn Phong Phát Cơ",
+      "tu": "ace:ge:793",
+      "ra": "ace:ge:1048"
+     }
+    ]
+   }
+  ],
+  "Nga My": [
+   {
+    "he": "Kiếm",
+    "bk": [
+     6,
+     1,
+     42
+    ],
+    "mon": [
+     {
+      "ten": "Vô Gian ỷ Thiên Kiếm",
+      "tu": "ace:ge:31",
+      "ra": "ace:ge:935"
+     },
+     {
+      "ten": "Vô Gian Thanh Phong Truy Y",
+      "tu": "ace:ge:32",
+      "ra": "ace:ge:936"
+     },
+     {
+      "ten": "Vô Gian Phất Vân Ti Đái",
+      "tu": "ace:ge:33",
+      "ra": "ace:ge:937"
+     },
+     {
+      "ten": "Vô Gian Cầm Vận Hộ Uyển",
+      "tu": "ace:ge:34",
+      "ra": "ace:ge:938"
+     },
+     {
+      "ten": "Vô Gian Bạch Ngọc Bàn Chỉ",
+      "tu": "ace:ge:35",
+      "ra": "ace:ge:939"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Vô Gian Thanh Phong Nhuyễn Kịch",
+      "tu": "ace:ge:796",
+      "ra": "ace:ge:1049"
+     }
+    ]
+   },
+   {
+    "he": "Chưởng",
+    "bk": [
+     6,
+     1,
+     43
+    ],
+    "mon": [
+     {
+      "ten": "Vô Ma Ma Ni Quán",
+      "tu": "ace:ge:36",
+      "ra": "ace:ge:940"
+     },
+     {
+      "ten": "Vô Ma Tử Khâm Cà Sa",
+      "tu": "ace:ge:37",
+      "ra": "ace:ge:941"
+     },
+     {
+      "ten": "Vô Ma Băng Tinh Chỉ Hoàn",
+      "tu": "ace:ge:38",
+      "ra": "ace:ge:942"
+     },
+     {
+      "ten": "Vô Ma Tẩy Tượng Ngọc Khấu",
+      "tu": "ace:ge:39",
+      "ra": "ace:ge:943"
+     },
+     {
+      "ten": "Vô Ma Hồng Truy Nhuyễn Tháp Hài",
+      "tu": "ace:ge:40",
+      "ra": "ace:ge:944"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Vô Ma Thu Thủy Lưu Quang Đái",
+      "tu": "ace:ge:801",
+      "ra": "ace:ge:1050"
+     }
+    ]
+   },
+   {
+    "he": "Hỗ Trợ",
+    "bk": [
+     6,
+     1,
+     59
+    ],
+    "mon": [
+     {
+      "ten": "Vô Trần Ngọc Nữ Tố Tâm Quán",
+      "tu": "ace:ge:41",
+      "ra": "ace:ge:945"
+     },
+     {
+      "ten": "Vô Trần Thanh Tâm Hướng Thiện Châu",
+      "tu": "ace:ge:42",
+      "ra": "ace:ge:946"
+     },
+     {
+      "ten": "Vô Trần Từ Bi Ngọc Ban Chỉ",
+      "tu": "ace:ge:43",
+      "ra": "ace:ge:947"
+     },
+     {
+      "ten": "Vô Trần Phật Tâm Từ Hữu Yêu Phối",
+      "tu": "ace:ge:44",
+      "ra": "ace:ge:948"
+     },
+     {
+      "ten": "Vô Trần Phật Quang Chỉ Hoàn",
+      "tu": "ace:ge:45",
+      "ra": "ace:ge:949"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Vô Trần Tịnh ảnh Lưu Tô",
+      "tu": "ace:ge:808",
+      "ra": "ace:ge:1051"
+     }
+    ]
+   }
+  ],
+  "Thúy Yên": [
+   {
+    "he": "Đao",
+    "bk": [
+     6,
+     1,
+     40
+    ],
+    "mon": [
+     {
+      "ten": "Tê Hoàng Phụng Nghi Đao",
+      "tu": "ace:ge:46",
+      "ra": "ace:ge:950"
+     },
+     {
+      "ten": "Tê Hoàng Tuệ Tâm Khinh Sa Y",
+      "tu": "ace:ge:47",
+      "ra": "ace:ge:951"
+     },
+     {
+      "ten": "Tê Hoàng Phong Tuyết Bạch Vân Thúc Đái",
+      "tu": "ace:ge:48",
+      "ra": "ace:ge:952"
+     },
+     {
+      "ten": "Tê Hoàng Băng Tung Cẩm Uyển",
+      "tu": "ace:ge:49",
+      "ra": "ace:ge:953"
+     },
+     {
+      "ten": "Tê Hoàng Thúy Ngọc Chỉ Hoàn",
+      "tu": "ace:ge:50",
+      "ra": "ace:ge:954"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Tê Hoàng Huệ Tâm Trường Sinh Khấu",
+      "tu": "ace:ge:811",
+      "ra": "ace:ge:1052"
+     }
+    ]
+   },
+   {
+    "he": "Song Đao",
+    "bk": [
+     6,
+     1,
+     41
+    ],
+    "mon": [
+     {
+      "ten": "Bích Hải Uyên Ương Liên Hoàn Đao",
+      "tu": "ace:ge:51",
+      "ra": "ace:ge:955"
+     },
+     {
+      "ten": "Bích Hải Hoàn Châu Vũ Liên",
+      "tu": "ace:ge:52",
+      "ra": "ace:ge:956"
+     },
+     {
+      "ten": "Bích Hải Hồng Linh Kim Ti Đái",
+      "tu": "ace:ge:53",
+      "ra": "ace:ge:957"
+     },
+     {
+      "ten": "Bích Hải Hồng Lăng Ba",
+      "tu": "ace:ge:54",
+      "ra": "ace:ge:958"
+     },
+     {
+      "ten": "Bích Hải Khiên Tế Chỉ Hoàn",
+      "tu": "ace:ge:55",
+      "ra": "ace:ge:959"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Bích Hải Hoàn Châu Tuyên Thanh Cân",
+      "tu": "ace:ge:816",
+      "ra": "ace:ge:1053"
+     }
+    ]
+   }
+  ],
+  "Ngũ Độc": [
+   {
+    "he": "Chưởng",
+    "bk": [
+     6,
+     1,
+     47
+    ],
+    "mon": [
+     {
+      "ten": "U Lung Kim Xà Phát Đái",
+      "tu": "ace:ge:56",
+      "ra": "ace:ge:960"
+     },
+     {
+      "ten": "U Lung Xích Yết Mật Trang",
+      "tu": "ace:ge:57",
+      "ra": "ace:ge:961"
+     },
+     {
+      "ten": "U Lung Thanh Ngô Triền Yêu",
+      "tu": "ace:ge:58",
+      "ra": "ace:ge:962"
+     },
+     {
+      "ten": "U Lung Ngân Thềm Hộ Uyển",
+      "tu": "ace:ge:59",
+      "ra": "ace:ge:963"
+     },
+     {
+      "ten": "U Lung Mặc Thù Nhuyễn Lý",
+      "tu": "ace:ge:60",
+      "ra": "ace:ge:964"
+     }
+    ]
+   },
+   {
+    "he": "Đao",
+    "bk": [
+     6,
+     1,
+     48
+    ],
+    "mon": [
+     {
+      "ten": "Minh ảo Tà Sát Độc Nhận",
+      "tu": "ace:ge:61",
+      "ra": "ace:ge:965"
+     },
+     {
+      "ten": "Minh ảo U Độc ám Y",
+      "tu": "ace:ge:62",
+      "ra": "ace:ge:966"
+     },
+     {
+      "ten": "Minh ảo Độc Yết Chỉ Hoàn",
+      "tu": "ace:ge:63",
+      "ra": "ace:ge:967"
+     },
+     {
+      "ten": "Minh ảo Hủ Cốt Hộ Uyển",
+      "tu": "ace:ge:64",
+      "ra": "ace:ge:968"
+     },
+     {
+      "ten": "Minh ảo Song Hoàn Xà Hài",
+      "tu": "ace:ge:65",
+      "ra": "ace:ge:969"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Minh ảo Song Hoàn Xà Khấu",
+      "tu": "ace:ge:829",
+      "ra": "ace:ge:1054"
+     }
+    ]
+   },
+   {
+    "he": "Bùa",
+    "bk": [
+     6,
+     1,
+     49
+    ],
+    "mon": [
+     {
+      "ten": "Chú Phược Phá giáp Đầu Hoàn",
+      "tu": "ace:ge:66",
+      "ra": "ace:ge:970"
+     },
+     {
+      "ten": "Chú Phược Diệt Lôi Cảnh Phù",
+      "tu": "ace:ge:67",
+      "ra": "ace:ge:971"
+     },
+     {
+      "ten": "Chú Phược U ảo Chỉ Hoàn",
+      "tu": "ace:ge:68",
+      "ra": "ace:ge:972"
+     },
+     {
+      "ten": "Chú Phược Xuyên Tâm Độc Uyển",
+      "tu": "ace:ge:69",
+      "ra": "ace:ge:973"
+     },
+     {
+      "ten": "Chú Phược Băng Hỏa Thực Cốt Ngoa",
+      "tu": "ace:ge:70",
+      "ra": "ace:ge:974"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Chú Phược Trùng Cốt Ngọc Bội",
+      "tu": "ace:ge:834",
+      "ra": "ace:ge:1055"
+     }
+    ]
+   }
+  ],
+  "Đường Môn": [
+   {
+    "he": "Phi Đao",
+    "bk": [
+     6,
+     1,
+     45
+    ],
+    "mon": [
+     {
+      "ten": "Băng Hàn Đơn Chỉ Phi Đao",
+      "tu": "ace:ge:71",
+      "ra": "ace:ge:975"
+     },
+     {
+      "ten": "Băng Hàn Huyền Y Thúc Giáp",
+      "tu": "ace:ge:72",
+      "ra": "ace:ge:976"
+     },
+     {
+      "ten": "Băng Hàn Tâm Tiễn Yêu Khấu",
+      "tu": "ace:ge:73",
+      "ra": "ace:ge:977"
+     },
+     {
+      "ten": "Băng Hàn Huyền Thiên Băng Hỏa Bội",
+      "tu": "ace:ge:74",
+      "ra": "ace:ge:978"
+     },
+     {
+      "ten": "Băng Hàn Nguyệt ảnh Ngoa",
+      "tu": "ace:ge:75",
+      "ra": "ace:ge:979"
+     }
+    ]
+   },
+   {
+    "he": "Tụ Tiễn",
+    "bk": [
+     6,
+     1,
+     27
+    ],
+    "mon": [
+     {
+      "ten": "Thiên Quang Hoa Vũ Mạn Thiên",
+      "tu": "ace:ge:76",
+      "ra": "ace:ge:980"
+     },
+     {
+      "ten": "Thiên Quang Định Tâm Ngưng Thần Phù",
+      "tu": "ace:ge:77",
+      "ra": "ace:ge:981"
+     },
+     {
+      "ten": "Thiên Quang Sâm La Thúc Đái",
+      "tu": "ace:ge:78",
+      "ra": "ace:ge:982"
+     },
+     {
+      "ten": "Thiên Quang Song Bạo Hàn Thiết Trạc",
+      "tu": "ace:ge:79",
+      "ra": "ace:ge:983"
+     },
+     {
+      "ten": "Thiên Quang Thúc Thiên Phược Địa Hoàn",
+      "tu": "ace:ge:80",
+      "ra": "ace:ge:984"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Thiên Quang Địa Hành Thiên Lý Ngoa",
+      "tu": "ace:ge:843",
+      "ra": "ace:ge:1056"
+     }
+    ]
+   },
+   {
+    "he": "Phi Tiêu",
+    "bk": [
+     6,
+     1,
+     46
+    ],
+    "mon": [
+     {
+      "ten": "Sâm Hoang Phi Tinh Đoạt Hồn",
+      "tu": "ace:ge:81",
+      "ra": "ace:ge:985"
+     },
+     {
+      "ten": "Sâm Hoang Kim Tiền Liên Hoàn Giáp",
+      "tu": "ace:ge:82",
+      "ra": "ace:ge:986"
+     },
+     {
+      "ten": "Sâm Hoang Hồn Giảo Yêu Thúc",
+      "tu": "ace:ge:83",
+      "ra": "ace:ge:987"
+     },
+     {
+      "ten": "Sâm Hoang Huyền Thiết Tương Ngọc Bội",
+      "tu": "ace:ge:84",
+      "ra": "ace:ge:988"
+     },
+     {
+      "ten": "Sâm Hoang Tinh Vẫn Phi Lý",
+      "tu": "ace:ge:85",
+      "ra": "ace:ge:989"
+     }
+    ]
+   },
+   {
+    "he": "Bẫy",
+    "bk": [
+     6,
+     1,
+     28
+    ],
+    "mon": [
+     {
+      "ten": "Địa Phách Ngũ hành Liên Hoàn Quán",
+      "tu": "ace:ge:86",
+      "ra": "ace:ge:990"
+     },
+     {
+      "ten": "Địa Phách Hắc Diệm Xung Thiên Liên",
+      "tu": "ace:ge:87",
+      "ra": "ace:ge:991"
+     },
+     {
+      "ten": "Địa Phách Tích Lịch Lôi Hỏa Giới",
+      "tu": "ace:ge:88",
+      "ra": "ace:ge:992"
+     },
+     {
+      "ten": "Địa Phách Khấu Tâm Trạc",
+      "tu": "ace:ge:89",
+      "ra": "ace:ge:993"
+     },
+     {
+      "ten": "Địa Phách Địa Hành Thiên Lý Ngoa",
+      "tu": "ace:ge:90",
+      "ra": "ace:ge:994"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Địa Phách Phong Hàn Thúc Yêu",
+      "tu": "ace:ge:854",
+      "ra": "ace:ge:1057"
+     }
+    ]
+   }
+  ],
+  "Cái Bang": [
+   {
+    "he": "Chưởng",
+    "bk": [
+     6,
+     1,
+     54
+    ],
+    "mon": [
+     {
+      "ten": "Đồng Cừu Phi Long Đầu Hoàn",
+      "tu": "ace:ge:91",
+      "ra": "ace:ge:995"
+     },
+     {
+      "ten": "Đồng Cừu Giáng Long Cái Y",
+      "tu": "ace:ge:92",
+      "ra": "ace:ge:996"
+     },
+     {
+      "ten": "Đồng Cừu Tiềm Long Yêu Đái",
+      "tu": "ace:ge:93",
+      "ra": "ace:ge:997"
+     },
+     {
+      "ten": "Đồng Cừu Kháng Long Hộ Uyển",
+      "tu": "ace:ge:94",
+      "ra": "ace:ge:998"
+     },
+     {
+      "ten": "Đồng Cừu Kiến Long Ban Chỉ",
+      "tu": "ace:ge:95",
+      "ra": "ace:ge:999"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Đồng Cừu Ngự Long Ngọc Bội",
+      "tu": "ace:ge:855",
+      "ra": "ace:ge:1058"
+     }
+    ]
+   },
+   {
+    "he": "Bổng",
+    "bk": [
+     6,
+     1,
+     55
+    ],
+    "mon": [
+     {
+      "ten": "Địch Khái Lục Ngọc Trượng",
+      "tu": "ace:ge:96",
+      "ra": "ace:ge:1000"
+     },
+     {
+      "ten": "Địch Khái Cửu Đại Cái Y",
+      "tu": "ace:ge:97",
+      "ra": "ace:ge:1001"
+     },
+     {
+      "ten": "Địch Khái Triền Mãng Yêu Đái",
+      "tu": "ace:ge:98",
+      "ra": "ace:ge:1002"
+     },
+     {
+      "ten": "Địch Khái Cẩu Tích Bì Hộ Uyển",
+      "tu": "ace:ge:99",
+      "ra": "ace:ge:1003"
+     },
+     {
+      "ten": "Địch Khái Thảo Gian Thạch Giới",
+      "tu": "ace:ge:100",
+      "ra": "ace:ge:1004"
+     }
+    ]
+   }
+  ],
+  "Thiên Nhẫn": [
+   {
+    "he": "Thương",
+    "bk": [
+     6,
+     1,
+     35
+    ],
+    "mon": [
+     {
+      "ten": "Ma Sát Quỷ Cốc U Minh Thương",
+      "tu": "ace:ge:101",
+      "ra": "ace:ge:1005"
+     },
+     {
+      "ten": "Ma Sát Tàn Dương ảnh Huyết Giáp",
+      "tu": "ace:ge:102",
+      "ra": "ace:ge:1006"
+     },
+     {
+      "ten": "Ma Sát Xích Ký Tỏa Yêu Khấu",
+      "tu": "ace:ge:103",
+      "ra": "ace:ge:1007"
+     },
+     {
+      "ten": "Ma Sát Cử Hỏa Liêu Thiên Uyển",
+      "tu": "ace:ge:104",
+      "ra": "ace:ge:1008"
+     },
+     {
+      "ten": "Ma Sát Vân Long Thổ Châu Giới",
+      "tu": "ace:ge:105",
+      "ra": "ace:ge:1009"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Ma Sát Cử Hỏa Liêu Thiên Hoàn",
+      "tu": "ace:ge:868",
+      "ra": "ace:ge:1059"
+     }
+    ]
+   },
+   {
+    "he": "Bùa",
+    "bk": [
+     6,
+     1,
+     53
+    ],
+    "mon": [
+     {
+      "ten": "Ma Hoàng Kim Giáp Khôi",
+      "tu": "ace:ge:106",
+      "ra": "ace:ge:1010"
+     },
+     {
+      "ten": "Ma Hoàng án Xuất Hổ Hạng Khuyên",
+      "tu": "ace:ge:107",
+      "ra": "ace:ge:1011"
+     },
+     {
+      "ten": "Ma Hoàng Khê Cốc Thúc Yêu Đái",
+      "tu": "ace:ge:108",
+      "ra": "ace:ge:1012"
+     },
+     {
+      "ten": "Ma Hoàng Huyết Y Thú Trạc",
+      "tu": "ace:ge:109",
+      "ra": "ace:ge:1013"
+     },
+     {
+      "ten": "Ma Hoàng Đăng Đạp Ngoa",
+      "tu": "ace:ge:110",
+      "ra": "ace:ge:1014"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Ma Hoàng Dung Kim Đoạn Nhật Giới",
+      "tu": "ace:ge:874",
+      "ra": "ace:ge:1060"
+     }
+    ]
+   },
+   {
+    "he": "Chưởng",
+    "bk": [
+     6,
+     1,
+     36
+    ],
+    "mon": [
+     {
+      "ten": "Ma Thị Liệt Diệm Quán Miện",
+      "tu": "ace:ge:111",
+      "ra": "ace:ge:1015"
+     },
+     {
+      "ten": "Ma Thị Lệ Ma Phệ Tâm Liên",
+      "tu": "ace:ge:112",
+      "ra": "ace:ge:1016"
+     },
+     {
+      "ten": "Ma Thị Nghiệp Hỏa U Minh Giới",
+      "tu": "ace:ge:113",
+      "ra": "ace:ge:1017"
+     },
+     {
+      "ten": "Ma Thị Huyết Ngọc Thất Sát Bội",
+      "tu": "ace:ge:114",
+      "ra": "ace:ge:1018"
+     },
+     {
+      "ten": "Ma Thị Sơn Hải Phi Hồng Lý",
+      "tu": "ace:ge:115",
+      "ra": "ace:ge:1019"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Ma Thị Lệ Ma Phệ Tâm Đái",
+      "tu": "ace:ge:876",
+      "ra": "ace:ge:1061"
+     }
+    ]
+   }
+  ],
+  "Võ Đang": [
+   {
+    "he": "Chưởng",
+    "bk": [
+     6,
+     1,
+     33
+    ],
+    "mon": [
+     {
+      "ten": "Lăng Nhạc Thái Cực Kiếm",
+      "tu": "ace:ge:116",
+      "ra": "ace:ge:1020"
+     },
+     {
+      "ten": "Lăng Nhạc Vô Ngã Đạo Bào",
+      "tu": "ace:ge:117",
+      "ra": "ace:ge:1021"
+     },
+     {
+      "ten": "Lăng Nhạc Nộ Lôi Giới",
+      "tu": "ace:ge:118",
+      "ra": "ace:ge:1022"
+     },
+     {
+      "ten": "Lăng Nhạc Vô Cực Huyền Ngọc Bội",
+      "tu": "ace:ge:119",
+      "ra": "ace:ge:1023"
+     },
+     {
+      "ten": "Lăng Nhạc Thiên Địa Huyền Hoàng Giới",
+      "tu": "ace:ge:120",
+      "ra": "ace:ge:1024"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Lăng Nhạc Vô Ngã Thúc Đái",
+      "tu": "ace:ge:881",
+      "ra": "ace:ge:1062"
+     }
+    ]
+   },
+   {
+    "he": "Kiếm",
+    "bk": [
+     6,
+     1,
+     34
+    ],
+    "mon": [
+     {
+      "ten": "Cập Phong Chân Vũ Kiếm",
+      "tu": "ace:ge:121",
+      "ra": "ace:ge:1025"
+     },
+     {
+      "ten": "Cập Phong Tam Thanh Phù",
+      "tu": "ace:ge:122",
+      "ra": "ace:ge:1026"
+     },
+     {
+      "ten": "Cập Phong Huyền Ti Tam Đoạn Cẩm",
+      "tu": "ace:ge:123",
+      "ra": "ace:ge:1027"
+     },
+     {
+      "ten": "Cập Phong Thúy Ngọc Huyền Hoàng Bội",
+      "tu": "ace:ge:124",
+      "ra": "ace:ge:1028"
+     },
+     {
+      "ten": "Cập Phong Thanh Tùng Pháp Giới",
+      "tu": "ace:ge:125",
+      "ra": "ace:ge:1029"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Cập Phong Thúy Ngọc Huyền Hoàng Uyển",
+      "tu": "ace:ge:888",
+      "ra": "ace:ge:1063"
+     }
+    ]
+   }
+  ],
+  "Côn Lôn": [
+   {
+    "he": "Đao",
+    "bk": [
+     6,
+     1,
+     50
+    ],
+    "mon": [
+     {
+      "ten": "Sương Tinh Thiên Niên Hàn Thiết",
+      "tu": "ace:ge:126",
+      "ra": "ace:ge:1030"
+     },
+     {
+      "ten": "Sương Tinh Ngạo Sương Đạo Bào",
+      "tu": "ace:ge:127",
+      "ra": "ace:ge:1031"
+     },
+     {
+      "ten": "Sương Tinh Thanh Phong Lũ Đái",
+      "tu": "ace:ge:128",
+      "ra": "ace:ge:1032"
+     },
+     {
+      "ten": "Sương Tinh Thiên Tinh Băng Tinh Thủ",
+      "tu": "ace:ge:129",
+      "ra": "ace:ge:1033"
+     },
+     {
+      "ten": "Sương Tinh Phong Bạo Chỉ Hoàn",
+      "tu": "ace:ge:130",
+      "ra": "ace:ge:1034"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Sương Tinh Lưu Tinh Cản Nguyệt Khấu",
+      "tu": "ace:ge:891",
+      "ra": "ace:ge:1064"
+     }
+    ]
+   },
+   {
+    "he": "Kiếm",
+    "bk": [
+     6,
+     1,
+     51
+    ],
+    "mon": [
+     {
+      "ten": "Lôi Khung Hàn Tung Băng Bạch Quan",
+      "tu": "ace:ge:131",
+      "ra": "ace:ge:1035"
+     },
+     {
+      "ten": "Lôi Khung Thiên Địa Hộ Phù",
+      "tu": "ace:ge:132",
+      "ra": "ace:ge:1036"
+     },
+     {
+      "ten": "Lôi Khung Phong Lôi Thanh Cẩm Đái",
+      "tu": "ace:ge:133",
+      "ra": "ace:ge:1037"
+     },
+     {
+      "ten": "Lôi Khung Linh Ngọc Uẩn Lôi",
+      "tu": "ace:ge:134",
+      "ra": "ace:ge:1038"
+     },
+     {
+      "ten": "Lôi Khung Cửu Thiên Dẫn Lôi Giới",
+      "tu": "ace:ge:135",
+      "ra": "ace:ge:1039"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Lôi Khung Linh Ngọc ẩn Lôi Uyển",
+      "tu": "ace:ge:898",
+      "ra": "ace:ge:1065"
+     }
+    ]
+   },
+   {
+    "he": "Bùa",
+    "bk": [
+     6,
+     1,
+     52
+    ],
+    "mon": [
+     {
+      "ten": "Vụ ảo Bắc Minh Đạo Quán",
+      "tu": "ace:ge:136",
+      "ra": "ace:ge:1040"
+     },
+     {
+      "ten": "Vụ ảo Ki Bán Phù Chú",
+      "tu": "ace:ge:137",
+      "ra": "ace:ge:1041"
+     },
+     {
+      "ten": "Vụ ảo Thúc Tâm Chỉ Hoàn",
+      "tu": "ace:ge:138",
+      "ra": "ace:ge:1042"
+     },
+     {
+      "ten": "Vụ ảo Thanh ảnh Huyền Ngọc Bội",
+      "tu": "ace:ge:139",
+      "ra": "ace:ge:1043"
+     },
+     {
+      "ten": "Vụ ảo Tung Phong Tuyết ảnh Ngoa",
+      "tu": "ace:ge:140",
+      "ra": "ace:ge:1044"
+     },
+     {
+      "ten": "[Trấn Bang Chi Bảo] Vụ ảo Thái Uyên Chân Vũ Liên",
+      "tu": "ace:ge:901",
+      "ra": "ace:ge:1066"
+     }
+    ]
+   }
+  ]
+ }
+}
