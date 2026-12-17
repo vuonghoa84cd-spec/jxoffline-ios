@@ -55,6 +55,10 @@ const NGUA_CHO = 3;                     // lên / xuống ngựa cách nhau ≥ 
 // lần lên xuống trong 30 giây, vừa lên ngựa thấy địch phải đứng chờ đủ 3 giây mới xuống đánh — tốc đánh tụt)
 const RANH_NGUA = 4, NGUA_XA = 1000;
 const NGUA_NGHI = 5; // bot đánh trên ngựa được mà xuống ngựa để dùng bùa / hồi máu cấm ngựa: 5 giây sau mới lên lại (soát 06/11: lên xuống mỗi 3 giây)
+// BƯỚC 4 tối ưu (anh Khoai 17/12): máy chủ trận cho bot / quân ở xa nhân vật mình (> BOT_XA, ngoài màn hình) nghĩ cách 1 khung hình (cộng dồn thời gian,
+// không chậm đi) — bớt nửa công tính não cho phần lớn bot khi chủ trận là điện thoại. Công tắc so sánh: localStorage "vl-bot-nhe" = "0" thì như cũ.
+const BOT_NHE = (() => { try { return localStorage.getItem("vl-bot-nhe") !== "0"; } catch { return true; } })();
+const BOT_XA = 1100, BOT_DT_MAX = 0.08; // khung hình chậm hơn 0,08 giây thì không nghỉ
 const BOT_GIAN_DOANH = 30;              // chỗ đến của bot nằm trong doanh mình: đẩy ra ngoài mép doanh thêm chừng này (trong doanh không đánh được)
 // anh 13/11 (lượt 86 — "bot tống kim mặc định dùng hồi thiên 60 bình 1 rương"): mỗi lần ra trận / về doanh mua lại mang 1 rương = 60 bình Hồi Thiên Tái Tạo Đơn
 // (potion:44 của Kỳ Trân Các — hồi 750 sinh lực + 750 nội lực mỗi nửa giây, 8 lần = 6000 như người chơi uống). Trước: 25 bình thuốc 4 % máu tối đa × 10
@@ -449,10 +453,22 @@ export function installTkBot(World) {
       if (!e.alive) { e.deadT += dt; if (e.act !== "die") this.setAct(e, "die"); e.t += dt; return; }
       const T = this.tk;
       if (!T || !T.chu) { e.ngoai = true; if (this.P.vc && (e.poison || (e.curse && e.curse.length))) this.mobTick(e, dt); this.updateOther(e, dt); return; }
-      e.ngoai = false; e.t += dt;
+      e.ngoai = false;
+      if ((dt = this.tkCachKhung(e, dt)) === 0) return;
+      e.t += dt;
       this.tkNao(e, dt);
     },
 
+    // bot / quân ở xa (BOT_NHE): khung nghỉ -> 0 (bỏ qua, giữ thời gian); khung nghĩ -> dt cộng dồn (tối đa BOT_DT_MAX); gần mình -> dt như cũ
+    tkCachKhung(e, dt) {
+      const p = this.player;
+      if (!BOT_NHE || !p || ldist(p.x, p.y, e.x, e.y) <= BOT_XA) { if (e.dtDon) { dt += e.dtDon; e.dtDon = 0; } return dt; }
+      if (e.leKhung === undefined) e.leKhung = (e.tkb | 0) & 1;
+      e.leKhung ^= 1;
+      if (e.leKhung && !e.dtDon && dt < BOT_DT_MAX) { e.dtDon = dt; return 0; } // khung nghỉ (khung hình đang chậm thì không nghỉ)
+      dt += e.dtDon || 0; e.dtDon = 0;
+      return dt;
+    },
     // ---------- não bot (máy chủ trận) ----------
     tkNao(e, dt) {
       const B = e.B, t = this.time, T = this.tk, tri = T.tri || 3;
@@ -985,6 +1001,7 @@ export function installTkBot(World) {
       if (!m.alive) { m.deadT += dt; m.t += dt; if (m.act !== "die") this.setAct(m, "die"); return; }
       if (!T || !T.chu) { m.ngoai = true; if (this.P.vc && (m.poison || (m.curse && m.curse.length))) this.mobTick(m, dt); this.updateOther(m, dt); return; }
       m.ngoai = false;
+      if ((dt = this.tkCachKhung(m, dt)) === 0) return;
       this.tkNaoBinh(m, dt);
     },
     tkNaoBinh(m, dt) {

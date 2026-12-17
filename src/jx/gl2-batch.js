@@ -22,7 +22,28 @@ const FLOATS_PER_VERT = 6; // x, y, u, v, alpha, texIdx
 const TRANG_BAT = (() => { try { return localStorage.getItem("vl-trang-anh") !== "0"; } catch { return true; } })();
 const TRANG_W = 2048, TRANG_N = IS_PHONE ? 8 : IS_IPAD ? 12 : 24, KHUNG_MAX = 512;
 
-const VS_SRC = `#version 300 es
+// BƯỚC 2 (17/12): shader nhẹ — bỏ "discard" (với hòa màu premultiplied ONE / ONE_MINUS_SRC_ALPHA, điểm ảnh trong suốt ra (0,0,0,0) thì
+// không đổi gì trên màn hình, giống hệt discard, mà iPhone/iPad (GPU xếp ô) không phải tắt tối ưu vẽ sớm), chỉ số ảnh "flat" (không nội suy
+// từng điểm ảnh). Công tắc so sánh: localStorage "vl-shader-nhe" = "0" thì dùng shader cũ.
+const SHADER_NHE = (() => { try { return localStorage.getItem("vl-shader-nhe") !== "0"; } catch { return true; } })();
+
+const VS_SRC = SHADER_NHE ? `#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aPos;
+layout(location = 1) in vec2 aUv;
+layout(location = 2) in float aAlpha;
+layout(location = 3) in float aTex;
+uniform vec2 uRes;
+out vec2 vUv;
+out float vAlpha;
+flat out int vTex;
+void main() {
+  vec2 clip = (aPos / uRes) * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  vUv = aUv;
+  vAlpha = aAlpha;
+  vTex = int(aTex + 0.5);
+}` : `#version 300 es
 precision highp float;
 layout(location = 0) in vec2 aPos;
 layout(location = 1) in vec2 aUv;
@@ -40,7 +61,33 @@ void main() {
   vTex = aTex;
 }`;
 
-const FS_SRC = `#version 300 es
+const FS_SRC = SHADER_NHE ? `#version 300 es
+precision mediump float;
+uniform sampler2D uTex[8];
+uniform mat3 uCM;
+uniform float uCO;
+in vec2 vUv;
+in float vAlpha;
+flat in int vTex;
+out vec4 outColor;
+void main() {
+  vec4 c;
+  switch (vTex) {
+    case 0: c = texture(uTex[0], vUv); break;
+    case 1: c = texture(uTex[1], vUv); break;
+    case 2: c = texture(uTex[2], vUv); break;
+    case 3: c = texture(uTex[3], vUv); break;
+    case 4: c = texture(uTex[4], vUv); break;
+    case 5: c = texture(uTex[5], vUv); break;
+    case 6: c = texture(uTex[6], vUv); break;
+    default: c = texture(uTex[7], vUv); break;
+  }
+  // a <= 0.004 -> 0 (giống ngưỡng discard cũ); max() tránh chia 0
+  float a = c.a * vAlpha * step(0.0045, c.a);
+  a *= step(0.0045, a);
+  vec3 rgb = clamp(uCM * (c.rgb / max(c.a, 0.0045)) + uCO, 0.0, 1.0);
+  outColor = vec4(rgb * a, a);
+}` : `#version 300 es
 precision mediump float;
 uniform sampler2D uTex[8];
 uniform mat3 uCM; // sáng*tương phản*bão hoà gộp thành 1 ma trận (ra-soat-1312: cùng công thức, ít phép tính hơn mỗi điểm ảnh)

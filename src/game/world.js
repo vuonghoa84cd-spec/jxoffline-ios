@@ -59,6 +59,11 @@ const ENV_FROST_IDS = new Set([132, 145, 146, 147, 148, 149, 150, 151, 152]);
 const ENV_CRYPT_IDS = new Set([8, 82, 91, 97, 141, 142, 143, 144, 158, 190, 203, 206, 207]);
 const ENV_RAND_ALL = ["sun", "drizzle", "rain", "storm", "snow", "snowfog", "fog", "overcast", "sand", "maple", "blossom", "bamboo", "frost", "inferno", "crypt", "clear"];
 const ENV_RAND_IN = ["crypt", "fog", "frost", "inferno", "clear"];
+// BƯỚC 3 tối ưu (anh Khoai 17/12): bóng đêm + quầng sáng vẽ ở 1/4 độ phân giải (trước 1/2; ánh sáng mềm nên nhìn như cũ) và chỉ dựng lại mỗi
+// 2 khung hình — khung giữa dùng lại tấm cũ, dời theo camera (tấm rộng hơn màn hình MT_LE mỗi bên). Công tắc so sánh: localStorage
+// "vl-moitruong-nhe" = "0" thì vẽ như cũ (1/2, mỗi khung).
+const MT_NHE = (() => { try { return localStorage.getItem("vl-moitruong-nhe") !== "0"; } catch { return true; } })();
+const MT_TL = MT_NHE ? 0.25 : 0.5, MT_LE = MT_NHE ? 48 : 0;
 function envPoolFor(z) {
   const zid = z.id | 0;
   const zn = String(z.n || "").normalize("NFC").toLowerCase();
@@ -2214,11 +2219,24 @@ export class World {
     // 3. Ánh sáng động ban đêm / hang động (offscreen lightmap nửa phân giải -> đục sáng quanh nhân vật, đèn đuốc & mọi chiêu thức)
     if (nightK > 0.01) {
       const darkA = Math.min(0.40, 0.34 * nightK);
-      const lw = Math.max(1, Math.ceil(vw / 2)), lh = Math.max(1, Math.ceil(vh / 2));
+      const TL = MT_TL, LE = MT_LE;
+      const lw = Math.max(1, Math.ceil((vw + 2 * LE) * TL)), lh = Math.max(1, Math.ceil((vh + 2 * LE) * TL));
+      const lb = this._lmB || (this._lmB = { n: 0, last: -9, cx: 0, cy: 0, lw: 0, lh: 0, nT: 0 });
+      lb.n++;
+      let dox = lb.cx - cam.x, doy = lb.cy - cam.y;
+      const lamLai = !MT_NHE || (lb.n & 1) || lb.last !== lb.n - 1 || lb.lw !== lw || lb.lh !== lh || Math.abs(dox) > LE * 0.75 || Math.abs(doy) > LE * 0.75;
+      const torchHalos = this._torchHalos || (this._torchHalos = []);
+      let nTorches = lb.nT;
       let lcv = this._lightCv;
       if (!lcv) { lcv = this._lightCv = document.createElement("canvas"); this._lgCtx = lcv.getContext("2d"); }
       if (lcv.width !== lw || lcv.height !== lh) { lcv.width = lw; lcv.height = lh; }
       const lg = this._lgCtx;
+      let gcv = this._glowCv;
+      if (!gcv) { gcv = this._glowCv = document.createElement("canvas"); this._ggCtx = gcv.getContext("2d"); }
+      if (gcv.width !== lw || gcv.height !== lh) { gcv.width = lw; gcv.height = lh; }
+      const ggCtx = this._ggCtx;
+      if (lamLai) {
+      lb.cx = cam.x; lb.cy = cam.y; lb.lw = lw; lb.lh = lh; dox = 0; doy = 0;
       lg.globalCompositeOperation = "source-over";
       lg.clearRect(0, 0, lw, lh);
       lg.fillStyle = wMode === "crypt" ? `rgba(12,15,26,${darkA.toFixed(3)})` : `rgba(8,14,38,${darkA.toFixed(3)})`;
@@ -2234,7 +2252,7 @@ export class World {
       const punchStamp = this._punchStamp;
       const punch = (sx, sy, rad, str = 1) => {
         if (sx < -rad || sx > vw + rad || sy < -rad || sy > vh + rad) return;
-        const hx = sx * 0.5, hy = sy * 0.5, hr0 = rad * 0.5;
+        const hx = (sx + LE) * TL, hy = (sy + LE) * TL, hr0 = rad * TL;
         lg.globalAlpha = str > 1 ? 1 : str;
         lg.drawImage(punchStamp, hx - hr0, hy - hr0, hr0 * 2, hr0 * 2);
       };
@@ -2313,8 +2331,7 @@ export class World {
       // Đèn / Đuốc / Lồng đèn trên bản đồ & trong hang động (cả từ objects.json lẫn nền tiles/ảnh bản đồ) — thắp sáng ổn định 1 cấp
       const mapLights = this._mapLights || (this._mapLights = []);
       let nMapLights = 0;
-      const torchHalos = this._torchHalos || (this._torchHalos = []);
-      let nTorches = 0;
+      nTorches = 0;
       const addMapLight = (wx, wy, rad, col) => {
         // Tránh trùng điểm đèn gần nhau (<30px)
         for (let k = 0; k < nMapLights; k++) {
@@ -2383,35 +2400,35 @@ export class World {
         pushGlow(fx, fy, 66, [255, 185, 85], 0.74);
       }
 
-      // Phủ lớp bóng đêm đã đục lỗ sáng lên canvas chính
       lg.globalAlpha = 1;
-      ctx.drawImage(lcv, 0, 0, vw, vh);
 
       // Vẽ quầng sáng riêng từng nhánh skill & đèn đuốc lên buffer phụ (source-over tự chặn bão hòa 1.0) rồi phủ lên cảnh để màu lên rõ mà không cháy trắng
-      let gcv = this._glowCv;
-      if (!gcv) { gcv = this._glowCv = document.createElement("canvas"); this._ggCtx = gcv.getContext("2d"); }
-      if (gcv.width !== lw || gcv.height !== lh) { gcv.width = lw; gcv.height = lh; }
-      const ggCtx = this._ggCtx;
       ggCtx.clearRect(0, 0, lw, lh);
       ggCtx.globalCompositeOperation = "source-over";
       for (let i = 0; i < nGlows; i++) {
         const g = glows[i], gx = g[0], gy = g[1], gr = g[2], col = g[3], ga = g[4];
         if (gx < -gr || gx > vw + gr || gy < -gr || gy > vh + gr) continue;
-        const hx = gx * 0.5, hy = gy * 0.5, hr0 = gr * 0.5;
+        const hx = (gx + LE) * TL, hy = (gy + LE) * TL, hr0 = gr * TL;
         ggCtx.globalAlpha = ga;
         ggCtx.drawImage(this._glowStamp(col[0], col[1], col[2]), hx - hr0, hy - hr0, hr0 * 2, hr0 * 2);
       }
       ggCtx.globalAlpha = 1;
+      lb.nT = nTorches;
+      } // hết dựng lại
+      lb.last = lb.n;
+      // Phủ lớp bóng đêm đã đục lỗ sáng lên canvas chính (khung dùng lại: dời theo camera)
+      const pw = lw / TL, ph = lh / TL;
+      ctx.drawImage(lcv, dox - LE, doy - LE, pw, ph);
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.globalAlpha = 0.42 * Math.max(0.55, nightK);
-      ctx.drawImage(gcv, 0, 0, vw, vh);
+      ctx.drawImage(gcv, dox - LE, doy - LE, pw, ph);
       ctx.globalAlpha = 1;
       // Hào quang đèn / đuốc 1 cấp ổn định, tỏa đều không nhấp nháy
       const thStr = 0.36 * Math.max(0.6, nightK);
       ctx.globalAlpha = thStr;
       for (let i = 0; i < nTorches; i++) {
-        const th = torchHalos[i], lx = th[0], ly = th[1], lr = th[2], col = th[3], r0 = lr * 0.8;
+        const th = torchHalos[i], lx = th[0] + dox, ly = th[1] + doy, lr = th[2], col = th[3], r0 = lr * 0.8;
         if (lx < -lr || lx > vw + lr || ly < -lr || ly > vh + lr) continue;
         ctx.drawImage(this._haloStamp(col[0], col[1], col[2]), lx - r0, ly - r0, r0 * 2, r0 * 2);
       }
