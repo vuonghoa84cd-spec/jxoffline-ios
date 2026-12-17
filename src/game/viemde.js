@@ -87,7 +87,7 @@ export const ViemDe = {
     }
   },
   // liên kết bảng nhiệm vụ "vd:hd" (Hoạt động hằng ngày) / "vd:lm" (xe tiêu Long Môn) — main.js bamNhiemVu
-  link(a) { if (a === "vd") return this.goi({ viec: "mo" }); if (a === "tc" || a === "mk" || a === "pp" || a === "kmr" || a === "lb" || a === "hbk" || a === "nl" || a === "dh" || a === "gmt" || a === "aht" || a === "nht" || a === "mnh") return this.goi({ hd: a, viec: "mo" }); return this.api ? HdXoyo.link(this.api, a) : null; }, // "vd:tc" Bạn Đồng Hành (phần 5)
+  link(a) { if (a === "vd") return this.goi({ viec: "mo" }); if (a === "tc" || a === "mk" || a === "pp" || a === "kmr" || a === "lb" || a === "hbk" || a === "nl" || a === "dh" || a === "gmt" || a === "aht" || a === "nht" || a === "mnh" || a === "lnh" || a === "mtl" || a === "lmh" || a === "ddl") return this.goi({ hd: a, viec: "mo" }); return this.api ? HdXoyo.link(this.api, a) : null; }, // "vd:tc" Bạn Đồng Hành (phần 5)
   // NPC dựng ở trình duyệt: xe tiêu / Tiêu sư Long Môn (main.js — cờ lmXe / lmDich)
   noiNpc(n) { return HdXoyo.noiNpc(n); },
   bamRoi() {

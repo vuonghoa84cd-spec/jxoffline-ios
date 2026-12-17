@@ -417,6 +417,7 @@ function mauSat(b, se) {
   const hp = Math.max(1, Math.round(Math.max(1, MS.pool[S.life][L - 1]) * (B.mau ?? 1)));
   return Math.max(1, Math.round((k > 0 ? Math.max(1, Math.round(hp * k)) : hp) * hs));
 }
+const HNX = () => require("./hang-ngay-xoyo.js"); // gói hằng ngày XOYO (đề xuất 8, 17/12)
 const PLD = () => require("./phong-lang-do.js"); // Phong Lăng Độ (gọi lúc chạy — tệp đó cũng require tệp này)
 const SAT = () => require("./sat-thu.js"); // Boss Sát thủ (như trên)
 const PQ = () => require("./phu-quy.js"); // Phú Quý Cẩm Hạp (như trên)
@@ -1308,6 +1309,7 @@ function gietQuai(h, ds, ctx) {
     const g = khongRoi ? 0 : g0;
     if (khongRoi) its.length = 0;
     kq.kn += e; kq.len += len; kq.n++;
+    if (!va) try { HNX().giet(h, Z, cho); } catch {} // gói hằng ngày XOYO: Long Nhi / Mặc Thạch đếm quái, ghi chỗ đào Long Mạch (may-chu/hang-ngay-xoyo.js — đề xuất 8, 17/12)
     // Tỷ lệ rơi Chân Nguyên & Hộ Mạch Đơn (Mức 2 — cày chậm theo lộ trình):
     //   - Thủ Lĩnh / Boss bãi: 100% -> +25 CN + 4 HMD
     //   - Tinh Anh (quái xanh): 25% -> +8 CN + 1 HMD
