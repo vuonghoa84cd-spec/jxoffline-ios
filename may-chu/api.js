@@ -175,12 +175,25 @@ const trongGame = new Map(); // tên tài khoản -> tên nhân vật đang chơ
 const sai = new Map();    // "địa chỉ|tài khoản" -> { n, den } (khóa theo cả tài khoản: 1 người gõ sai không khóa người khác cùng địa chỉ)
 
 const diaChi = (req) => req.headers["cf-connecting-ip"] || req.socket.remoteAddress || "?"; // qua Cloudflare Tunnel: địa chỉ thật của người chơi
+// Đề xuất 6 (17/12): gói lớn (≥ GZ_NEN_SAU) nén ở luồng phụ của Node (zlib.gzip) — trước gzipSync chặn cả máy chủ trong lúc nén, đông người
+// (nhịp 2 lần / giây / người) thì mọi người cùng trễ. Gói nhỏ vẫn nén ngay (nhanh hơn chuyển luồng). res._daGui: đã trả lời (khối catch không trả lần 2)
+const GZ_NEN_SAU = 16 * 1024;
 function guiJson(res, code, obj, head = {}) {
+  if (res._daGui) return; res._daGui = true;
   const raw = Buffer.from(JSON.stringify(obj), "utf8");
   if (res._gz && raw.length >= 2048) {
-    const out = zlib.gzipSync(raw, { level: 4 });
-    res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Encoding": "gzip", Vary: "Accept-Encoding", "Content-Length": out.length, ...head });
-    return res.end(out);
+    const gui = (out) => {
+      if (res.destroyed || res.headersSent) return;
+      res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Encoding": "gzip", Vary: "Accept-Encoding", "Content-Length": out.length, ...head });
+      res.end(out);
+    };
+    if (raw.length < GZ_NEN_SAU) return gui(zlib.gzipSync(raw, { level: 4 }));
+    return zlib.gzip(raw, { level: 4 }, (err, out) => {
+      if (!err) return gui(out);
+      if (res.destroyed || res.headersSent) return;
+      res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Length": raw.length, ...head });
+      res.end(raw);
+    });
   }
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Length": raw.length, ...head });
   res.end(raw);
@@ -1115,7 +1128,7 @@ async function xuLyApi(req, res, p) {
     // đem làm mã HTTP -> writeHead ném lỗi, cả máy chủ sập (VPS 31/10 16:04): giờ trả 500; đã trả lời / kết nối đã đứt thì thôi
     const so = Number.isInteger(e.code) && e.code >= 400 && e.code < 600;
     if (!so) console.error(/^ECONN/.test(e.code) ? `API ${req.method} ${p}: kết nối đứt giữa chừng (${e.code})` : e);
-    if (res.headersSent || res.destroyed) return;
+    if (res.headersSent || res.destroyed || res._daGui) return;
     return loi(res, so ? e.code : 500, so ? e.message : "Lỗi máy chủ: " + e.message, so && e.ma ? String(e.ma) : undefined); // ma: mã lỗi cho trình duyệt (bao-mat.js loiMa)
   } finally { NK.ctx(null); NGM.ctx(""); } // hết yêu cầu: bộ hẹn giờ / kênh tức thời chạy sau không ghi nhầm vào sổ người này
 }
