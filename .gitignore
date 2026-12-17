@@ -10,3 +10,4 @@ tools/launcher/out/
 *.exe
 *.bak*
 *.log
+_claude-tmp/
