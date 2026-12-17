@@ -22,7 +22,6 @@ const V = () => require("./p5-vat.js");
 const dong = ["Đóng", null];
 
 const GOC = {
-  longNhi: { cap: 120, giet: 40, thu: 10, tlThu: 0.35, kn: 3000000, tien: 50000, hhl: 1, knDu: 6000000, xuDu: 2, hhlDu: 2 },
   macThach: { tuan: 140, vong: 20, giet: 30, tc: 10, tcVong: 20, tcHet: 100, kn: 1500000, cap: 90,
     shop: [["Văn Cương cấp 1", "p5:vc:1", 1, 100], ["Tinh Hỏa Than", "ace:ms:4551", 1, 60], ["Huyền Hỏa Than", "ace:ms:3507", 1, 120], ["Đại Tinh Ngọc", "ace:ms:4832", 1, 80]] },
   longMach: { cap: 90, ngay: 5, du: 3, gan: 170, xa: [700, 1500], tlRuong: 0.2, kn: 2000000, tien: 80000, ruong: { tien: 300000, kn: 3000000, xu: 1 } },
@@ -40,7 +39,7 @@ const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 function tt(h) {
   const P = P5.p5(h), S = (P.hnx = P.hnx && typeof P.hnx === "object" ? P.hnx : {});
   const d = hom(), w = tuan();
-  if (S.ngay !== d) { S.ngay = d; S.ln = null; S.lmN = 0; S.lmXong = 0; S.dl = { xong: 0, chuoi: 0 }; S.mtHom = 0; }
+  if (S.ngay !== d) { S.ngay = d; S.lmN = 0; S.lmXong = 0; S.dl = { xong: 0, chuoi: 0 }; S.mtHom = 0; }
   if (S.tuan !== w) { S.tuan = w; S.mtN = 0; }
   S.tc |= 0; S.tbd |= 0; S.dl = S.dl || { xong: 0, chuoi: 0 };
   return S;
@@ -84,57 +83,13 @@ function giet(h, Z, cho) {
   if (!h || !Z) return;
   if (cho) ghiDiem(Z.id | 0, cho.x, cho.y);
   const P = h.ace && h.ace.p5 && h.ace.p5.hnx; if (!P) return;
-  const ln = P.ngay === hom() && P.ln;
-  if (ln) for (const v of ln.ds) if (!v.xong && v.z === (Z.id | 0)) {
-    if (v.loai === "giet" && v.n < v.can) v.n++;
-    else if (v.loai === "thu" && v.n < v.can && Math.random() < C().longNhi.tlThu) v.n++;
-  }
   const mt = P.mt; if (mt && mt.z === (Z.id | 0) && mt.n < mt.can) mt.n++;
 }
-
-// ---------- Long Nhi hằng ngày ----------
-const NPC_NOI = [["mtl", "Mặc Thạch Lão Nhân"], ["lmh", "Triều Đình Chiêu Mộ Sứ"], ["ddl", "Hoa Đăng"]];
-const VAT_THU = ["Linh Thảo", "Thiết Mộc Chi", "Tử Kim Quáng", "Hàn Băng Tinh", "Hỏa Long Thạch"];
-function lnNhan(h) {
-  const S = tt(h), c = C().longNhi;
-  if ((h.lvl | 0) < c.cap) loi(`Cần đạt cấp ${c.cap} mới nhận được việc của Long Nhi`);
-  if (S.ln) loi("Hôm nay đã nhận việc rồi");
-  const B = baiHopCap(h); if (!B.length) loi("Chưa có bãi luyện công hợp cấp");
-  const z1 = rnd(B).id, z2 = rnd(B).id, [ma, ten] = rnd(NPC_NOI);
-  S.ln = { ds: [{ loai: "giet", z: z1, tb: tenBai(z1), can: c.giet, n: 0 }, { loai: "noi", npc: ma, ten, can: 1, n: 0 }, { loai: "thu", z: z2, tb: tenBai(z2), vat: rnd(VAT_THU), can: c.thu, n: 0 }], du: 0 };
-  return lnMo(h, ["Đã nhận 3 việc của Long Nhi."]);
-}
-function lnDong(v) {
-  if (v.loai === "giet") return `Trừ hại: hạ ${v.can} quái ở ${tenBai(v.z)} (${Math.min(v.n, v.can)}/${v.can})`;
-  if (v.loai === "noi") return `Đưa thư: gặp ${v.ten} ở Hội Quán Võ Lâm (${v.n ? "đã gặp" : "chưa gặp"})`;
-  return `Thu thập: ${v.can} ${v.vat} — đánh quái ở ${tenBai(v.z)} (${Math.min(v.n, v.can)}/${v.can})`;
-}
-function lnMo(h, tin = []) {
-  const S = tt(h), c = C().longNhi;
-  const o = [];
-  if (!S.ln) o.push(["Nhận 3 việc hôm nay", "lnNhan"]);
-  else S.ln.ds.forEach((v, i) => { if (!v.xong && v.n >= v.can) o.push([`Giao việc: ${v.loai === "giet" ? "Trừ hại" : v.loai === "noi" ? "Đưa thư" : "Thu thập"}`, "lnGiao", i]); });
-  o.push(["Mở Kiếm Hiệp Bảo Điển (hoạt động hằng ngày)", "hdn"], dong);
-  const ds = S.ln ? S.ln.ds.map((v) => (v.xong ? "<color=green>✓ " : "• ") + lnDong(v) + (v.xong ? "<color>" : "")).join("<enter>") : `Đại hiệp cấp ${c.cap} trở lên mỗi ngày nhận được 3 việc: trừ hại, đưa thư, thu thập.`;
-  return { ...say(`Long Nhi: Hôm nay có việc nhờ đại hiệp đây.<enter>${ds}`, o), tin };
-}
-function lnGiao(h, i) {
-  const S = tt(h), c = C().longNhi, v = S.ln && S.ln.ds[i | 0];
-  if (!v || v.xong) loi("Không có việc này"); if (v.n < v.can) loi("Việc chưa xong");
-  v.xong = 1;
-  const tin = [`Xong việc của Long Nhi: ${noi([kn(h, M.knCap(h, c.kn)), tien(h, c.tien), hhl(h, c.hhl)])}.`];
-  if (!S.ln.du && S.ln.ds.every((x) => x.xong)) { S.ln.du = 1; tin.push(`Xong cả 3 việc hôm nay: ${noi([kn(h, M.knCap(h, c.knDu)), xu(h, c.xuDu), hhl(h, c.hhlDu)])}.`); try { P5.phat(h, "hnx", { ln: 1 }); } catch {} }
-  return lnMo(h, ghiHd(h, tin));
-}
-// NPC khác: "Long Nhi nhờ chuyển thư"
-function thuLn(h, ma) { const S = tt(h), v = S.ln && S.ln.ds.find((x) => x.loai === "noi" && x.npc === ma && !x.n); return v; }
-function nhanThu(h, ma) { const v = thuLn(h, ma); if (!v) loi("Không có thư"); v.n = 1; return { tin: ["Đã đưa thư của Long Nhi. Về gặp Long Nhi để giao việc."] }; }
 
 // ---------- Mặc Thạch Lão Nhân ----------
 function mtMo(h, tin = []) {
   const S = tt(h), c = C().macThach, T = S.mt, o = [];
   const vong = Math.floor((S.mtN | 0) / c.vong);
-  if (thuLn(h, "mtl")) o.push(["Long Nhi nhờ chuyển thư", "thu"]);
   if (T && T.n >= T.can) o.push(["Giao việc", "mtGiao"]);
   else if (!T && (S.mtN | 0) < c.tuan) o.push(["Nhận việc", "mtNhan"]);
   else if (T) o.push(["Bỏ việc này (nhận việc khác)", "mtBo"]);
@@ -171,7 +126,6 @@ function mtDoi(h, i) {
 // ---------- Long Mạch + Tàng Bảo Đồ ----------
 function lmMo(h, tk, tin = []) {
   const S = tt(h), c = C().longMach, o = [];
-  if (thuLn(h, "lmh")) o.push(["Long Nhi nhờ chuyển thư", "thu"]);
   let cau = "";
   if (S.lm) {
     const r = laBan(S.lm, tk, c.gan, c.xa); cau = `Đang tìm long mạch ở ${Y(tenBai(S.lm.z))}.<enter>${r.cau}`;
@@ -263,7 +217,6 @@ const CAU = [
 const trong = (c) => C().denLong.moMoiLuc || (gioVN() >= c.tu && gioVN() < c.den);
 function dlMo(h, tin = []) {
   const S = tt(h), c = C().denLong, D = S.dl, o = [];
-  if (thuLn(h, "ddl")) o.push(["Long Nhi nhờ chuyển thư", "thu"]);
   const gioCau = `${Math.floor(c.tu)}:${String(Math.round((c.tu % 1) * 60)).padStart(2, "0")}–${Math.floor(c.den)}:${String(Math.round((c.den % 1) * 60)).padStart(2, "0")}`;
   if (!trong(c)) { o.push(dong); return { ...say(`Hoa Đăng: Đèn lồng chỉ thắp mỗi tối ${Y(gioCau)}. Đại hiệp hãy quay lại lúc đó.`, o), tin }; }
   if (D.xong) { o.push(dong); return { ...say("Hoa Đăng: Hôm nay đại hiệp đã giải đủ câu đố rồi, mai lại tới nhé!", o), tin }; }
@@ -290,19 +243,9 @@ function dlDap(h, n) {
 
 // ---------- đăng ký NPC ----------
 function K(ten, tde, lam) { M.dangKy({ ten, tde, dang: () => null, lam }); }
-K("lnh", "Long Nhi", (h, b, tk) => {
-  switch (b.viec) {
-    case "mo": return lnMo(h);
-    case "lnNhan": return lnNhan(h);
-    case "lnGiao": return lnGiao(h, b.n);
-    case "hdn": return VDE.lam(h, { hd: "hdn", viec: "mo" }, tk);
-    default: loi("Việc không rõ");
-  }
-});
 K("mtl", "Mặc Thạch Lão Nhân", (h, b) => {
   switch (b.viec) {
     case "mo": case "mtMo": return mtMo(h);
-    case "thu": return { ...nhanThu(h, "mtl"), ...mtMo(h) };
     case "mtNhan": return mtNhan(h);
     case "mtGiao": return mtGiao(h);
     case "mtBo": { const S = tt(h); S.mt = null; return mtMo(h, ["Đã bỏ việc."]); }
@@ -314,7 +257,6 @@ K("mtl", "Mặc Thạch Lão Nhân", (h, b) => {
 K("lmh", "Triều Đình Chiêu Mộ Sứ", (h, b, tk) => {
   switch (b.viec) {
     case "mo": case "lmMo": return lmMo(h, tk);
-    case "thu": return { ...nhanThu(h, "lmh"), ...lmMo(h, tk) };
     case "lmNhan": return lmNhan(h, tk);
     case "lmDao": return lmDao(h, tk);
     case "lmBo": { const S = tt(h); S.lm = null; return lmMo(h, tk, ["Đã bỏ việc tìm long mạch."]); }
@@ -327,7 +269,6 @@ K("lmh", "Triều Đình Chiêu Mộ Sứ", (h, b, tk) => {
 K("ddl", "Hoa Đăng", (h, b) => {
   switch (b.viec) {
     case "mo": return dlMo(h);
-    case "thu": return { ...nhanThu(h, "ddl"), ...dlMo(h) };
     case "dlDap": return dlDap(h, b.n);
     default: loi("Việc không rõ");
   }
@@ -336,7 +277,6 @@ K("ddl", "Hoa Đăng", (h, b) => {
 // ---------- Kiếm Hiệp Bảo Điển (hoat-dong-ngay.js HD): đếm lượt hôm nay ----------
 const homNay = (h) => { const P = h.ace && h.ace.p5 && h.ace.p5.hnx; return P && P.ngay === hom() ? P : null; };
 const HD_THEM = [
-  ["lnh", "Long Nhi hằng ngày", (h) => { const P = homNay(h); return P && P.ln ? P.ln.ds.filter((v) => v.xong).length : 0; }, [[3, 10, 2]], null],
   ["mtl", "Mặc Thạch Lão Nhân", (h) => { const P = homNay(h); return P ? P.mtHom | 0 : 0; }, [[1, 5, 1], [5, 5, 1]], { kn: 1500000, tien: 50000, knHM: 3000000, xu: 1 }],
   ["lmh", "Long Mạch", (h) => { const P = homNay(h); return P ? P.lmXong | 0 : 0; }, [[3, 10, 2]], null],
   ["ddl", "Đoán đèn lồng", (h) => { const P = homNay(h); return P && P.dl ? P.dl.xong | 0 : 0; }, [[1, 5, 1]], null],

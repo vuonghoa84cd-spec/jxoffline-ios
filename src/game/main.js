@@ -880,7 +880,7 @@ async function loadZone(zone, opt, L) {
     if (n.lmXe || n.lmDich) return ViemDe.noiNpc(n); // xe tiêu / Tiêu sư Long Môn (dựng ở trình duyệt — hdxoyo.js LongMon)
     if (n.vd) return ViemDe.goi({ viec: "mo", ...(typeof n.vd === "string" ? { hd: n.vd } : {}) }); // vd: 1 Viêm Đế | "aht" Anh Hùng Tháp Sứ Giả | "nht" Ngũ Hành Trận (anh Khoai 11/12) // Bình Bình cô nương — Viêm Đế Bảo Tàng (anh Khoai 11/12 làm lại theo JX 9.0 — may-chu/viem-de.js, src/game/viemde.js)
     if (n.rtb) return moRuongTb(n.rtb); // Rương Thần Bí (anh 03/11 — may-chu/ruong-tb.js)
-    if (n.mc) return n.mc === "su" ? minhChu({ viec: "mo" }) : n.mc === "thu" ? minhChu({ viec: "nguoi", ai: n.name }, n.name) : haiCay(n); // nhiệm vụ Võ Lâm Minh Chủ (anh 03/11)
+    if (n.mc) return n.mc === "su" ? minhChu({ viec: "mo" }, n.name || undefined) : n.mc === "thu" ? minhChu({ viec: "nguoi", ai: n.name }, n.name) : haiCay(n); // nhiệm vụ Võ Lâm Minh Chủ (anh 03/11)
     if (n.tay) return tayTuy({ viec: "mo" }); // Thích Minh — đảo Tẩy Tủy (anh 28/10 — may-chu/tay-tuy.js)
     if (n.bh) return bangHoiNpc(n); // Người hướng dẫn bang hội — Ba Lăng / Biện Kinh (anh 14/11 — Bang hội đợt 1)
     if (!NPCD || !NPCD.open(n)) P.hud.msg(`${n.name}: hội thoại chưa làm`);

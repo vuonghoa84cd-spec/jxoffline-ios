@@ -541,12 +541,6 @@ export const HdXoyo = {
     // gói hằng ngày XOYO (may-chu/hang-ngay-xoyo.js — đề xuất 8, 17/12): Long Nhi, Mặc Thạch, Long Mạch / kho báu
     const Q = h.ace && h.ace.p5 && h.ace.p5.hnx, hom = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
     if (Q) {
-      const ln = Q.ngay === hom && Q.ln;
-      if (ln && !ln.du) {
-        const lines = ln.ds.filter((v) => !v.xong).map((v) => [[v.loai === "giet" ? `Hạ quái ở ${v.tb}: ${Math.min(v.n, v.can)}/${v.can}` : v.loai === "noi" ? `Đưa thư cho ${v.ten}${v.n ? " ✓" : ""}` : `${v.vat} (${v.tb}): ${Math.min(v.n, v.can)}/${v.can}`, v.n >= v.can ? XANH : CAM]]);
-        lines.push([["Gặp Long Nhi", XANH, "vd:lnh"]]);
-        ngay.push({ k: "lnh", ten: "Long Nhi hằng ngày", phu: `${ln.ds.filter((v) => v.xong).length}/3`, dong: lines, icon: "ms:399", hom: null, td: null, trang: "lam" });
-      }
       if (Q.mt) ngay.push({ k: "mtl", ten: "Mặc Thạch Lão Nhân", phu: `Thần Cơ ${Q.tc | 0}`, dong: [[[`Hạ quái ở ${Q.mt.tb}: ${Math.min(Q.mt.n, Q.mt.can)}/${Q.mt.can}`, Q.mt.n >= Q.mt.can ? XANH : CAM]], [["Gặp Mặc Thạch", XANH, "vd:mtl"]]], icon: "ms:399", hom: null, td: null, trang: "lam" });
       const D = Q.lm || Q.kb;
       if (D) ngay.push({ k: "lmh", ten: Q.lm ? "Long Mạch" : "Tàng Bảo Đồ", phu: "", dong: [[[`Tới ${D.tb} rồi dùng la bàn`, CAM]], [["Dùng la bàn", XANH, "vd:lmh"]]], icon: "ms:399", hom: null, td: null, trang: "lam" });
