@@ -20,7 +20,10 @@ const FLOATS_PER_VERT = 6; // x, y, u, v, alpha, texIdx
 // chép 1 lần rồi dùng mãi; trang đầy thì làm trống trang lâu không dùng nhất. Ảnh vẽ gần trọn tấm (nền bản đồ, ảnh lẻ) vẫn đi đường cũ (1 tấm 1 ảnh)
 // Công tắc so sánh trước/sau: localStorage "vl-trang-anh" = "0" thì tắt gộp ảnh (bật lại: xóa hoặc "1").
 const TRANG_BAT = (() => { try { return localStorage.getItem("vl-trang-anh") !== "0"; } catch { return true; } })();
-const TRANG_W = 2048, TRANG_N = IS_PHONE ? 8 : IS_IPAD ? 12 : 24, KHUNG_MAX = 512;
+const TRANG_W = 2048, TRANG_N = IS_PHONE ? 6 : IS_IPAD ? 8 : 16, KHUNG_MAX = 512;
+// Trần DUNG LƯỢNG ảnh trên card (17/12, PC anh Khoai Intel UHD: Tống Kim 1.500 tấm SPR — mỗi tấm tới vài MB — vượt bộ nhớ card dùng chung, FPS
+// còn 1–5 dù vẽ chỉ 30–60 ms). Trước chỉ giới hạn SỐ tấm. Tấm SPR chỉ dùng để chép khung sang trang thì bị thải trước nhất.
+const BYTE_MAX = (IS_PHONE ? 128 : IS_IPAD ? 192 : 384) * 1024 * 1024;
 
 // BƯỚC 2 (17/12): shader nhẹ — bỏ "discard" (với hòa màu premultiplied ONE / ONE_MINUS_SRC_ALPHA, điểm ảnh trong suốt ra (0,0,0,0) thì
 // không đổi gì trên màn hình, giống hệt discard, mà iPhone/iPad (GPU xếp ô) không phải tắt tối ưu vẽ sớm), chỉ số ảnh "flat" (không nội suy
@@ -136,7 +139,8 @@ export class GL2SpriteBatcher {
     this.w = 1;
     this.h = 1;
     this.stats = { sprites: 0, drawCalls: 0, textures: 0, napTong: 0, xoaTong: 0, tran: MAX_VRAM_TEX, trang: 0 }; // napTong / xoaTong: tổng số lần nạp ảnh lên card / xóa khỏi card (Đo hiệu năng — 17/12)
-    this._texMap = new Map(); // source -> { tex, w, h, usedAt }
+    this._texMap = new Map(); // source -> { tex, w, h, usedAt, bytes, veLuc }
+    this._bytes = 0; // tổng dung lượng ảnh trong _texMap
     this._trang = []; // trang ảnh: { tex, gen, usedAt, x, y, ke (cao kệ đang xếp) }
     this._khung = new WeakMap(); // source -> Map(sy * 65536 + sx -> { t (trang), gen, x, y, w, h })
     this._trangCho = 0; // trang đang xếp tiếp
@@ -164,7 +168,7 @@ export class GL2SpriteBatcher {
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.lost = true; this.ok = false; });
     canvas.addEventListener("webglcontextrestored", () => {
       this.lost = false;
-      this._texMap.clear();
+      this._texMap.clear(); this._bytes = 0;
       this._trang = []; this._khung = new WeakMap(); this._trangCho = 0; this._fbo = null;
       this._setupGL();
     });
@@ -292,7 +296,8 @@ export class GL2SpriteBatcher {
     const h = src.height || src.naturalHeight || 0;
     if (!w || !h) return null;
     const gl = this.gl;
-    if (this._texMap.size >= MAX_VRAM_TEX) this._evictLRU();
+    const bytes = w * h * 4;
+    for (let k = 0; k < 64 && (this._texMap.size >= MAX_VRAM_TEX || this._bytes + bytes > BYTE_MAX); k++) if (!this._evictLRU(bytes)) break;
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -306,9 +311,10 @@ export class GL2SpriteBatcher {
       gl.deleteTexture(tex);
       return null;
     }
-    rec = { tex, w, h, usedAt: this._tick };
+    rec = { tex, w, h, usedAt: this._tick, bytes, veLuc: -1 };
+    this._bytes += bytes;
     this._texMap.set(src, rec);
-    this.stats.textures = this._texMap.size;
+    this.stats.textures = this._texMap.size; this.stats.mb = this._bytes >> 20;
     return rec;
   }
 
@@ -367,6 +373,7 @@ export class GL2SpriteBatcher {
     gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
     this.stats.chep = (this.stats.chep | 0) + 1;
+    rec.usedAt = rec.veLuc; // tấm SPR chỉ dùng để chép (không vẽ thẳng khung này) -> thải trước nhất
     T.usedAt = this._tick;
     e = { t: T, gen: T.gen, x: at[0], y: at[1], w: sw, h: sh };
     M.set(k, e);
@@ -382,12 +389,14 @@ export class GL2SpriteBatcher {
     }
     const rec = this._getTex(src);
     if (!rec) return null;
+    rec.veLuc = this._tick;
     const R = this._rTho || (this._rTho = { tex: null, w: 1, h: 1, ox: 0, oy: 0, pg: 0 });
     R.tex = rec.tex; R.w = rec.w; R.h = rec.h; R.ox = 0; R.oy = 0;
     return R;
   }
 
-  _evictLRU() {
+  // thải tấm cũ nhất: ít nhất 32 tấm, và đủ để còn chỗ cho can byte mới; không còn gì thải được -> false
+  _evictLRU(can = 0) {
     const gl = this.gl;
     // Giải phóng theo lô 32 texture cũ nhất 1 lần thay vì quét toàn bộ Map mỗi khi chạm trần
     const cands = [];
@@ -395,16 +404,18 @@ export class GL2SpriteBatcher {
       if (v.usedAt === this._tick) continue; // không xóa texture đang dùng trong chính khung hiện tại
       cands.push([v.usedAt, k, v]);
     }
-    if (!cands.length) return;
+    if (!cands.length) return false;
     cands.sort((a, b) => a[0] - b[0]);
-    const n = Math.min(32, cands.length);
-    for (let i = 0; i < n; i++) {
-      const [, k, rec] = cands[i];
+    let n = 0;
+    while (n < cands.length && (n < 32 || this._bytes + can > BYTE_MAX)) {
+      const [, k, rec] = cands[n++];
       if (rec && rec.tex) gl.deleteTexture(rec.tex);
+      this._bytes -= rec.bytes || 0;
       this._texMap.delete(k);
     }
     this.stats.xoaTong += n;
-    this.stats.textures = this._texMap.size;
+    this.stats.textures = this._texMap.size; this.stats.mb = this._bytes >> 20;
+    return true;
   }
 
   draw(src, sx, sy, sw, sh, dx, dy, dw, dh, alpha = 1, additive = false) {
