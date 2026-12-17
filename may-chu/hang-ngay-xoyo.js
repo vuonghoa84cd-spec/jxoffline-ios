@@ -4,7 +4,7 @@
 //   [墨石老人任务] Mặc Thạch Lão Nhân: mỗi tuần tối đa 140 việc, mỗi việc +10 Thần Cơ, mỗi 20 việc (1 vòng) +20, đủ 7 vòng +100; Thần Cơ đổi đồ
 //              (XOYO: "đổi được Văn Cương cấp 1" — món khóa). Việc = giết quái ở 1 bãi hợp cấp (XOYO có nhiều kiểu — Node làm 1 kiểu)
 //   [龙脉任务] Long Mạch + Tàng Bảo Đồ: làm lại 17/12 theo script XOYO task/lord + task/random/treasure_head (xem phần Long Mạch bên dưới)
-//   [猜灯谜] Đoán đèn lồng: 19:30–20:00 hoa đăng xuất hiện, đáp đúng 3 câu liên tiếp thì được thưởng (Node: Hoa Đăng ở Hội Quán, 1 lần thưởng / ngày)
+//   [猜灯谜] Hoa Đăng: làm lại 17/12 theo JX9 script/event/great_night/lantern (xem phần Hoa Đăng bên dưới)
 // Trạng thái: h.ace.p5.hnx (h.ace trong GIU). Giết quái: do.js gietQuai gọi giet(h, Z, cho) mỗi con hợp lệ. Vị trí người chơi: the-gioi.js dangChoi
 // (nhịp trình duyệt gửi). Số thưởng là của em đặt (XOYO chỉ có luật phía máy khách) — chỉnh ở cau-hinh.json hangNgayXoyo.
 "use strict";
@@ -23,7 +23,7 @@ const GOC = {
   macThach: { tuan: 140, vong: 20, tc: 10, tcVong: 20, tcHet: 100, kn: 1500000, cap: 120, gia: 100 },
   longMach: { cap: 80, ngay: 5, du: 3, kn: 5000000, laBanGiay: 10, tlRuong: 0.2, ruongPhut: 30 },
   khoBau: { giamDinh: 300000 },
-  denLong: { tu: 19.5, den: 20, moMoiLuc: false, kn: 5000000, tien: 200000, xu: 2, hhl: 2, choSai: 8 },
+  denLong: { tu: 19.5, den: 20, moMoiLuc: false, cap: 20, ngayMax: 30 },
 };
 const tron = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = v && typeof v === "object" && !Array.isArray(v) && a[k] && typeof a[k] === "object" ? tron(a[k], v) : v; return o; };
 const C = () => tron(GOC, N.CFG.hangNgayXoyo || {});
@@ -349,64 +349,65 @@ function ruongCu(h) {
   return { ...say(`Mở Rương cũ: ngươi nhận được ${Y(ra)}!`, coVat(h, RUONG_CU) ? [["Mở rương nữa", "ruongCu"], dong] : [dong]), tin: [`Ngươi nhận được ${ra}!`] };
 }
 
-// ---------- Đoán đèn lồng ----------
-const CAU = [
-  ["Con gì đầu dê mình ốc?", ["Con dốc", "Con dê", "Con ốc sên"], 0],
-  ["Cái gì càng lau càng ướt?", ["Cái khăn lau", "Cái bàn", "Cái chổi"], 0],
-  ["Cái gì của bạn nhưng người khác dùng nhiều hơn bạn?", ["Cái tên", "Cái áo", "Cái bát"], 0],
-  ["Con gì không có chân mà đi khắp nơi?", ["Con tàu", "Con rắn", "Con cá"], 0],
-  ["Cái gì luôn đi lên mà không bao giờ đi xuống?", ["Tuổi tác", "Mặt trời", "Khói bếp"], 0],
-  ["Cây gì không lá không hoa, sáng ra mới mọc tối về đã tan?", ["Cây nấm", "Bóng nắng", "Cây nến"], 1],
-  ["Cái gì có răng mà không có miệng?", ["Cái lược", "Cái chén", "Cái quạt"], 0],
-  ["Cái gì đầy nước mà không ướt?", ["Đám mây", "Quả dừa", "Cái giếng"], 1],
-  ["Ngày lẫn đêm đứng một chân, không ăn mà lớn, gió vần vẫn tươi. Là gì?", ["Cái cây", "Cột đèn", "Con cò"], 0],
-  ["Vừa bằng hạt đỗ, ăn giỗ cả làng. Là con gì?", ["Con ruồi", "Con kiến", "Con muỗi"], 0],
-  ["Thân em xưa ở bụi tre, mùa đông xếp lại mùa hè mở ra. Là gì?", ["Cái quạt nan", "Cái nón", "Cái chiếu"], 0],
-  ["Mình tròn mặt trắng, đi đêm không đèn, ai cũng nhìn lên. Là gì?", ["Mặt trăng", "Ngôi sao", "Đèn lồng"], 0],
-  ["Không chân mà chạy rất nhanh, không cánh mà vượt muôn ngàn non xanh?", ["Con gió", "Dòng sông", "Đám mây"], 1],
-  ["Cái gì càng chia càng nhiều?", ["Niềm vui", "Tiền bạc", "Cơm"], 0],
-  ["Cái gì mà đi thì nằm, đứng cũng nằm, nằm cũng nằm?", ["Bàn chân", "Con rắn", "Cái thuyền"], 0],
-  ["Võ Lâm Truyền Kỳ có bao nhiêu hệ ngũ hành?", ["5", "4", "6"], 0],
-  ["Môn phái nào thuộc hệ Kim?", ["Thiếu Lâm", "Nga My", "Võ Đang"], 0],
-  ["Ngũ hành tương sinh: Kim sinh gì?", ["Thủy", "Mộc", "Hỏa"], 0],
-  ["Ngũ hành tương khắc: Thủy khắc gì?", ["Hỏa", "Kim", "Thổ"], 0],
-  ["Ngũ hành tương sinh: Mộc sinh gì?", ["Hỏa", "Thổ", "Kim"], 0],
-  ["Ngũ hành tương khắc: Mộc khắc gì?", ["Thổ", "Thủy", "Kim"], 0],
-  ["Đường Môn thuộc hệ ngũ hành nào?", ["Mộc", "Thổ", "Hỏa"], 0],
-  ["Côn Lôn thuộc hệ ngũ hành nào?", ["Thổ", "Kim", "Thủy"], 0],
-  ["Thiên Nhẫn Giáo thuộc hệ ngũ hành nào?", ["Hỏa", "Mộc", "Kim"], 0],
-  ["Nga My thuộc hệ ngũ hành nào?", ["Thủy", "Hỏa", "Thổ"], 0],
-  ["Tống Kim là trận chiến giữa hai phe nào?", ["Tống và Kim", "Tống và Liêu", "Kim và Mông Cổ"], 0],
-  ["Rằm tháng Giêng còn gọi là tết gì?", ["Tết Nguyên Tiêu", "Tết Đoan Ngọ", "Tết Trùng Cửu"], 0],
-  ["Đèn lồng thường treo nhiều nhất vào dịp nào?", ["Trung Thu", "Thanh Minh", "Đông Chí"], 0],
-  ["Một năm có mấy mùa?", ["4", "3", "5"], 0],
-  ["Con gì ăn lửa uống nước?", ["Con tàu hơi nước", "Con rồng", "Con đom đóm"], 0],
-];
-const trong = (c) => C().denLong.moMoiLuc || (gioVN() >= c.tu && gioVN() < c.den);
-function dlMo(h, tin = []) {
-  const S = tt(h), c = C().denLong, D = S.dl, o = [];
-  const gioCau = `${Math.floor(c.tu)}:${String(Math.round((c.tu % 1) * 60)).padStart(2, "0")}–${Math.floor(c.den)}:${String(Math.round((c.den % 1) * 60)).padStart(2, "0")}`;
-  if (!trong(c)) { o.push(dong); return { ...say(`Hoa Đăng: Đèn lồng chỉ thắp mỗi tối ${Y(gioCau)}. Đại hiệp hãy quay lại lúc đó.`, o), tin }; }
-  if (D.xong) { o.push(dong); return { ...say("Hoa Đăng: Hôm nay đại hiệp đã giải đủ câu đố rồi, mai lại tới nhé!", o), tin }; }
-  if (D.cho && Date.now() < D.cho) { o.push(dong); return { ...say(`Hoa Đăng: Vừa đoán sai, chờ ${Math.ceil((D.cho - Date.now()) / 1000)} giây rồi đoán lại nhé.`, o), tin }; }
-  // câu mới (không lặp câu vừa hỏi); đáp án đảo vị trí
-  let q = Math.floor(Math.random() * CAU.length); if (q === D.q) q = (q + 1) % CAU.length;
-  const [hoi, da, dung] = CAU[q], thu = da.map((t, i) => [t, i]).sort(() => Math.random() - 0.5);
-  D.q = q; D.dung = thu.findIndex(([, i]) => i === dung);
-  thu.forEach(([t], i) => o.push([t, "dlDap", i]));
-  o.push(dong);
-  return { ...say(`Hoa Đăng: Đáp đúng ${Y("3 câu liên tiếp")} sẽ có thưởng (đang đúng ${D.chuoi | 0}/3).<enter><color=yellow>${hoi}<color>`, o), tin };
+// ---------- Hoa Đăng — đoán đèn lồng (JX9 script/event/great_night/lantern/lantern.lua + create_lanterns.lua; XOYO functioninfo [猜灯谜]) ----------
+// XOYO: mỗi tối 19:30–20:00 hoa đăng hiện ở MỘT bản đồ ngẫu nhiên trong Thanh Thành sơn / Vũ Di sơn / Điểm Thương sơn / Hoa Sơn; bấm hoa đăng để
+// đoán, đúng 3 câu liên tiếp thì có thưởng. JX9: cấp ≥ 20, mỗi ngày tối đa 30 lần nhận thưởng; bấm vào thì hoa đăng tắt (mất với mọi người); sai thì
+// hỏi câu khác và đếm lại từ đầu; thưởng bốc theo tbl_odds (kinh nghiệm ×10.000 hoặc 1 món). Câu đố: zhongqiudengmi.txt (126 câu tiếng Việt của VNG).
+// Vị trí hoa đăng: *_lantern.txt (assets/data/hoa-dang.json — chỉ điểm trong bản đồ Node). Trình duyệt dựng NPC hoa đăng (hdxoyo.js HoaDang).
+const HDD = (() => { try { return JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "assets/data/hoa-dang.json"), "utf8")); } catch (e) { console.error("[hang-ngay-xoyo] hoa-dang.json:", e.message); return { cau: [], den: {}, thuong: [] }; } })();
+const HD_BAI = [21, 193, 167, 2].filter((z) => (HDD.den[z] || []).length);
+const trong = (c) => c.moMoiLuc || (gioVN() >= c.tu && gioVN() < c.den);
+// bản đồ tối nay: cùng 1 bản đồ cho mọi người (bốc theo ngày)
+function baiDem() { const d = hom(); let s = 0; for (const ch of String(d)) s = (s * 31 + ch.charCodeAt(0)) >>> 0; return HD_BAI.length ? HD_BAI[s % HD_BAI.length] : 0; }
+const DEN = { ngay: "", tat: new Set() }; // hoa đăng đã tắt hôm nay (id = bãi*1000 + chỉ số)
+function denHom() { const d = hom(); if (DEN.ngay !== d) { DEN.ngay = d; DEN.tat = new Set(); } return DEN; }
+function dsDen(z) {
+  const c = C().denLong; if (!trong(c) || (z | 0) !== baiDem()) return [];
+  const D = denHom(); return (HDD.den[z] || []).map(([x, y], i) => [z * 1000 + i, x, y]).filter(([id]) => !D.tat.has(id));
 }
+const gioChu = (g) => `${Math.floor(g)}:${String(Math.round((g % 1) * 60)).padStart(2, "0")}`;
+// NPC Hoa Đăng Sứ ở Hội Quán (JX9 go_lanternplace): báo giờ + đưa tới bản đồ có hoa đăng tối nay
+function dlMo(h, tin = []) {
+  const c = C().denLong, z = baiDem(), S = tt(h);
+  const cau = `Hoa đăng chỉ thắp mỗi tối ${Y(`${gioChu(c.tu)}–${gioChu(c.den)}`)}, tối nay ở ${Y(tenBai(z))}. Bấm vào hoa đăng để đoán câu đố, đúng ${Y("3 câu liên tiếp")} sẽ có thưởng (hôm nay đã nhận ${S.dl.xong | 0}/${c.ngayMax} lần).`;
+  const o = trong(c) ? [[`Đến ${tenBai(z)} tham gia Hoa Đăng`, "dlDi"], dong] : [dong];
+  return { ...say(`Hoa Đăng Sứ: ${cau}`, o), tin };
+}
+function dlDi(h) {
+  const c = C().denLong; if (!trong(c)) loi(`Hoạt động Hoa đăng chỉ diễn ra từ ${gioChu(c.tu)} đến ${gioChu(c.den)}! Xin quay lại sau nhé!`);
+  const z = baiDem(), L = HDD.den[z] || []; if (!L.length) loi("Tối nay không có hoa đăng");
+  const [x, y] = rnd(L); return { di: { z, at: [x + 60, y + 30] }, tin: [`Đi tới ${tenBai(z)} đoán hoa đăng.`] };
+}
+function hoiCau(h, dau) {
+  const S = tt(h), D = S.dl; if (!HDD.cau.length) loi("Chưa có câu đố");
+  let q = Math.floor(Math.random() * HDD.cau.length); if (q === D.q) q = (q + 1) % HDD.cau.length;
+  const [hoi, da, dung] = HDD.cau[q], thu = da.map((t, i) => [t, i]).sort(() => Math.random() - 0.5);
+  D.q = q; D.dung = thu.findIndex(([, i]) => i === dung);
+  return say(`${dau}<enter>${hoi}`, [...thu.map(([t], i) => [`${"ABCD"[i]}. ${t}`, "dlDap", i]), ["Hủy bỏ", "dlHuy"]]);
+}
+// bấm 1 hoa đăng (n = id)
+function dlDen(h, tk, id) {
+  const c = C().denLong, S = tt(h);
+  const L = dsDen(Math.floor((id | 0) / 1000)); if (!L.some((r) => r[0] === (id | 0))) return { ...say("Hoa đăng này đã có người đoán rồi.", [dong]), tatDen: id | 0 };
+  if ((h.lvl | 0) < c.cap) return say(`Đẳng cấp thấp hơn ${c.cap}, không thể tham gia hoạt động này.`, [dong]);
+  if ((S.dl.xong | 0) >= c.ngayMax) return say(`Hôm nay bạn đã đoán đúng ${c.ngayMax} lần câu đố rồi! Nhường cơ hội cho người khác đi!`, [dong]);
+  denHom().tat.add(id | 0); S.dl.chuoi = 0;
+  return { ...hoiCau(h, "Câu đố như sau:"), tatDen: id | 0 };
+}
+function bocThuong() { const v = Math.random() * 100; let s = 0; for (const r of HDD.thuong) { s += r[0]; if (s >= v) return r; } return null; }
 function dlDap(h, n) {
   const S = tt(h), c = C().denLong, D = S.dl;
-  if (!trong(c) || D.xong || D.dung == null) loi("Đèn lồng chưa có câu đố");
+  if (D.dung == null) loi("Không có câu đố đang hỏi");
   const ok = (n | 0) === D.dung; D.dung = null;
-  if (!ok) { D.chuoi = 0; D.cho = Date.now() + c.choSai * 1000; return dlMo(h, ["Đoán sai rồi! Phải đoán lại từ đầu."]); }
+  if (!ok) { D.chuoi = 0; return hoiCau(h, "Sai rồi! Xin tiếp tục!"); }
   D.chuoi = (D.chuoi | 0) + 1;
-  if (D.chuoi < 3) return dlMo(h, [`Đúng rồi! (${D.chuoi}/3)`]);
-  D.xong = 1;
+  if (D.chuoi < 3) return hoiCau(h, "Thật xuất sắc! Xin tiếp tục!");
+  D.chuoi = 0; const r = bocThuong();
+  if (!r) return say("Ngươi đã đáp đúng liên tục 3 câu! Tiếc là lần này hoa đăng không có quà.", [dong]); // tbl_odds cộng 99% (get_odds_award trả -1)
+  D.xong = (D.xong | 0) + 1;
+  const tin = [`Ngươi đã đáp đúng liên tục 3 câu! ${r[1] ? `Bạn đạt được ${kn(h, r[1] * 10000)}` : `Bạn nhận được ${mon(h, r[2], 1)}`}.`];
   try { P5.phat(h, "hnx", { dl: 1 }); } catch {}
-  return { ...say("Hoa Đăng: Giỏi lắm! Đây là phần thưởng của đại hiệp.", [dong]), tin: ghiHd(h, [`Đoán đèn lồng đúng 3 câu: ${noi([kn(h, M.knCap(h, c.kn)), tien(h, c.tien), xu(h, c.xu), hhl(h, c.hhl)])}.`]) };
+  return { ...say("Ngươi đã đáp đúng liên tục 3 câu! Xin nhận phần thưởng!", [dong]), tin: ghiHd(h, tin) };
 }
 
 // ---------- đăng ký NPC ----------
@@ -446,10 +447,14 @@ K("lmh", "Triều Đình Chiêu Mộ Sứ", (h, b, tk) => {
     default: loi("Việc không rõ");
   }
 });
-K("ddl", "Hoa Đăng", (h, b) => {
+K("ddl", "Hoa Đăng Sứ", (h, b, tk) => {
   switch (b.viec) {
     case "mo": return dlMo(h);
+    case "dlDi": return dlDi(h);
+    case "ds": return { dsDen: dsDen(b.z) };
+    case "den": return dlDen(h, tk, b.n);
     case "dlDap": return dlDap(h, b.n);
+    case "dlHuy": { tt(h).dl.dung = null; return { tin: [] }; }
     default: loi("Việc không rõ");
   }
 });
@@ -463,4 +468,4 @@ const HD_THEM = [
 ];
 try { const L = XHD().HD; for (const x of HD_THEM) if (!L.some((y) => y[0] === x[0])) L.push(x); } catch (e) { console.error("[hang-ngay-xoyo] không gắn được vào Kiếm Hiệp Bảo Điển:", e.message); }
 
-module.exports = { giet, tt, C, CAU, _thu: { LMD, doHuong, trongSaiSo, kbDs, bocTl } };
+module.exports = { giet, tt, C, _thu: { HDD, dsDen, baiDem, LMD, doHuong, trongSaiSo, kbDs, bocTl } };

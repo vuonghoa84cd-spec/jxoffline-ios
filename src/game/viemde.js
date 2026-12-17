@@ -45,6 +45,7 @@ export const ViemDe = {
     if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", A.richText(j.say.text, h.name, ten), j.say.opts.map(([nhan, viec, n]) => [nhan, viec ? () => this.goi({ viec, ...(n != null ? { n } : {}), ...(j.hd ? { hd: j.hd } : {}) }) : null]));
     if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => A.richText(t, h.name, ten)), 0, null);
     if (j.di) A.diPld(j.di);
+    if (j.tatDen) HdXoyo.tatDen(j.tatDen); // hoa đăng vừa bấm tắt ngay (hdxoyo.js HoaDang)
     if (j.moUi) HdXoyo.moUi(A, j);
     if (j.hoiTen) { const t = window.prompt(j.hoiTen.tieuDe || "Nhập tên", ""); if (t) this.goi({ hd: j.hoiTen.hd, viec: j.hoiTen.viec, t }); } // đổi tên Bạn Đồng Hành
     return j;

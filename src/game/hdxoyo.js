@@ -512,7 +512,8 @@ export const HdXoyo = {
     if (j.moUi === "hn") DoHieuNang.chay(A); // Đo hiệu năng máy này (bảng Thử nghiệm Phần 5 — rà soát 13/12)
   },
   step(A, dt) { LongMon.tick(A, dt); ThuCung.tick(A, dt); },
-  tick(A) { BacDau.tick(A); },
+  tick(A) { BacDau.tick(A); HoaDang.tick(A); },
+  tatDen(id) { HoaDang.tat(id); },
   noiNpc(n) { return LongMon.noi(n); },
   link(A, a) {
     if (a === "tt") { ThanhTuu.A = A; return ThanhTuu.goi({ viec: "mo" }).then((j) => j && ThanhTuu.mo(A, j.tt)); } // rà soát 13/12: trước chỉ hỏi máy chủ mà không mở khung
@@ -545,5 +546,33 @@ export const HdXoyo = {
       if (Q.lm && Q.lm.r != null) ngay.push({ k: "lmh", ten: "Long Mạch", phu: "", dong: Q.lm.da ? [[["Mang Long Huyệt Thạch về Triều Đình Chiêu Mộ Sứ", CAM]], [["Gặp Chiêu Mộ Sứ", XANH, "vd:lmh"]]] : [[[`Long Mạch Đồ: ${Q.lm.t}`, CAM]], [["Dùng La Bàn", XANH, "vd:lmb"]]], icon: "ace:ms:1247", hom: null, td: null, trang: "lam" });
       if (Array.isArray(Q.kbXd) && Q.kbXd.length) ngay.push({ k: "kbd", ten: "Tàng Bảo Đồ", phu: "", dong: [[[`Tàng bảo đồ xác định: ${Q.kbXd.length} tấm`, CAM]], [["Dùng La Bàn", XANH, "vd:lmk"]]], icon: "ace:ms:4074", hom: null, td: null, trang: "lam" });
     }
+  },
+};
+
+// Hoa Đăng (máy chủ may-chu/hang-ngay-xoyo.js hd "ddl" — JX9 great_night/lantern, XOYO [猜灯谜]): 19:30–20:00 hoa đăng (NPC 1077 — hình passerby203)
+// hiện ở 1 bản đồ trong Thanh Thành / Vũ Di / Điểm Thương / Hoa Sơn. Máy chủ giữ danh sách hoa đăng còn sáng; ở 4 bản đồ đó trình duyệt hỏi danh sách
+// (8 giây / lần lúc có, 30 giây lúc không) rồi dựng NPC; bấm -> main.js onTalk n.vd -> { hd: "ddl", viec: "den", n: id }; ai bấm trước thì hoa đăng tắt.
+const HD_BAI = new Set([2, 21, 167, 193]);
+export const HoaDang = {
+  w: null, z: 0, luc: 0, cho: 8000, dang: false, ds: new Map(),
+  bo() { if (this.w) this.w.npcs = this.w.npcs.filter((n) => !n.hoaDang); this.ds.clear(); },
+  tat(id) { const n = this.ds.get(id); if (n && this.w) this.w.npcs = this.w.npcs.filter((x) => x !== n); this.ds.delete(id); },
+  tick(A) {
+    const w = A.world(), h = A.hero(), z = w && w.zone ? w.zone.id : 0;
+    if (w !== this.w || z !== this.z) { this.bo(); this.w = w; this.z = z; this.luc = 0; }
+    if (!w || !h || !HD_BAI.has(z) || this.dang) return;
+    const t = performance.now(); if (this.luc && t - this.luc < this.cho) return;
+    this.luc = t; this.dang = true;
+    Net.viemDe(h.slot | 0, { hd: "ddl", viec: "ds", z }).then((j) => {
+      this.dang = false; if (this.w !== w || this.z !== z || !j || !Array.isArray(j.dsDen)) return;
+      this.cho = j.dsDen.length ? 8000 : 30000;
+      const moi = new Set(j.dsDen.map((r) => r[0]));
+      for (const id of [...this.ds.keys()]) if (!moi.has(id)) this.tat(id);
+      for (const [id, x, y] of j.dsDen) if (!this.ds.has(id)) {
+        const n = { t: 0, dir: 0, act: "stand1", kind: "npc", role: "talk", type: "passerby203", name: "Hoa Đăng", x, y, hoaDang: id, vd: "ddl", vdViec: "den", vdN: id };
+        this.ds.set(id, n); w.npcs.push(n);
+      }
+      if (j.dsDen.length) try { A.P.npc.ensure("passerby203", "stand1").catch(() => {}); } catch {}
+    }).catch(() => { this.dang = false; });
   },
 };
