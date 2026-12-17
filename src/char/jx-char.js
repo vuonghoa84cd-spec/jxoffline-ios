@@ -24,7 +24,13 @@ const RETRY_MS = 2000;
 // Hào quang vũ khí / ngựa: hz = nhịp nhấp nháy (lần / giây); sang + nhay*sóng = lớp sáng thêm trùng chỗ; to = độ phóng lớp tỏa,
 // toa + toaNhay*sóng = độ đậm lớp tỏa. Đặt sang = nhay = toa = toaNhay = 0 là về y như hình gốc.
 const FX_GLOW = { hz: 2.4, sang: 0.18, nhay: 0.32, to: 1.18, toa: 0.12, toaNhay: 0.16 };
-const MAX_SHEETS = 320; // giới hạn LRU tấm nhân vật để tránh phình VRAM khi chơi lâu / đông người Tống Kim
+// 17/12 (anh Khoai đo Tống Kim 60 bot: PC 1–7 FPS): 320 tấm không đủ cho 120 bot nhiều kiểu đồ -> tấm cũ bị thải rồi phải tải + giải mã + nạp lên card lại
+// liên tục (~150 tấm / giây). Nâng trần theo máy (tấm trung bình ~0,3 MB): PC 1.600, iPad 900, điện thoại 600. Đếm số lần giải mã: JxChar.giaiMa
+const _ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+const _ipad = /iPad/i.test(_ua) || (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || _ua));
+const _phone = !_ipad && /iPhone|iPod|Android.+Mobile|Mobile/i.test(_ua);
+const MAX_SHEETS = _phone ? 600 : _ipad ? 900 : 1600;
+export const DEM_SPR = { giai: 0 };
 const LOGICAL_ALIAS = { JumpFly: "JunpFly" };
 const GROUP_OF = { head: "helm", hair: "helm", shoulder: "armor", body: "armor", lhand: "armor", rhand: "armor", lweapon: "weapon", rweapon: "weapon", horsef: "horse", horsem: "horse", horseb: "horse", mantle: "mantle" };
 const LOOP = /Stand|Walk|Run/;
@@ -221,6 +227,7 @@ export class JxChar {
     e.p = layTep(this.fileUrl(fi))
       .then((ab) => decodeAtlasAsync(ab, this.file(fi)[3]))
       .then((s) => {
+        DEM_SPR.giai++;
         this._sheets.set(fi, s);
         if (this._sheets.size > MAX_SHEETS) this._evict();
         return s;

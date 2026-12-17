@@ -4,6 +4,7 @@
 // Lớp nào ẩn đi mà FPS tăng mạnh = lớp đó làm máy nặng. Xong thì hiện lại đủ như cũ (không đổi cài đặt gì) và gửi kết quả về máy chủ
 // (may-chu/gm-test.js "hn" -> du-lieu/hieu-nang.jsonl) để đọc và sửa đúng chỗ.
 //   DoHieuNang.chay(A) — A = ViemDe.api (main.js: world(), may() -> { gl2, DT, cv, dpr, rs, zoom })
+import { DEM_SPR } from "../char/jx-char.js"; // đếm số lần giải mã tấm nhân vật (17/12)
 import { Net } from "./net.js";
 import { TongKim } from "./tongkim.js";
 
@@ -40,7 +41,7 @@ function doMot(w, g) {
     const goc = w.draw, gocU = w.update; let n = 0, ve = 0, lg = 0, dc = 0, spr = 0;
     w.draw = function (...a) { const t = performance.now(); const r = goc.apply(this, a); ve += performance.now() - t; n++; if (g && g.ok) { dc += g.stats.drawCalls; spr += g.stats.sprites; } return r; };
     w.update = function (...a) { const t = performance.now(); const r = gocU.apply(this, a); lg += performance.now() - t; return r; };
-    const nap0 = g ? g.stats.napTong | 0 : 0, xoa0 = g ? g.stats.xoaTong | 0 : 0;
+    const nap0 = g ? g.stats.napTong | 0 : 0, xoa0 = g ? g.stats.xoaTong | 0 : 0; const giai0 = DEM_SPR.giai;
     const kc = []; let truoc = 0, chay = true;
     const raf = (t) => { if (truoc) kc.push(t - truoc); truoc = t; if (chay) requestAnimationFrame(raf); };
     requestAnimationFrame(raf);
@@ -51,7 +52,7 @@ function doMot(w, g) {
       const q = (p) => (kc.length ? +kc[Math.min(kc.length - 1, Math.floor(kc.length * p))].toFixed(1) : 0);
       const r = { fps: +(n / s).toFixed(1), ve: n ? +(ve / n).toFixed(2) : 0, logic: n ? +(lg / n).toFixed(2) : 0, p50: q(0.5), p95: q(0.95) };
       if (g && g.ok) Object.assign(r, { dc: n ? Math.round(dc / n) : 0, spr: n ? Math.round(spr / n) : 0, anh: g.stats.textures | 0, tran: g.stats.tran | 0, trang: g.stats.trang | 0, mb: g.stats.mb | 0,
-        nap: (g.stats.napTong | 0) - nap0, xoa: (g.stats.xoaTong | 0) - xoa0 });
+        nap: (g.stats.napTong | 0) - nap0, xoa: (g.stats.xoaTong | 0) - xoa0, giai: DEM_SPR.giai - giai0 });
       ok(r);
     }, DO_MS);
   });
@@ -119,7 +120,7 @@ export const DoHieuNang = {
     } finally { hoan(); this.dang = false; }
     const may = { ...thongTinMay(A), loai, ...(them ? { chu: them.chu, bai: them.bai } : {}) }, goc = kq[0].fps || 1;
     const laGoc = (r) => r.ten.startsWith("Bình") || r.ten.startsWith("Tống Kim");
-    const dong = kq.map((r) => `${r.ten}: ${r.fps}${laGoc(r) ? ` FPS · logic ${r.logic} ms · vẽ ${r.ve} ms${r.dc != null ? ` · ${r.dc} lần gọi card · ảnh trên card ${r.anh}/${r.tran}${r.mb ? ` (${r.mb} MB)` : ""}${r.trang ? ` + ${r.trang} trang` : ""} · nạp ${r.nap} / xóa ${r.xoa}` : ""}` : ` (${r.fps >= goc ? "+" : ""}${Math.round(((r.fps - goc) / goc) * 100)}%)`}`);
+    const dong = kq.map((r) => `${r.ten}: ${r.fps}${laGoc(r) ? ` FPS · logic ${r.logic} ms · vẽ ${r.ve} ms${r.dc != null ? ` · ${r.dc} lần gọi card · ảnh trên card ${r.anh}/${r.tran}${r.mb ? ` (${r.mb} MB)` : ""}${r.trang ? ` + ${r.trang} trang` : ""} · nạp ${r.nap} / xóa ${r.xoa}${r.giai != null ? ` · giải mã SPR ${r.giai}` : ""}` : ""}` : ` (${r.fps >= goc ? "+" : ""}${Math.round(((r.fps - goc) / goc) * 100)}%)`}`);
     if (loai === "tk") dong.unshift(may.chu ? "Máy này là chủ trận (đang chạy não bot)" : "Máy này không phải chủ trận");
     // lưu trên máy (anh Khoai 13/12: đo xong tưởng tự gửi về — máy chủ bản cũ chưa nhận): giữ 8 lần đo gần nhất, lần nào chưa gửi được thì gửi lại sau
     const ds = docDs(); ds.push({ luc: Date.now(), may, kq, dong, gui: 0 }); ghiDs(ds.slice(-8));
