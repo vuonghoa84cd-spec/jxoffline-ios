@@ -23,7 +23,7 @@ const TRANG_BAT = (() => { try { return localStorage.getItem("vl-trang-anh") !==
 const TRANG_W = 2048, TRANG_N = IS_PHONE ? 6 : IS_IPAD ? 8 : 16, KHUNG_MAX = 512;
 // Trần DUNG LƯỢNG ảnh trên card (17/12, PC anh Khoai Intel UHD: Tống Kim 1.500 tấm SPR — mỗi tấm tới vài MB — vượt bộ nhớ card dùng chung, FPS
 // còn 1–5 dù vẽ chỉ 30–60 ms). Trước chỉ giới hạn SỐ tấm. Tấm SPR chỉ dùng để chép khung sang trang thì bị thải trước nhất.
-const BYTE_MAX = (IS_PHONE ? 320 : IS_IPAD ? 384 : 512) * 1024 * 1024; // anh Khoai 17/12 18:42: nâng thêm (trước 256 / 320 / 384); // 17/12 tối: iPhone 128 MB vẫn nạp/xóa ~2.000 tấm/giây ở Tống Kim -> 256
+const BYTE_MAX = (IS_PHONE ? 256 : IS_IPAD ? 320 : 512) * 1024 * 1024; // 17/12 18:45: iPhone 320 MB làm Safari tải lại trang -> về 256 (iPad 320); PC 512 // 17/12 tối: iPhone 128 MB vẫn nạp/xóa ~2.000 tấm/giây ở Tống Kim -> 256
 
 // BƯỚC 2 (17/12): shader nhẹ — bỏ "discard" (với hòa màu premultiplied ONE / ONE_MINUS_SRC_ALPHA, điểm ảnh trong suốt ra (0,0,0,0) thì
 // không đổi gì trên màn hình, giống hệt discard, mà iPhone/iPad (GPU xếp ô) không phải tắt tối ưu vẽ sớm), chỉ số ảnh "flat" (không nội suy
