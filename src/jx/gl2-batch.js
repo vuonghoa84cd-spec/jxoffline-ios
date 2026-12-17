@@ -13,7 +13,7 @@ const _tp = typeof navigator !== "undefined" ? (navigator.maxTouchPoints || 0) :
 const IS_IPAD = /iPad/i.test(_ua) || (_tp > 1 && /Mac/i.test(_plat || _ua));
 const IS_PHONE = !IS_IPAD && (/iPhone|iPod|Android.+Mobile|Mobile/i.test(_ua) ||
   (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && typeof screen !== "undefined" && Math.min(screen.width, screen.height) < 600));
-const MAX_VRAM_TEX = IS_PHONE ? 384 : IS_IPAD ? 640 : 1536;
+const MAX_VRAM_TEX = IS_PHONE ? 1024 : IS_IPAD ? 1536 : 4096; // 17/12: trần chính giờ là dung lượng (BYTE_MAX); trần số tấm cũ 384/640/1536 làm Tống Kim nạp / xóa ~1.500 tấm / giây
 const FLOATS_PER_VERT = 6; // x, y, u, v, alpha, texIdx
 // TRANG ẢNH (anh Khoai 17/12 — đo Tống Kim 60 bot: PC giữ > 1.500 tấm ảnh, iPhone nạp lại ~1.000 tấm / giây vì mỗi tệp SPR là 1 tấm riêng chứa
 // đủ 8 hướng × mọi khung, mà mỗi lúc chỉ vẽ 1 khung): khung nhỏ cắt từ tấm lớn được chép vào vài TRANG 2048×2048 dùng chung trên card, mỗi khung
@@ -373,7 +373,6 @@ export class GL2SpriteBatcher {
     gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
     this.stats.chep = (this.stats.chep | 0) + 1;
-    rec.usedAt = rec.veLuc; // tấm SPR chỉ dùng để chép (không vẽ thẳng khung này) -> thải trước nhất
     T.usedAt = this._tick;
     e = { t: T, gen: T.gen, x: at[0], y: at[1], w: sw, h: sh };
     M.set(k, e);
