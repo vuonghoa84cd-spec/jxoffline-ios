@@ -6,7 +6,7 @@ import { taoDoi } from "./vadoi.js";
 import { HdXoyo, BacDau } from "./hdxoyo.js"; // khung Mộc Nhân Hạng / Long Môn Tiêu Cục / Hoạt động hằng ngày (anh Khoai 11/12)
 
 // bãi phòng riêng chạy trên bộ máy Viêm Đế: Viêm Đế, Anh Hùng Tháp, Ngũ Hành Trận (anh Khoai 11/12 — may-chu/anh-hung-thap.js, ngu-hanh-tran.js)
-const KINDS = new Set(["viêm đế", "anh hùng tháp", "ngũ hành trận", "thiên trì", "kiếm gia mê cung", "nguyệt ca đảo", "ác lang cốc"]); // + phó bản JX9 (may-chu/pho-ban-jx9.js — đề xuất 9, 17/12)
+const KINDS = new Set(["viêm đế", "anh hùng tháp", "ngũ hành trận", "thiên trì", "kiếm gia mê cung", "nguyệt ca đảo", "ác lang cốc", "võ đài", "tỉ thí", "trường đua"]); // + phó bản JX9 (may-chu/pho-ban-jx9.js — đề xuất 9, 17/12)
 export const laVd = (z) => !!z && KINDS.has(z.kind);
 export const VdDoi = taoDoi({ vao: "vdVao", dan: "vdd", vt: "vdh", an: "vdAn" });
 
@@ -87,7 +87,7 @@ export const ViemDe = {
     }
   },
   // liên kết bảng nhiệm vụ "vd:hd" (Hoạt động hằng ngày) / "vd:lm" (xe tiêu Long Môn) — main.js bamNhiemVu
-  link(a) { if (a === "vd") return this.goi({ viec: "mo" }); if (a === "tc" || a === "mk" || a === "pp" || a === "kmr" || a === "lb" || a === "hbk" || a === "nl" || a === "dh" || a === "gmt" || a === "aht" || a === "nht" || a === "mnh" || a === "lnh" || a === "mtl" || a === "lmh" || a === "ddl" || a === "ttmc" || a === "kgmc" || a === "ncd" || a === "alc") return this.goi({ hd: a, viec: "mo" }); return this.api ? HdXoyo.link(this.api, a) : null; }, // "vd:tc" Bạn Đồng Hành (phần 5)
+  link(a) { if (a === "vd") return this.goi({ viec: "mo" }); if (a === "tc" || a === "mk" || a === "pp" || a === "kmr" || a === "lb" || a === "hbk" || a === "nl" || a === "dh" || a === "gmt" || a === "aht" || a === "nht" || a === "mnh" || a === "lnh" || a === "mtl" || a === "lmh" || a === "ddl" || a === "ttmc" || a === "kgmc" || a === "ncd" || a === "alc" || a === "ldx" || a === "tth" || a === "dnx") return this.goi({ hd: a, viec: "mo" }); return this.api ? HdXoyo.link(this.api, a) : null; }, // "vd:tc" Bạn Đồng Hành (phần 5)
   // NPC dựng ở trình duyệt: xe tiêu / Tiêu sư Long Môn (main.js — cờ lmXe / lmDich)
   noiNpc(n) { return HdXoyo.noiNpc(n); },
   bamRoi() {
@@ -111,8 +111,8 @@ export const ViemDe = {
     if (p.ket || con <= 0) { P.hud.setThuyen(`${p.thuaTin || td + " thất bại"}`); return hoiRa(); }
     if (now < p.bd) return P.hud.setThuyen(`${td}  ·  ${p.nhan || ""}  ·  bắt đầu sau ${A.giayMs((p.bd - now) / 1000)}`);
     if (now < p.sinh) return P.hud.setThuyen(`${td}  ·  ${p.nhan || ""} xuất hiện sau ${Math.ceil((p.sinh - now) / 1000)} giây  ·  ${A.giayMs(con)}`);
-    if (S.dot !== p.dot) { S.dot = p.dot; P.hud.msg(`${td}: ${p.nhan || ""} — xuất hiện ${song} quái!`); }
-    P.hud.setThuyen(`${td}  ·  ${p.nhan || ""}  ·  còn ${song}  ·  ${A.giayMs(con)}`);
+    if (S.dot !== p.dot) { S.dot = p.dot; if (!p.khongQuai) P.hud.msg(`${td}: ${p.nhan || ""} — xuất hiện ${song} quái!`); } // khongQuai: đua ngựa (vo-dai-dua-ngua.js)
+    P.hud.setThuyen(`${td}  ·  ${p.nhan || ""}  ·  ${p.khongQuai ? "" : `còn ${song}  ·  `}${A.giayMs(con)}`);
   },
 
   // mỗi khung hình

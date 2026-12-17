@@ -552,6 +552,7 @@ setInterval(() => {
   const t = Date.now(), cf = C();
   for (const P of [...PHONG.values()]) {
     if (!P.ket && t > P.bd + P.han * 1000) { P.ket = { thua: 1, giay: P.han }; P.doi = true; const K = KBP(P); if (K && K.hetGio) K.hetGio(P); }
+    if (!P.ket) { const K2 = KBP(P); if (K2 && K2.tick) try { K2.tick(P, t); } catch (e) { console.error("[viem-de] tick", K2.ten, e && e.message); } } // kịch bản không quái (đua ngựa — vo-dai-dua-ngua.js, 17/12)
     for (const tk of [...P.trong]) {
       const p = TG().dangChoi(tk);
       if (p && p.zone === P.bai) { P.vang.delete(tk); continue; }
