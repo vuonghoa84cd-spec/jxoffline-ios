@@ -82,7 +82,7 @@ export class GL2SpriteBatcher {
     this.lost = false;
     this.w = 1;
     this.h = 1;
-    this.stats = { sprites: 0, drawCalls: 0, textures: 0 };
+    this.stats = { sprites: 0, drawCalls: 0, textures: 0, napTong: 0, xoaTong: 0, tran: MAX_VRAM_TEX }; // napTong / xoaTong: tổng số lần nạp ảnh lên card / xóa khỏi card (Đo hiệu năng — 17/12)
     this._texMap = new Map(); // source -> { tex, w, h, usedAt }
     this._tick = 0;
     this._count = 0;
@@ -243,6 +243,7 @@ export class GL2SpriteBatcher {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     try {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      this.stats.napTong++;
     } catch {
       gl.deleteTexture(tex);
       return null;
@@ -269,6 +270,7 @@ export class GL2SpriteBatcher {
       if (rec && rec.tex) gl.deleteTexture(rec.tex);
       this._texMap.delete(k);
     }
+    this.stats.xoaTong += n;
     this.stats.textures = this._texMap.size;
   }
 

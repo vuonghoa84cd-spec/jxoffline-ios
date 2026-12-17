@@ -94,6 +94,7 @@ function ghiHn(h, b, tk) {
 const K = {
   ten: "gmt", tde: "Thử nghiệm Phần 5", dang: () => null,
   lam(h, b, tk) {
+    if (b.viec === "hn") return ghiHn(h, b, tk); // kết quả Đo hiệu năng (Trợ Thủ → Khác — anh Khoai 17/12): nhận cả khi tắt bảng thử nghiệm
     if (!duoc(tk)) loi("Bảng thử nghiệm chỉ dùng khi máy chủ bật chế độ thử nghiệm");
     switch (b.viec) {
       case "mo": return mo(h);

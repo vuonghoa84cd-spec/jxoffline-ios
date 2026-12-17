@@ -11,6 +11,9 @@
 
 import { ItemDB, KICH, SINH, laVatTk } from "./itemdb.js";
 import { LOC_DONG, chuanNhat, BOSS_TAM } from "./auto.js";
+import { DoHieuNang } from "./dohieunang.js"; // Đo hiệu năng (thẻ Khác — anh Khoai 17/12)
+import { ViemDe } from "./viemde.js";
+import { Net } from "./net.js";
 
 // anh 26/10 "gom các nhóm cùng mục đích, bỏ giải thích lằng nhằng"; anh 28/10 lần 4: thêm thẻ Nhặt đồ (tự nhặt + lọc dòng + không nhặt), "treo
 // máy có thể để qua cùng với cái tự đánh" -> bãi treo máy sang thẻ Đánh quái (cùng tổ đội), thẻ Treo máy còn lại việc về thành -> "Về thành".
@@ -930,6 +933,16 @@ export class TroThu {
         return this._row(el, chu);
       };
       out.push(kn(20, "20 khung / giây (mặc định)"), kn(10, "10 khung / giây (nhẹ máy nhất)"), kn(0, "Như cửa sổ đang dùng"));
+    }
+    // Đo hiệu năng ngay trên máy này (anh Khoai 17/12 — trước chỉ mở được từ bảng Thử nghiệm Phần 5 đã tắt): kết quả lưu ở máy + gửi về máy chủ
+    // (du-lieu/hieu-nang.jsonl). Bài Tống Kim mở bãi thử 60 bot mỗi phe ngay chỗ đứng — chỉ tài khoản quản trị
+    {
+      const A = ViemDe.api, chay = (f) => { if (!A || DoHieuNang.dang) return; this.w.hide(); f(A); };
+      const nut = [this._b("Đo máy này (40 giây)", () => chay((a) => DoHieuNang.chay(a)))];
+      if (Net.me && Net.me.admin) nut.push(this._b("Đo Tống Kim 60 bot", () => chay((a) => DoHieuNang.chayTk(a))));
+      nut.push(this._b("Xem kết quả đã lưu", () => { if (A) { this.w.hide(); DoHieuNang.xem(A); } }));
+      out.push(this._h("Đo hiệu năng", "Đứng yên khoảng 40 giây: game ẩn / hiện từng lớp hình và đo số khung / giây, thời gian tính, số lần gọi card đồ họa, số ảnh nạp lại. Kết quả lưu ở máy này và gửi về máy chủ để tối ưu đúng chỗ. Đo Tống Kim: mở bãi thử 60 bot mỗi phe ngay chỗ đứng (quản trị)"));
+      out.push(this._row(...nut));
     }
     out.push(this._h("Hiển thị"));
     const set = { name: S.showName !== false ? 1 : 0, life: S.showLife ? 1 : 0 };
