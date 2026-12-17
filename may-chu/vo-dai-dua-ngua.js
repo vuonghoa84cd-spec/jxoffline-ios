@@ -121,7 +121,7 @@ const LD = khung("ldx", {
 // ================= Tỉ thí (bóng nhân vật thật) =================
 const CTT = () => tron({ capVao: 30, luotNgay: 5, han: 300, chuanBi: 6, mau: 14, st: 1.4, lech: 15, thuong: { kn: 2000000, tien: 80000 } }, N.CFG.tiThiBong || {});
 const TT = khung("tth", {
-  tde: "Tỉ thí", kind: "tỉ thí", bai: 2097, vao: VDAI.vao, npc: "Công Bình Tử", C: CTT,
+  tde: "Tỉ thí", kind: "tỉ thí", bai: 2097, vao: VDAI.vao, npc: "Võ Lâm Tỉ Thí Quan", C: CTT,
   sinh(P) {
     const cf = CTT(), d = P.doi2, s = M.chiSoLv(d.lvl, cf.mau, cf.st);
     M.themQ(P, 0, { tpl: rnd(HINH), lv: d.lvl, he: Math.max(0, Math.floor((d.fac | 0) / 2)), ten: `Bóng ${d.n} (${PHAI[d.fac] || "Vô phái"})`, loai: "boss", boss: 1, x: VDAI.tam[0], y: VDAI.tam[1] - 20, ...s });
@@ -139,7 +139,7 @@ const TT = khung("tth", {
     const L = dsDoi(h).slice(0, 8);
     const o = L.map((x, i) => [`${x.n} — cấp ${x.lvl}, ${PHAI[x.fac] || "chưa vào phái"}`, "chon", i]);
     o.push(["Ta chỉ ghé qua", null]);
-    return say(`Công Bình Tử: Muốn tỉ thí với ai? Ta dựng ${R("bóng")} của người đó (cùng cấp, cùng phái) để ngươi đấu. Hôm nay ${Y(S.luot + "/" + cf.luotNgay)} lượt, đã thắng ${Y(S.thang | 0)} trận.${L.length ? "" : "<enter>Chưa có ai gần cấp ngươi trên bảng xếp hạng."}`, o);
+    return say(`Võ Lâm Tỉ Thí Quan: Muốn tỉ thí với ai? Ta dựng ${R("bóng")} của người đó (cùng cấp, cùng phái) để ngươi đấu. Hôm nay ${Y(S.luot + "/" + cf.luotNgay)} lượt, đã thắng ${Y(S.thang | 0)} trận.${L.length ? "" : "<enter>Chưa có ai gần cấp ngươi trên bảng xếp hạng."}`, o);
   },
   viec(h, b, tk) {
     if (b.viec === "chon") {

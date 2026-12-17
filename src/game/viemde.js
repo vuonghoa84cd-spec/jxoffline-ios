@@ -6,7 +6,7 @@ import { taoDoi } from "./vadoi.js";
 import { HdXoyo, BacDau } from "./hdxoyo.js"; // khung Mộc Nhân Hạng / Long Môn Tiêu Cục / Hoạt động hằng ngày (anh Khoai 11/12)
 
 // bãi phòng riêng chạy trên bộ máy Viêm Đế: Viêm Đế, Anh Hùng Tháp, Ngũ Hành Trận (anh Khoai 11/12 — may-chu/anh-hung-thap.js, ngu-hanh-tran.js)
-const KINDS = new Set(["viêm đế", "anh hùng tháp", "ngũ hành trận", "thiên trì", "kiếm gia mê cung", "nguyệt ca đảo", "ác lang cốc", "võ đài", "tỉ thí", "trường đua"]); // + phó bản JX9 (may-chu/pho-ban-jx9.js — đề xuất 9, 17/12)
+const KINDS = new Set(["viêm đế", "anh hùng tháp", "ngũ hành trận", "thiên trì", "kiếm gia mê cung", "nguyệt ca đảo", "ác lang cốc", "võ đài", "tỉ thí", "trường đua", "phù ly", "linh lung tháp"]); // + phó bản JX9 (may-chu/pho-ban-jx9.js — đề xuất 9, 17/12)
 export const laVd = (z) => !!z && KINDS.has(z.kind);
 export const VdDoi = taoDoi({ vao: "vdVao", dan: "vdd", vt: "vdh", an: "vdAn" });
 
@@ -87,7 +87,7 @@ export const ViemDe = {
     }
   },
   // liên kết bảng nhiệm vụ "vd:hd" (Hoạt động hằng ngày) / "vd:lm" (xe tiêu Long Môn) — main.js bamNhiemVu
-  link(a) { if (a === "vd") return this.goi({ viec: "mo" }); if (a === "tc" || a === "mk" || a === "pp" || a === "kmr" || a === "lb" || a === "hbk" || a === "nl" || a === "dh" || a === "gmt" || a === "aht" || a === "nht" || a === "mnh" || a === "lnh" || a === "mtl" || a === "lmh" || a === "ddl" || a === "ttmc" || a === "kgmc" || a === "ncd" || a === "alc" || a === "ldx" || a === "tth" || a === "dnx") return this.goi({ hd: a, viec: "mo" }); return this.api ? HdXoyo.link(this.api, a) : null; }, // "vd:tc" Bạn Đồng Hành (phần 5)
+  link(a) { if (a === "vd") return this.goi({ viec: "mo" }); if (a === "tc" || a === "mk" || a === "pp" || a === "kmr" || a === "lb" || a === "hbk" || a === "nl" || a === "dh" || a === "gmt" || a === "aht" || a === "nht" || a === "mnh" || a === "lnh" || a === "mtl" || a === "lmh" || a === "ddl" || a === "ttmc" || a === "kgmc" || a === "ncd" || a === "alc" || a === "ldx" || a === "tth" || a === "dnx" || a === "plh" || a === "llt") return this.goi({ hd: a, viec: "mo" }); return this.api ? HdXoyo.link(this.api, a) : null; }, // "vd:tc" Bạn Đồng Hành (phần 5)
   // NPC dựng ở trình duyệt: xe tiêu / Tiêu sư Long Môn (main.js — cờ lmXe / lmDich)
   noiNpc(n) { return HdXoyo.noiNpc(n); },
   bamRoi() {
