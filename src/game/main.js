@@ -857,6 +857,7 @@ async function loadZone(zone, opt, L) {
   w.onAnToan = (an) => TongKim.laTran() || laTk(zone) || laLd(zone) || laDn(zone) ? null : TongKim.laTo() ? P.hud.msg(an ? "Vào doanh trại phe mình — khu an toàn, không đánh nhau được" : "Rời doanh trại — vào trận") : P.hud.msg(an ? `Vào khu vực an toàn của ${zone.n} — trạng thái phi chiến đấu, không thể đánh nhau` : `Rời khu vực an toàn — trạng thái chiến đấu`);
   // Rương chứa đồ (vật bản đồ — script client OpenBox()): mở khung rương + cửa sổ Đồ dùng
   w.onTalk = (n) => {
+    { const mt = hero && hero.ace && hero.ace.p5 && hero.ace.p5.hnx && hero.ace.p5.hnx.mt; if (mt && mt.loai === "chao" && !mt.n && mt.npc === n.name) return ViemDe.goi({ hd: "mtl", viec: "chao", ten: n.name }); } // Mặc Thạch Lão Nhân nhờ hỏi thăm (may-chu/hang-ngay-xoyo.js mtChao)
     if (n.script && /^(hq|cc):/.test(String(n.script))) return hoiQuanNpc(n); // 29 NPC Hội Quán Võ Lâm (Map 1010) 1:1 ACEV5
     if (n.name === "Lễ Quan" || (n.script && /lequan|礼官|liguan/i.test(String(n.script)))) return hoiQuanNpc({ ...n, script: "hq:lequan" }); // Lễ Quan mọi bản đồ: 30 Sự Kiện + quản lý hoạt động
     if (n.viec === "ruong") return GW && GW.openStore();
@@ -878,7 +879,7 @@ async function loadZone(zone, opt, L) {
     if (n.bacDau) return ViemDe.goi({ hd: "ts", viec: "bacDauNoi" }); // Bắc Đẩu Lão Nhân — Trùng Sinh 7 (hdxoyo.js BacDau)
     if (n.thuCung) return ViemDe.goi({ hd: "tc", viec: "mo" }); // Bạn Đồng Hành đi theo (hdxoyo.js ThuCung — phần 5)
     if (n.lmXe || n.lmDich) return ViemDe.noiNpc(n); // xe tiêu / Tiêu sư Long Môn (dựng ở trình duyệt — hdxoyo.js LongMon)
-    if (n.vd) return ViemDe.goi({ viec: "mo", ...(typeof n.vd === "string" ? { hd: n.vd } : {}) }); // vd: 1 Viêm Đế | "aht" Anh Hùng Tháp Sứ Giả | "nht" Ngũ Hành Trận (anh Khoai 11/12) // Bình Bình cô nương — Viêm Đế Bảo Tàng (anh Khoai 11/12 làm lại theo JX 9.0 — may-chu/viem-de.js, src/game/viemde.js)
+    if (n.vd) return ViemDe.goi({ viec: n.vdViec || "mo", ...(n.vdN != null ? { n: n.vdN } : {}), ...(typeof n.vd === "string" ? { hd: n.vd } : {}) }); // vd: 1 Viêm Đế | "aht" Anh Hùng Tháp Sứ Giả | "nht" Ngũ Hành Trận (anh Khoai 11/12) // Bình Bình cô nương — Viêm Đế Bảo Tàng (anh Khoai 11/12 làm lại theo JX 9.0 — may-chu/viem-de.js, src/game/viemde.js)
     if (n.rtb) return moRuongTb(n.rtb); // Rương Thần Bí (anh 03/11 — may-chu/ruong-tb.js)
     if (n.mc) return n.mc === "su" ? minhChu({ viec: "mo" }, n.name || undefined) : n.mc === "thu" ? minhChu({ viec: "nguoi", ai: n.name }, n.name) : haiCay(n); // nhiệm vụ Võ Lâm Minh Chủ (anh 03/11)
     if (n.tay) return tayTuy({ viec: "mo" }); // Thích Minh — đảo Tẩy Tủy (anh 28/10 — may-chu/tay-tuy.js)
@@ -1226,7 +1227,7 @@ function zoneNpcs(zone) {
   // bh: Người hướng dẫn bang hội (anh 14/11 — Bang hội đợt 1, npc-them.json cờ bh: 1, mẫu client 1783) — main.js bangHoiNpc
   // bhVai: NPC khu vực bang (đợt 4 — khuNpc); nhà / cột lọc theo cấp tác phường / cấp bang của bang mình (khuHien)
   // ld: Công Bình Tử (Ba Lăng, Biện Kinh — lôi đài, anh 15/11); ldRa: Trương Tam / Lý Tứ trong sân (hội thoại qua script "s1:loi-dai" / "s1:loi-dai-ra" — loiDaiFn)
-  return [...[...L.talk, ...them.filter(khuHien)].map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.truoc ? { truoc: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.bc ? { bc: 1 } : {}), ...(n.vd ? { vd: n.vd } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...(n.bh ? { bh: 1 } : {}), ...(n.viec ? { viec: n.viec } : {}), ...(n.bhVai ? { bhVai: n.bhVai } : {}), ...(n.ld ? { ld: n.ld } : {}), ...(n.ldRa ? { ldRa: 1 } : {}), ...(n.dn ? { dn: n.dn } : {}), ...xy(n) })), // viec "ruong": Thủ khố đảo Tẩy Tủy (lượt 86) mở rương; dn: Truy Phong Sứ Giả / Ông chủ đường đua (đua ngựa — hội thoại qua script "s1:dua-ngua" / "s1:dua-ngua-dich")
+  return [...[...L.talk, ...them.filter(khuHien)].map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.truoc ? { truoc: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.bc ? { bc: 1 } : {}), ...(n.vd ? { vd: n.vd, ...(n.vdViec ? { vdViec: n.vdViec, vdN: n.vdN } : {}) } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...(n.bh ? { bh: 1 } : {}), ...(n.viec ? { viec: n.viec } : {}), ...(n.bhVai ? { bhVai: n.bhVai } : {}), ...(n.ld ? { ld: n.ld } : {}), ...(n.ldRa ? { ldRa: 1 } : {}), ...(n.dn ? { dn: n.dn } : {}), ...xy(n) })), // viec "ruong": Thủ khố đảo Tẩy Tủy (lượt 86) mở rương; dn: Truy Phong Sứ Giả / Ông chủ đường đua (đua ngựa — hội thoại qua script "s1:dua-ngua" / "s1:dua-ngua-dich")
     ...vat.map((o) => ({ obj: o.id, viec: o.viec, script: o.script, name: o.ten, role: "talk", ...xy(o) }))];
 }
 // việc của script khi nhập phái (SetFaction / SetCamp / SetRank…, src/game/npcdlg.js) -> nhân vật

@@ -22,8 +22,7 @@ const V = () => require("./p5-vat.js");
 const dong = ["Đóng", null];
 
 const GOC = {
-  macThach: { tuan: 140, vong: 20, giet: 30, tc: 10, tcVong: 20, tcHet: 100, kn: 1500000, cap: 90,
-    shop: [["Văn Cương cấp 1", "p5:vc:1", 1, 100], ["Tinh Hỏa Than", "ace:ms:4551", 1, 60], ["Huyền Hỏa Than", "ace:ms:3507", 1, 120], ["Đại Tinh Ngọc", "ace:ms:4832", 1, 80]] },
+  macThach: { tuan: 140, vong: 20, tc: 10, tcVong: 20, tcHet: 100, kn: 1500000, cap: 120, gia: 100 },
   longMach: { cap: 90, ngay: 5, du: 3, gan: 170, xa: [700, 1500], tlRuong: 0.2, kn: 2000000, tien: 80000, ruong: { tien: 300000, kn: 3000000, xu: 1 } },
   khoBau: { gan: 170, kn: 4000000, tien: 500000, tlXu: 0.3, xu: 3, mon: [["ace:ms:4551", 2]] },
   denLong: { tu: 19.5, den: 20, moMoiLuc: false, kn: 5000000, tien: 200000, xu: 2, hhl: 2, choSai: 8 },
@@ -41,6 +40,7 @@ function tt(h) {
   const d = hom(), w = tuan();
   if (S.ngay !== d) { S.ngay = d; S.lmN = 0; S.lmXong = 0; S.dl = { xong: 0, chuoi: 0 }; S.mtHom = 0; }
   if (S.tuan !== w) { S.tuan = w; S.mtN = 0; }
+  if (S.mt && !S.mt.loai) S.mt = null; // việc kiểu cũ (trước khi làm lại theo XOYO)
   S.tc |= 0; S.tbd |= 0; S.dl = S.dl || { xong: 0, chuoi: 0 };
   return S;
 }
@@ -79,49 +79,137 @@ function laBan(D, tk, gan, xa) {
 }
 
 // ---------- giết quái (do.js gietQuai) ----------
-function giet(h, Z, cho) {
+function giet(h, Z, cho, id) {
   if (!h || !Z) return;
   if (cho) ghiDiem(Z.id | 0, cho.x, cho.y);
   const P = h.ace && h.ace.p5 && h.ace.p5.hnx; if (!P) return;
-  const mt = P.mt; if (mt && mt.z === (Z.id | 0) && mt.n < mt.can) mt.n++;
+  const mt = P.mt; if (mt && mt.loai === "quai" && mt.z === (Z.id | 0) && (id | 0) === mt.id && mt.n < mt.can) mt.n++;
 }
 
-// ---------- Mặc Thạch Lão Nhân ----------
+// ---------- Mặc Thạch Lão Nhân (XOYO 墨石老人 — bảng việc gốc settings\task\moshi\type_N.txt trong gói XOYO, lấy theo băm tên tệp) ----------
+// XOYO: cấp ≥ 120, cả ngày; mỗi lần 1 việc ngẫu nhiên trong các loại: 1 hỏi thăm NPC, 6 nộp "lệnh" của hoạt động khác, 7 mua / tìm 1 món,
+// 8 hái 2 cây thuốc, 9 diệt 2 con quái chỉ định (loại 2–5 không có trong gói). Mỗi tuần tối đa 140 việc, mỗi việc +10 Thần Cơ, 20 việc là 1 vòng
+// +20, đủ 7 vòng +100; Thần Cơ đổi Văn Cương phẩm cấp 1 các loại (món khóa). 2 việc đầu mỗi ngày +5 năng động (activitydetail.ini).
+// Bản mình chỉ giữ những dòng có NPC / bản đồ / quái / vật phẩm trong game (bản đồ Lâm An, Thành Đô… chưa có): dòng bỏ ghi ở MT_BO.
+const MT_CHAO = [ // type_1: [NPC, nơi đứng trong game]
+  ["Hoàng Thành Ty Đề Điểm Quan", "Hội Quán Võ Lâm"], ["Triều Đình Chiêu Mộ Sứ", "Hội Quán Võ Lâm"], ["Võ Lâm Truyền Nhân", "Biện Kinh, Hội Quán Võ Lâm"],
+  ["Nhiếp Thí Trần", "Ba Lăng huyện, Hội Quán Võ Lâm"], ["Bình Bình cô nương", "Hội Quán Võ Lâm"],
+];
+const MT_LENH = [ // type_6: [mã sự kiện, tên lệnh, việc]
+  ["st", "Sát Thủ Chi Lệnh", "Nhiếp Thí Trần ở các thành dường như cần giúp, làm xong 1 nhiệm vụ Sát thủ sẽ có"],
+  ["mc", "Hiệp Nghĩa Chi Lệnh", "Long Nhi / Hắc Bạch Sứ Giả dường như cần giúp, làm xong 1 nhiệm vụ Võ Lâm Minh Chủ sẽ có"],
+  ["lm", "Long Mạch Chi Lệnh", "Triều Đình Chiêu Mộ Sứ dường như cần giúp, tìm xong 1 long mạch sẽ có"],
+];
+const MT_VAT = [ // type_7: [khóa, tên, gợi ý]
+  ["boot:2", "Bố Ngoa", "tiệm tạp hóa"], ["boot:3", "Thiên tầng bố Ngoa", "tiệm tạp hóa"], ["boot:4", "Cát Ngoa", "tiệm tạp hóa"], ["boot:1", "Thảo Ngoa", "tiệm tạp hóa"],
+  ["belt:1", "Ngưu Bì Yêu Đái", "tiệm tạp hóa"], ["belt:2", "Lang Bì Yêu Đái", "tiệm tạp hóa"], ["cuff:1", "Thanh Đồng Thủ Trạc", "tiệm tạp hóa"],
+  ["potion:1", "Kim Sáng Dược (tiểu)", "dược điếm"], ["potion:2", "Kim Sáng Dược (trung)", "dược điếm"], ["potion:3", "Kim Sáng Dược (đại)", "dược điếm"],
+  ["potion:6", "Ngưng Thần đan (tiểu)", "dược điếm"], ["potion:7", "Ngưng Thần đan (trung)", "dược điếm"], ["potion:8", "Ngưng Thần đan (đại)", "dược điếm"],
+  ["meleeweapon:1", "Thiết Trủy thủ", "thợ rèn"], ["meleeweapon:2", "Cang Kiếm", "thợ rèn"], ["meleeweapon:21", "Thiêu Hỏa Côn", "thợ rèn"],
+  ["ms:147:1", "Huyền Tinh Khoáng Thạch cấp 1", "đánh Tống Kim, long mạch hoặc giết quái ngoài dã ngoại đều có thể có"],
+  ["ace:ms:197", "Thưởng Thiện lệnh", "giết quái ngoài dã ngoại có thể có"], ["ace:ms:198", "Phạt ác lệnh", "giết quái ngoài dã ngoại có thể có"],
+  ["*trang", "1 món trang bị trắng hoặc xanh", "giết quái ngoài dã ngoại có thể có"],
+];
+const MT_HAI = { ten: "Cúc Trường Thảo", z: 37, noi: "Biện Kinh", xy: [214, 214], can: 2, hoi: 60 }; // type_8 dòng 2 (Biện Kinh 214,214) — 6 dòng kia ở thành chưa có
+const MT_QUAI = [ // type_9: [id quái, tên, bãi, lời]
+  [601, "Sãn Vũ", 321, "Sãn Vũ ở Trường Bạch sơn Nam gần đây chặn cướp người qua đường, thật vô pháp vô thiên, ngươi đi trừng trị 2 tên Sãn Vũ giúp ta"],
+  [707, "Thần Tý", 336, "Thần Tý ở Phong Lăng độ gần đây cản trở thuyền qua sông, thật to gan, ngươi đi dẹp 2 tên Thần Tý để răn đe bọn còn lại"],
+  [588, "Bôn Lôi", 319, "Bôn Lôi ở Lâm Du Quan gần đây càng lúc càng quá quắt, ngươi đi thu thập 2 tên Bôn Lôi giúp ta"],
+  [20, "Nhãn Kính Mãng xà", 167, "Điểm Thương sơn gần đây rắn độc tràn lan, cắn bị thương rất nhiều người qua đường, ngươi đi giết 2 con Nhãn Kính Mãng xà"],
+  [147, "Đao khách", 93, "Đao khách ở Tiến Cúc động tưởng biết chút võ mèo cào đã ức hiếp lương dân, ngươi đi trừng trị 2 tên, cảnh cáo bọn chúng"],
+];
+const MT_BO = "Chưa có trong game: hỏi thăm Linh Phán / Chưởng Đăng Cung Nữ / Trường Ca Môn / Thí Luyện Đường / Võ Lâm Liên Đấu quan viên, lệnh Tín sứ, Cẩm hài / Tú hài / Nga My thích, hái thuốc ở 6 thành khác, Ác Ni (Trường Giang Nguyên Đầu), Tuyết Báo (Vũ Di sơn)";
+const laTrang = (o) => o && /^(meleeweapon|rangeweapon|armor|helm|boot|belt|cuff|ring|amulet|pendant):/.test(o.k) && !o.khoa && !o.dang;
+function mtDem(h, T) {
+  if (T.loai === "vat") return T.k === "*trang" ? (h.bag || []).filter(laTrang).length : M.demMon(h, T.k);
+  return T.n | 0;
+}
+function mtDong(h, T) {
+  const n = Math.min(mtDem(h, T), T.can), d = `(${n}/${T.can})`;
+  if (T.loai === "chao") return `Thay Mặc Thạch Lão Nhân hỏi thăm ${Y(T.npc)} — ${T.noi} ${T.n ? "<color=green>(đã hỏi thăm)<color>" : ""}`;
+  if (T.loai === "lenh") return `${T.viec} ${R(T.ten)}, lão cần vật này làm bằng ${T.n ? "<color=green>(đã có)<color>" : ""}`;
+  if (T.loai === "vat") return `Giúp Mặc Thạch Lão Nhân mua / tìm ${Y(T.ten)} (${T.goi}) ${d}`;
+  if (T.loai === "hai") return `Tới ${T.noi} (${MT_HAI.xy.join(",")}) hái ${T.can} cây ${Y(MT_HAI.ten)} ${d}`;
+  return `${T.loi} ${d}`;
+}
 function mtMo(h, tin = []) {
   const S = tt(h), c = C().macThach, T = S.mt, o = [];
   const vong = Math.floor((S.mtN | 0) / c.vong);
-  if (T && T.n >= T.can) o.push(["Giao việc", "mtGiao"]);
+  if (T && mtDem(h, T) >= T.can) o.push(["Hoàn thành việc", "mtGiao"]);
   else if (!T && (S.mtN | 0) < c.tuan) o.push(["Nhận việc", "mtNhan"]);
-  else if (T) o.push(["Bỏ việc này (nhận việc khác)", "mtBo"]);
-  o.push(["Đổi đồ bằng Thần Cơ", "mtShop"], dong);
-  const viec = T ? `Việc đang làm: hạ ${T.can} quái ở ${Y(tenBai(T.z))} (${Math.min(T.n, T.can)}/${T.can}).` : "Chưa nhận việc.";
-  return { ...say(`Mặc Thạch Lão Nhân: Lão có nhiều việc vặt cần người giúp.<enter>Tuần này đã làm ${Y(`${S.mtN | 0}/${c.tuan}`)} việc (vòng ${vong}/7) · Thần Cơ: ${Y(S.tc)}<enter>${viec}<enter>Mỗi việc +${c.tc} Thần Cơ, mỗi ${c.vong} việc thêm ${c.tcVong}, đủ ${c.tuan} việc thêm ${c.tcHet}.`, o), tin };
+  if (T) o.push(["Bỏ việc này", "mtBo"]);
+  o.push(["Cửa hàng Thần Cơ", "mtShop"], dong);
+  const viec = T ? `Việc đang làm: ${mtDong(h, T)}` : "Chưa nhận việc.";
+  return { ...say(`Mặc Thạch Lão Nhân: Lão có nhiều việc vặt cần người giúp.<enter>Tuần này đã làm ${Y(`${S.mtN | 0}/${c.tuan}`)} việc (vòng ${vong}/7) · Thần Cơ: ${Y(S.tc)}<enter>${viec}`, o), tin };
 }
 function mtNhan(h) {
-  const S = tt(h), c = C().macThach; if ((h.lvl | 0) < c.cap) loi(`Cần đạt cấp ${c.cap}`);
+  const S = tt(h), c = C().macThach; if ((h.lvl | 0) < c.cap) loi(`Đại hiệp cần đạt cấp ${c.cap} mới giúp được lão`);
   if (S.mt) loi("Đang có việc"); if ((S.mtN | 0) >= c.tuan) loi(`Tuần này đã làm đủ ${c.tuan} việc`);
-  const B = baiHopCap(h); if (!B.length) loi("Chưa có bãi hợp cấp");
-  { const z = rnd(B).id; S.mt = { z, tb: tenBai(z), can: c.giet, n: 0 }; }
-  return mtMo(h, [`Nhận việc Mặc Thạch: hạ ${c.giet} quái ở ${tenBai(S.mt.z)}.`]);
+  const loai = rnd(["chao", "lenh", "vat", "hai", "quai"]);
+  let T;
+  if (loai === "chao") { const [npc, noi] = rnd(MT_CHAO); T = { loai, npc, noi, can: 1, n: 0 }; }
+  else if (loai === "lenh") { const [ma, ten, viec] = rnd(MT_LENH); T = { loai, ma, ten, viec, can: 1, n: 0 }; }
+  else if (loai === "vat") { const [k, ten, goi] = rnd(MT_VAT); T = { loai, k, ten, goi, can: 1 }; }
+  else if (loai === "hai") T = { loai, noi: MT_HAI.noi, can: MT_HAI.can, n: 0 };
+  else { const [id, ten, z, l] = rnd(MT_QUAI); T = { loai, id, ten, z, tb: tenBai(z), loi: `${l} (${tenBai(z)})`, can: 2, n: 0 }; }
+  T.mo = mtDong(h, T).replace(/<[^>]+>/g, "").replace(/\s*\(\d+\/\d+\)\s*$/, "").trim();
+  S.mt = T;
+  return mtMo(h, [`Nhận việc Mặc Thạch: ${mtDong(h, T).replace(/<[^>]+>/g, "")}`]);
 }
 function mtGiao(h) {
-  const S = tt(h), c = C().macThach, T = S.mt; if (!T || T.n < T.can) loi("Việc chưa xong");
+  const S = tt(h), c = C().macThach, T = S.mt; if (!T || mtDem(h, T) < T.can) loi("Việc chưa xong");
+  if (T.loai === "vat") {
+    if (T.k === "*trang") { const o = (h.bag || []).find(laTrang); h.bag.splice(h.bag.indexOf(o), 1); }
+    else M.boMon(h, T.k, 1);
+  }
   S.mt = null; S.mtN = (S.mtN | 0) + 1; S.mtHom = (S.mtHom | 0) + 1;
   let tc = c.tc; if (S.mtN % c.vong === 0) tc += c.tcVong; if (S.mtN === c.tuan) tc += c.tcHet;
   S.tc += tc;
+  try { P5.phat(h, "hnx", { mt: 1 }); } catch {}
   return mtMo(h, ghiHd(h, [`Xong việc Mặc Thạch (${S.mtN}/${c.tuan}): +${tc} Thần Cơ, ${kn(h, M.knCap(h, c.kn))}.`]));
 }
-function mtShop(h) {
-  const S = tt(h), c = C().macThach;
-  return say(`Đổi đồ bằng Thần Cơ (đang có ${Y(S.tc)}).`, [...c.shop.map(([t, , n, gia], i) => [`${n} ${t} — ${gia} Thần Cơ`, "mtDoi", i]), ["Trở lại", "mtMo"], dong]);
+function mtShop(h, trang = 0) {
+  const S = tt(h), c = C().macThach, L = mtHang(), tu = (trang | 0) * 8, ds = L.slice(tu, tu + 8);
+  const o = ds.map(([k, t], i) => [`${t} — ${c.gia} Thần Cơ`, "mtDoi", tu + i]);
+  if (tu + 8 < L.length) o.push(["Trang sau", "mtShop2", (trang | 0) + 1]);
+  if (tu > 0) o.push(["Trang trước", "mtShop2", (trang | 0) - 1]);
+  o.push(["Trở lại", "mtMo"], dong);
+  return say(`Cửa hàng Thần Cơ — Văn Cương phẩm cấp 1 (món khóa). Đang có ${Y(S.tc)} Thần Cơ.`, o);
+}
+let _hang = null;
+function mtHang() {
+  if (_hang) return _hang;
+  try { const vc = require("../assets/data/nung-luyen.json").vc; _hang = Object.entries(vc).filter(([, x]) => x.lv === 1).map(([id, x]) => [`p5:vc:${id}`, x.n]); }
+  catch { _hang = [["p5:vc:1", "Thương Long Văn Cương- Giáp [Cấp 1]"]]; }
+  return _hang;
 }
 function mtDoi(h, i) {
-  const S = tt(h), x = C().macThach.shop[i | 0]; if (!x) loi("Món không rõ");
-  if (S.tc < x[3]) loi(`Cần ${x[3]} Thần Cơ`);
-  const t = mon(h, x[1], x[2]); if (!t) loi("Không đổi được (hành trang đầy?)");
-  S.tc -= x[3];
-  return { ...mtShop(h), tin: [`Đổi ${x[3]} Thần Cơ lấy ${t}.`] };
+  const S = tt(h), c = C().macThach, x = mtHang()[i | 0]; if (!x) loi("Món không rõ");
+  if (S.tc < c.gia) loi(`Cần ${c.gia} Thần Cơ`);
+  const t = mon(h, x[0], 1); if (!t) loi("Không đổi được (hành trang đầy?)");
+  S.tc -= c.gia;
+  return { ...mtShop(h, Math.floor((i | 0) / 8)), tin: [`Đổi ${c.gia} Thần Cơ lấy ${t}.`] };
 }
+// hỏi thăm (trình duyệt gọi trước khi mở hội thoại NPC đó — main.js onTalk)
+function mtChao(h, ten) {
+  const S = tt(h), T = S.mt; if (!T || T.loai !== "chao" || T.n || T.npc !== String(ten)) loi("Không có việc hỏi thăm");
+  T.n = 1;
+  return { talk: [`${T.npc}: Mặc Thạch Lão Nhân vẫn khỏe chứ? Đa tạ đại hiệp đã ghé hỏi thăm, nhờ đại hiệp gửi lời ta cảm tạ lão.`], tin: ["Đã hỏi thăm thay Mặc Thạch Lão Nhân — về gặp lão để hoàn thành việc."] };
+}
+// hái Cúc Trường Thảo (cây ở Biện Kinh — npc-them.json vd "mtl", vdViec "hai")
+const MT_CD = new Map(); // tk:cây -> lúc hái lại được
+function mtHai(h, tk, cay) {
+  const S = tt(h), T = S.mt;
+  if (!T || T.loai !== "hai") loi(`Đây là ${MT_HAI.ten}, Mặc Thạch Lão Nhân nhờ thì mới cần hái`);
+  if ((T.n | 0) >= T.can) loi("Ngươi đã thu thập đủ rồi!");
+  const k = `${tk.ten}:${cay | 0}`, t = MT_CD.get(k) || 0; if (Date.now() < t) loi("Cây này vừa bị hái, chờ chút nữa mọc lại");
+  MT_CD.set(k, Date.now() + MT_HAI.hoi * 1000);
+  T.n = (T.n | 0) + 1;
+  return { tin: [`Hái được 1 ${MT_HAI.ten} (${T.n}/${T.can})`] };
+}
+// nộp lệnh: sự kiện từ hoạt động khác (p5.js phat — sát thủ "st", Minh Chủ "mc", Long Mạch "hnx" { lm })
+function mtLenh(h, ma) { const P = h && h.ace && h.ace.p5 && h.ace.p5.hnx, T = P && P.mt; if (T && T.loai === "lenh" && T.ma === ma && !T.n) { T.n = 1; return [`Nhận được ${T.ten} — mang về cho Mặc Thạch Lão Nhân.`]; } return []; }
+try { P5.dangKy("mac-thach", (h, loai, d) => (loai === "st" && !d.mk ? mtLenh(h, "st") : loai === "mc" ? mtLenh(h, "mc") : loai === "hnx" && d.lm ? mtLenh(h, "lm") : [])); } catch {}
 
 // ---------- Long Mạch + Tàng Bảo Đồ ----------
 function lmMo(h, tk, tin = []) {
@@ -243,13 +331,16 @@ function dlDap(h, n) {
 
 // ---------- đăng ký NPC ----------
 function K(ten, tde, lam) { M.dangKy({ ten, tde, dang: () => null, lam }); }
-K("mtl", "Mặc Thạch Lão Nhân", (h, b) => {
+K("mtl", "Mặc Thạch Lão Nhân", (h, b, tk) => {
   switch (b.viec) {
     case "mo": case "mtMo": return mtMo(h);
     case "mtNhan": return mtNhan(h);
     case "mtGiao": return mtGiao(h);
     case "mtBo": { const S = tt(h); S.mt = null; return mtMo(h, ["Đã bỏ việc."]); }
     case "mtShop": return mtShop(h);
+    case "mtShop2": return mtShop(h, b.n);
+    case "chao": return mtChao(h, b.ten);
+    case "hai": return mtHai(h, tk, b.n);
     case "mtDoi": return mtDoi(h, b.n);
     default: loi("Việc không rõ");
   }
@@ -277,7 +368,7 @@ K("ddl", "Hoa Đăng", (h, b) => {
 // ---------- Kiếm Hiệp Bảo Điển (hoat-dong-ngay.js HD): đếm lượt hôm nay ----------
 const homNay = (h) => { const P = h.ace && h.ace.p5 && h.ace.p5.hnx; return P && P.ngay === hom() ? P : null; };
 const HD_THEM = [
-  ["mtl", "Mặc Thạch Lão Nhân", (h) => { const P = homNay(h); return P ? P.mtHom | 0 : 0; }, [[1, 5, 1], [5, 5, 1]], { kn: 1500000, tien: 50000, knHM: 3000000, xu: 1 }],
+  ["mtl", "Mặc Thạch Lão Nhân", (h) => { const P = homNay(h); return P ? P.mtHom | 0 : 0; }, [[1, 5, 0], [2, 5, 0]], { kn: 1500000, tien: 50000, knHM: 3000000, xu: 1 }],
   ["lmh", "Long Mạch", (h) => { const P = homNay(h); return P ? P.lmXong | 0 : 0; }, [[3, 10, 2]], null],
   ["ddl", "Đoán đèn lồng", (h) => { const P = homNay(h); return P && P.dl ? P.dl.xong | 0 : 0; }, [[1, 5, 1]], null],
 ];

@@ -1309,7 +1309,7 @@ function gietQuai(h, ds, ctx) {
     const g = khongRoi ? 0 : g0;
     if (khongRoi) its.length = 0;
     kq.kn += e; kq.len += len; kq.n++;
-    if (!va) try { HNX().giet(h, Z, cho); } catch {} // gói hằng ngày XOYO: Long Nhi / Mặc Thạch đếm quái, ghi chỗ đào Long Mạch (may-chu/hang-ngay-xoyo.js — đề xuất 8, 17/12)
+    if (!va) try { HNX().giet(h, Z, cho, id); } catch {} // gói hằng ngày XOYO: Long Nhi / Mặc Thạch đếm quái, ghi chỗ đào Long Mạch (may-chu/hang-ngay-xoyo.js — đề xuất 8, 17/12)
     // Tỷ lệ rơi Chân Nguyên & Hộ Mạch Đơn (Mức 2 — cày chậm theo lộ trình):
     //   - Thủ Lĩnh / Boss bãi: 100% -> +25 CN + 4 HMD
     //   - Tinh Anh (quái xanh): 25% -> +8 CN + 1 HMD
