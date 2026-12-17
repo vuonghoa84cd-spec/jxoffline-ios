@@ -3245,7 +3245,7 @@
     "han": 1800,
     "chuanBi": 15,
     "nghi": 5,
-    "moMoiLuc": true,
+    "moMoiLuc": false,
     "lich": {
       "thu": [
         3,
@@ -3307,7 +3307,7 @@
       10,
       23
     ],
-    "moMoiLuc": true,
+    "moMoiLuc": false,
     "luotNgay": 5,
     "doiMienPhi": 5,
     "giaDoi": 50000,
