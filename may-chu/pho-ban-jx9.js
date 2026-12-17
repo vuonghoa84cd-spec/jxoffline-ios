@@ -32,15 +32,7 @@ const HANG = (() => { try { const B = JSON.parse(fs.readFileSync(path.join(__dir
 // quái: [tpl Node, tên JX9, số con, loại de | tinh | boss]
 const PB = {
   // ttmc (Thiên Trì Mật Cảnh) làm lại 17/12 trên bản đồ thật — may-chu/thien-tri.js
-  kgmc: { tde: "Kiếm Gia Mê Cung", kind: "kiếm gia mê cung", bai: 9481, map: "hh198", npc: "Kiếm Gia Sứ Giả", capVao: 120, lv: 140, han: 1800, doi: [1, 6], chetToiDa: 3, lenh: null,
-    phong: 6, // số phòng (mỗi phòng 1 việc ngẫu nhiên), cuối là Lãnh Băng
-    viec: [
-      { ten: "Dọn sạch quái canh phòng", dot: [[[982, "Kiếm Gia môn đồ", 14, "de"]]] },
-      { ten: "Hạ thủ lĩnh phòng", dot: [[[545, "Kiếm Gia hộ pháp", 1, "boss"], [982, "Kiếm Gia môn đồ", 4, "de"]]] },
-      { ten: "Đẩy lui 2 đợt tấn công", dot: [[[982, "Kiếm Gia môn đồ", 8, "de"]], [[982, "Kiếm Gia môn đồ", 8, "de"], [545, "Kiếm Gia tinh anh", 2, "tinh"]]] },
-      { ten: "Phá trận kiếm", dot: [[[545, "Kiếm trận tinh anh", 6, "tinh"]]] },
-    ],
-    cuoi: { ten: "Phòng cuối — Lãnh Băng", dot: [[[1120, "Lãnh Băng (Kiếm Gia)", 1, "boss"], [545, "Kiếm Gia tinh anh", 3, "tinh"]]] } },
+  // kgmc (Kiếm Gia Mê Cung) làm lại 17/12 theo JX9 maze_single trên bản đồ thật — may-chu/kiem-gia.js
   ncd: { tde: "Nguyệt Ca Đảo", kind: "nguyệt ca đảo", bai: 9681, map: "hh249", npc: "Thuyền Phu Nguyệt Ca Đảo", capVao: 120, lv: 150, han: 2100, doi: [1, 6], lenh: "ace:ms:2908",
     tang: [
       { ten: "Bờ đảo", dot: [[[711, "Nguyệt Ca Võ Vệ", 6, "de"], [712, "Nguyệt Ca Võ Vệ", 6, "de"], [713, "Nguyệt Ca Võ Vệ", 4, "de"]]] },

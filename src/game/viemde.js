@@ -3,7 +3,8 @@
 // hồi sinh (ViemDe.goi chet), nhịp (vdKq -> thuong, vdDi, vdPhong), Bí Bảo (moBao), bảng nhiệm vụ (nhiemVu), "Rời bảo tàng" (bamRoi), công cụ thử (xuLy), tick.
 import { Net } from "./net.js";
 import { taoDoi } from "./vadoi.js";
-import { HdXoyo, BacDau } from "./hdxoyo.js"; // khung Mộc Nhân Hạng / Long Môn Tiêu Cục / Hoạt động hằng ngày (anh Khoai 11/12)
+import { HdXoyo, BacDau } from "./hdxoyo.js";
+import { KiemGia } from "./kiemgia.js"; // Kiếm Gia Mê Cung — vật trong gian, thanh tiến độ (soát lại 5b, 17/12) // khung Mộc Nhân Hạng / Long Môn Tiêu Cục / Hoạt động hằng ngày (anh Khoai 11/12)
 
 // bãi phòng riêng chạy trên bộ máy Viêm Đế: Viêm Đế, Anh Hùng Tháp, Ngũ Hành Trận (anh Khoai 11/12 — may-chu/anh-hung-thap.js, ngu-hanh-tran.js)
 const KINDS = new Set(["viêm đế", "anh hùng tháp", "ngũ hành trận", "thiên trì", "kiếm gia mê cung", "nguyệt ca đảo", "ác lang cốc", "võ đài", "tỉ thí", "trường đua", "phù ly", "linh lung tháp"]); // + phó bản JX9 (may-chu/pho-ban-jx9.js — đề xuất 9, 17/12)
@@ -46,6 +47,7 @@ export const ViemDe = {
     if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => A.richText(t, h.name, ten)), 0, null);
     if (j.di) A.diPld(j.di);
     if (j.ttKc != null || j.ttRuong || j.ttRb || j.ttDi) HdXoyo.thienTri(j); // Thiên Trì Mật Cảnh (thientri.js)
+    if (j.kgBar) KiemGia.nhan(A, j); // Kiếm Gia Mê Cung (kiemgia.js)
     if (j.tatDen) HdXoyo.tatDen(j.tatDen); // hoa đăng vừa bấm tắt ngay (hdxoyo.js HoaDang)
     if (j.moUi) HdXoyo.moUi(A, j);
     if (j.hoiTen) { const t = window.prompt(j.hoiTen.tieuDe || "Nhập tên", ""); if (t) this.goi({ hd: j.hoiTen.hd, viec: j.hoiTen.viec, t }); } // đổi tên Bạn Đồng Hành
@@ -121,6 +123,7 @@ export const ViemDe = {
   step(dt) { if (this.api) HdXoyo.step(this.api, dt); },
   tick() {
     const A = this.api; if (!A) return;
+    KiemGia.tick(A); // Kiếm Gia Mê Cung (kiemgia.js)
     HdXoyo.tick(A); // Long Môn Tiêu Cục: xe tiêu theo người (mọi bãi — hdxoyo.js LongMon)
     const w = A.world(), h = A.hero(), P = A.P;
     if (!w || !h || !laVd(w.zone) || A.zoneLoad()) { this.S.dot = 0; this.S.phut = -1; this.S.ket = 0; return; }
@@ -157,4 +160,5 @@ export const ViemDe = {
   },
 };
 
-HdXoyo.xuLy = (j) => ViemDe.xuLy(j); // khung Long Môn dùng hội thoại chung
+HdXoyo.xuLy = (j) => ViemDe.xuLy(j);
+KiemGia.VdDoi = VdDoi; KiemGia.xuLy = (j) => ViemDe.xuLy(j); // khung Long Môn dùng hội thoại chung

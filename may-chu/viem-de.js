@@ -176,7 +176,7 @@ function trangThaiP(P, tk, full, dan) {
     chu: tenTv(P, P.chu), tv: P.tv.map((x) => [x.ten, P.trong.has(x.tk) ? 1 : 0]), hp: [...P.q.values()].map((m) => [m.uid, Math.max(0, Math.ceil(m.mau))]),
     dan: dan || [], ack: P.ack.get(tk) || 0, gio: Date.now(), hs: 1, lenh: (P.tv.find((x) => x.tk === tk) || {}).lenh ? 1 : 0,
     ten: KBP(P) ? "" : VD.mon[P.thu[Math.min(9, P.ai - 1)]][1].replace(/^(Môn đệ|Đệ tử|Đệ t\?)\s*/i, ""), kb: P.kb || "vd", ...(KBP(P) ? KBP(P).tt(P) : {}),
-    ...(full ? { q: [...P.q.values()].map((m) => [m.uid, m.tpl, m.lv, m.he, m.ten, m.mauMax, m.x, m.y, m.boss, m.st[0], m.st[1], m.ar, m.def, 0]), vt: [...P.vt].map(([u, v]) => [u, ...v]) } : {}) };
+    ...(full ? { q: [...P.q.values()].map((m) => [m.uid, m.tpl, m.lv, m.he, m.ten, m.mauMax, m.x, m.y, m.boss, m.st[0], m.st[1], m.ar, m.def, 0, m.hinh || "", m.dung ? 1 : 0]), vt: [...P.vt].map(([u, v]) => [u, ...v]) } : {}) };
 }
 function phatP(P) {
   P.guiLuc = Date.now(); P.doi = false; P.gap = false;
