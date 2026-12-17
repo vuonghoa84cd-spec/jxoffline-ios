@@ -91,6 +91,7 @@ export const BossTG = {
         m = w.spawnMob(false, 0, { id: b.tpl, lvl: b.lv, series: b.he, at: [b.x, b.y], ten: b.ten, btg: true });
         if (!m) continue;
         Object.assign(m, { btg: b.u, dacBiet: true, name: b.ten, mienChoang: 1, heSt: "poison" }); // lượt 86: miễn choáng, đòn chủ độc (khi chưa có chiêu)
+        if (b.tt && b.hinh && w.P.npc) { m.type = b.hinh; w.P.npc.ensure(m.type); m.hurtDur = w.P.npc.duration(m.type, "hurt") || 0.5; } // Hoàng Nhan Quảng Dương (Thiên Trì tầng 4)
         if (b.bl) { m.bl = b.bl; if (b.hinh && w.P.npc) { m.type = b.hinh; w.P.npc.ensure(m.type); m.hurtDur = w.P.npc.duration(m.type, "hurt") || 0.5; } } // Boss Bạo Loạn (may-chu/bao-loan.js)
         // siêu boss sự kiện (anh 18/11 — may-chu/boss-tg.js goiSk): hình boss của client anh chọn (b.hinh — boss193), miễn chậm, chiêu 90 mọi phái (ganChieu)
         if (b.sk) { const P = w.P; Object.assign(m, { sk: 1, mienCham: 1, type: b.hinh || m.type, radius: Math.round((m.radius || 20) * 1.5) }); if (P.npc) { P.npc.ensure(m.type); m.hurtDur = P.npc.duration(m.type, "hurt") || 0.5; } this.vongVhd(m, b); }
@@ -225,6 +226,12 @@ export const BossTG = {
         A.msg(`Siêu boss ${r.ten}${r.nua ? " (hết giờ chưa hạ — nhận một nửa)" : ""}: hạng ${r.hang}/${r.so} (${String(r.pct).replace(".", ",")}% sát thương) — nhận ${A.fmt(r.kn)} điểm kinh nghiệm (chia đều).`, "kn");
         if (r.mon && r.mon.length) A.msg(`Siêu boss ${r.ten}: nhận ${mon(r.mon)}.`, "tien");
         if (r.day) A.msg(`Siêu boss ${r.ten}: hành trang đầy — dọn chỗ để nhận phần đồ (giữ 30 phút).`, "canh");
+        continue;
+      }
+      if (r.tt && !r.lai) { // Hoàng Nhan Quảng Dương — Thiên Trì tầng 4 (may-chu/thien-tri.js chetBoss)
+        if (r.kn) A.msg(`${r.ten}: nhận ${A.fmt(r.kn)} điểm kinh nghiệm.`, "kn");
+        if (r.mon && r.mon.length) A.msg(`${r.ten}: kết liễu — nhận ${mon(r.mon)}.`, "tien");
+        if (r.day) A.msg(`${r.ten}: hành trang đầy — dọn chỗ để nhận phần đồ (giữ 30 phút).`, "canh");
         continue;
       }
       if (r.bl && !r.lai) { // Boss Bạo Loạn (may-chu/bao-loan.js chetBL): cả đội online nhận kinh nghiệm + Điểm Hoàng Kim, người kết liễu nhận vật phẩm

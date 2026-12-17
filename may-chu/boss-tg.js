@@ -104,7 +104,8 @@ function tt(b, ten) {
     mau: Math.max(0, Math.ceil(b.mau)), mauMax: b.mauMax, het: b.het, top: top(b), cua: d ? Math.floor(d.d) : 0, hg: d ? hangCua(b, d) : 0, nhan: b.nhan.get(ten) || 0, so: b.dmg.size,
     stK: Math.max(0, +CF.stNguoi || 0) * b.dmg.size, vg: { r: +V.r || 0, hs: +V.hs || 0, nhip: Array.isArray(V.nhip) ? V.nhip : [] }, ...(b.phat ? { phat: b.phat } : {}),
     ...(b.ket ? { ket: b.ket } : b.mucTen ? { muc: b.mucTen } : {}),
-    ...(b.bl ? { bl: b.bl.tang, hinh: b.hinh || null, pk: b.phaiKey || null, tuan: b.tuan ? 1 : 0 } : {}), // Boss Bạo Loạn (may-chu/bao-loan.js): tầng, hình, phái, đang đi tuần
+    ...(b.bl ? { bl: b.bl.tang, hinh: b.hinh || null, pk: b.phaiKey || null, tuan: b.tuan ? 1 : 0 } : {}),
+    ...(b.tt ? { tt: 1, hinh: b.hinh || null } : {}), // Hoàng Nhan Quảng Dương — Thiên Trì tầng 4 // Boss Bạo Loạn (may-chu/bao-loan.js): tầng, hình, phái, đang đi tuần
     // siêu boss (anh 18/11): hình, sát thương × hsSt, bùa hại định kỳ, miễn chậm — trình duyệt bosstg.js
   }; // vd: vòng Vô Hình Độc (đọc cấu hình sống — F10 sửa là có ngay)
 }
@@ -251,6 +252,14 @@ function chet(b, keKich) {
   if (b.sk) return thuongSk(b, keKich, false); // siêu boss (anh 18/11)
   const i = BS.indexOf(b); if (i >= 0) BS.splice(i, 1);
   b.mau = 0; b.ket = "chet"; b.luc = Date.now(); XONG.push(b); doi = true;
+  if (b.tt) { // Hoàng Nhan Quảng Dương (Thiên Trì tầng 4 — thien-tri.js chetBoss theo bossdeath.lua): đội người kết liễu 20 triệu kinh nghiệm, người kết liễu đồ rơi
+    const xep = [...b.dmg.entries()].sort((a, c) => c[1].d - a[1].d), luc = Date.now(), tong = xep.reduce((s, [, x]) => s + x.d, 0) || 1;
+    const bang = xep.slice(0, 10).map(([, x]) => [x.ten, Math.round((x.d * 1000) / tong) / 10]);
+    let ds = [];
+    try { ds = require("./thien-tri").chetBoss(b, keKich && b.dmg.has(keKich) ? keKich : xep[0] && xep[0][0], xep) || []; } catch (e) { console.error("Thiên Trì chetBoss:", e.message); }
+    for (const { tk, r } of ds) { if (!cho.has(tk)) cho.set(tk, []); cho.get(tk).push({ ten: b.ten, luc, bang, so: xep.length, hang: 0, pct: 0, mon: [], ...r }); }
+    return;
+  }
   if (b.bl) { // Boss Bạo Loạn: thưởng theo tài liệu (bao-loan.js chetBL) — kinh nghiệm + Điểm Hoàng Kim cả đội online, vật phẩm cho người kết liễu
     const xep = [...b.dmg.entries()].sort((a, c) => c[1].d - a[1].d), luc = Date.now(), tong = xep.reduce((s, [, x]) => s + x.d, 0) || 1;
     const bang = xep.slice(0, 10).map(([, x]) => [x.ten, Math.round((x.d * 1000) / tong) / 10]);
@@ -413,7 +422,7 @@ function goiBL(ds) {
     const mau = Math.max(1, Math.round((+c.mau || 1) * hs));
     moi.push({ u: t * 10 + i, tpl: c.tpl, ten: c.ten, he: c.he, lv: c.lv || 119, bai: Z.id, x: Math.round(c.x), y: Math.round(c.y), X: c.X | 0, Y: c.Y | 0, noi: "",
       mau, mauMax: mau, het: t + c.songMs, dmg: new Map(), nhan: new Map(), phat: null, dot: t, loai: "bl", thu: 1, bl: c.bl,
-      ...(c.hinh ? { hinh: c.hinh } : {}), ...(c.phaiKey ? { phaiKey: c.phaiKey } : {}),
+      ...(c.hinh ? { hinh: c.hinh } : {}), ...(c.phaiKey ? { phaiKey: c.phaiKey } : {}), ...(c.tt ? { tt: 1, custom: true } : {}), // tt: Thiên Trì tầng 4 (thien-tri.js)
       ...(c.tuan && c.tuan.pts && c.tuan.pts.length ? { tuan: { pts: c.tuan.pts, vong: Math.max(1, c.tuan.vong | 0), v: +c.tuan.v || 60, i: 0, dung: 0 } } : {}) });
   });
   BS.push(...moi); doi = true;

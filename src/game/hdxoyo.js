@@ -15,7 +15,8 @@ import { AnhHungThap } from "./anhhungthap.js"; // Anh Hùng Tháp — khung XOY
 import { NguHanhTran } from "./nguhanh.js"; // Ngũ Hành Trận — khung XOYO (14/12)
 import { LenhBai } from "./lenhbai.js"; // Bộ lệnh bài — khung XOYO (14/12)
 import { MonKhach } from "./monkhach.js"; // Môn Khách — khung XOYO (14/12)
-import { ThuCungUi } from "./thucung.js"; // Bạn Đồng Hành — khung XOYO (14/12)
+import { ThuCungUi } from "./thucung.js";
+import { ThienTri } from "./thientri.js"; // Thiên Trì Mật Cảnh — bẫy, Khinh công tầng 1 (soát lại 5a, 17/12) // Bạn Đồng Hành — khung XOYO (14/12)
 
 const so = (n) => Math.round(+n || 0).toLocaleString("vi-VN");
 const gioChu = (s) => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
@@ -512,7 +513,8 @@ export const HdXoyo = {
     if (j.moUi === "hn") DoHieuNang.chay(A); // Đo hiệu năng máy này (bảng Thử nghiệm Phần 5 — rà soát 13/12)
   },
   step(A, dt) { LongMon.tick(A, dt); ThuCung.tick(A, dt); },
-  tick(A) { BacDau.tick(A); HoaDang.tick(A); },
+  tick(A) { BacDau.tick(A); HoaDang.tick(A); ThienTri.A = A; ThienTri.tick(A); },
+  thienTri(j) { if (ThienTri.A) ThienTri.nhan(ThienTri.A, j); },
   tatDen(id) { HoaDang.tat(id); },
   noiNpc(n) { return LongMon.noi(n); },
   link(A, a) {

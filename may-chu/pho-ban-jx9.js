@@ -31,13 +31,7 @@ const HANG = (() => { try { const B = JSON.parse(fs.readFileSync(path.join(__dir
 
 // quái: [tpl Node, tên JX9, số con, loại de | tinh | boss]
 const PB = {
-  ttmc: { tde: "Thiên Trì Mật Cảnh", kind: "thiên trì", bai: 9351, map: "hh132", npc: "Ân Thế Cao Nhân", capVao: 90, lv: 120, han: 2400, doi: [1, 6], lenh: null,
-    tang: [
-      { ten: "Tầng 1", dot: [[[637, "Sĩ Tốt", 14, "de"], [640, "Ngũ Trưởng", 4, "tinh"]], [[641, "A Lý Hỹ", 1, "boss"], [640, "Sĩ Trưởng", 2, "tinh"]]] },
-      { ten: "Tầng 2", nghi: "Tầng 2 là tầng nghỉ: Chủ dược điếm và Thợ rèn ở đây, các vị hồi phục rồi xuống tầng 3." },
-      { ten: "Tầng 3", dot: [[[637, "Kim binh hộ vệ", 10, "de"]], [["ngau", [[641, "Mãnh An"], [635, "Mưu Khắc"], [1073, "Bồ Lí Diễn"]], 1, "boss"]]] },
-      { ten: "Tầng 4", dot: [[[1119, "Hoàng Nhan Quảng Dương", 1, "boss"], [640, "Thân binh", 4, "tinh"]]] },
-    ] },
+  // ttmc (Thiên Trì Mật Cảnh) làm lại 17/12 trên bản đồ thật — may-chu/thien-tri.js
   kgmc: { tde: "Kiếm Gia Mê Cung", kind: "kiếm gia mê cung", bai: 9481, map: "hh198", npc: "Kiếm Gia Sứ Giả", capVao: 120, lv: 140, han: 1800, doi: [1, 6], chetToiDa: 3, lenh: null,
     phong: 6, // số phòng (mỗi phòng 1 việc ngẫu nhiên), cuối là Lãnh Băng
     viec: [

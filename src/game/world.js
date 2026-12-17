@@ -3216,6 +3216,7 @@ export class World {
     const p = this.player, M = this.map;
     if (p.hp <= 0 || p.jump || p.dash) return true;
     if (this.riding()) { this.skMsg("Đang cưỡi ngựa không dùng được Khinh công"); return true; }
+    { const cam = this.camKc && this.camKc(); if (cam) { this.skMsg(cam); return true; } } // Thiên Trì tầng 1 cấm Khinh công (thientri.js — JX9 SetAForbitSkill 210)
     if (p.act === "attack" || (p.act === "hurt" && p.t < (p.hurtDur ?? DUR.hurt))) { p.queueAt = { id: KC_ID, pt: [x, y] }; return true; }
     if (p.st < KC_PHI) { this.skMsg("Không đủ thể lực"); return true; }
     const V = 12 * SCALE, dx = x - p.x, dy = (y - p.y) * 2, L = Math.hypot(dx, dy); if (L < 1) return true;
@@ -3224,7 +3225,7 @@ export class World {
     for (let i = 1; i <= n; i++) {
       const tx = p.x + ux * V * i, ty = p.y + (uy * V * i) / 2;
       if (!M.nhayQua(tx, ty)) break;
-      if (M.walkable(tx, ty) && (vung < 0 || M.vung(tx, ty) === vung)) ok = i;
+      if (M.walkable(tx, ty) && (vung < 0 || this.kcCheoVung || M.vung(tx, ty) === vung)) ok = i; // kcCheoVung: Thiên Trì tầng 1 — nhảy qua vực như engine
     }
     if (ok < 1) { this.skMsg("Không nhảy tới chỗ đó được"); return true; }
     if (p.sit) this.sit(false);

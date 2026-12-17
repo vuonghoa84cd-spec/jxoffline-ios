@@ -172,7 +172,7 @@ export const ItemDB = {
       json("assets/data/ace-magicattriblevel.json?v=1037").catch(() => ({ byKey: {}, byId: {} })),
       json("assets/data/dong-xanh.json?v=1211").catch(() => ({ rows: [] })),
       jsonBen("assets/data/xoyo-items.json?v=1211").catch(() => ({ items: {} })),
-      jsonBen("assets/data/p5-items.json?v=1212").catch(() => ({ items: {} })),
+      jsonBen("assets/data/p5-items.json?v=1712").catch(() => ({ items: {} })),
       json("assets/data/hinh-xoyo-hk.json?v=1213").catch(() => ({ items: {} }))]).then(([p, g, attr, th, vp, ktc, ace, mer, hq, tt, ml, dx, xi, p5i, hxk]) => {
       this.dx = dx || { rows: [] };
       this.pack = p; this.by = new Map(p.items.map((x) => [x.k, x]));
