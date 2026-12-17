@@ -941,6 +941,9 @@ export class TroThu {
       const nut = [this._b("Đo máy này (40 giây)", () => chay((a) => DoHieuNang.chay(a)))];
       if (Net.me && Net.me.admin) nut.push(this._b("Đo Tống Kim 60 bot", () => chay((a) => DoHieuNang.chayTk(a))));
       nut.push(this._b("Xem kết quả đã lưu", () => { if (A) { this.w.hide(); DoHieuNang.xem(A); } }));
+      // Bước 1 (17/12): công tắc gộp ảnh vào tấm lớn — để anh so trước / sau; đổi xong game tải lại
+      let gop = true; try { gop = localStorage.getItem("vl-trang-anh") !== "0"; } catch {}
+      nut.push(this._b(gop ? "Gộp ảnh: BẬT (bấm để tắt)" : "Gộp ảnh: TẮT (bấm để bật)", () => { try { if (gop) localStorage.setItem("vl-trang-anh", "0"); else localStorage.removeItem("vl-trang-anh"); } catch {} location.reload(); }));
       out.push(this._h("Đo hiệu năng", "Đứng yên khoảng 40 giây: game ẩn / hiện từng lớp hình và đo số khung / giây, thời gian tính, số lần gọi card đồ họa, số ảnh nạp lại. Kết quả lưu ở máy này và gửi về máy chủ để tối ưu đúng chỗ. Đo Tống Kim: mở bãi thử 60 bot mỗi phe ngay chỗ đứng (quản trị)"));
       out.push(this._row(...nut));
     }

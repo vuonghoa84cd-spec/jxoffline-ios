@@ -15,6 +15,12 @@ const IS_PHONE = !IS_IPAD && (/iPhone|iPod|Android.+Mobile|Mobile/i.test(_ua) ||
   (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && typeof screen !== "undefined" && Math.min(screen.width, screen.height) < 600));
 const MAX_VRAM_TEX = IS_PHONE ? 384 : IS_IPAD ? 640 : 1536;
 const FLOATS_PER_VERT = 6; // x, y, u, v, alpha, texIdx
+// TRANG ẢNH (anh Khoai 17/12 — đo Tống Kim 60 bot: PC giữ > 1.500 tấm ảnh, iPhone nạp lại ~1.000 tấm / giây vì mỗi tệp SPR là 1 tấm riêng chứa
+// đủ 8 hướng × mọi khung, mà mỗi lúc chỉ vẽ 1 khung): khung nhỏ cắt từ tấm lớn được chép vào vài TRANG 2048×2048 dùng chung trên card, mỗi khung
+// chép 1 lần rồi dùng mãi; trang đầy thì làm trống trang lâu không dùng nhất. Ảnh vẽ gần trọn tấm (nền bản đồ, ảnh lẻ) vẫn đi đường cũ (1 tấm 1 ảnh)
+// Công tắc so sánh trước/sau: localStorage "vl-trang-anh" = "0" thì tắt gộp ảnh (bật lại: xóa hoặc "1").
+const TRANG_BAT = (() => { try { return localStorage.getItem("vl-trang-anh") !== "0"; } catch { return true; } })();
+const TRANG_W = 2048, TRANG_N = IS_PHONE ? 8 : IS_IPAD ? 12 : 24, KHUNG_MAX = 512;
 
 const VS_SRC = `#version 300 es
 precision highp float;
@@ -82,8 +88,12 @@ export class GL2SpriteBatcher {
     this.lost = false;
     this.w = 1;
     this.h = 1;
-    this.stats = { sprites: 0, drawCalls: 0, textures: 0, napTong: 0, xoaTong: 0, tran: MAX_VRAM_TEX }; // napTong / xoaTong: tổng số lần nạp ảnh lên card / xóa khỏi card (Đo hiệu năng — 17/12)
+    this.stats = { sprites: 0, drawCalls: 0, textures: 0, napTong: 0, xoaTong: 0, tran: MAX_VRAM_TEX, trang: 0 }; // napTong / xoaTong: tổng số lần nạp ảnh lên card / xóa khỏi card (Đo hiệu năng — 17/12)
     this._texMap = new Map(); // source -> { tex, w, h, usedAt }
+    this._trang = []; // trang ảnh: { tex, gen, usedAt, x, y, ke (cao kệ đang xếp) }
+    this._khung = new WeakMap(); // source -> Map(sy * 65536 + sx -> { t (trang), gen, x, y, w, h })
+    this._trangCho = 0; // trang đang xếp tiếp
+    this._nhap = null; // canvas nháp CPU để cắt 1 khung trước khi chép lên trang
     this._tick = 0;
     this._count = 0;
     this._slotCount = 0;
@@ -108,6 +118,7 @@ export class GL2SpriteBatcher {
     canvas.addEventListener("webglcontextrestored", () => {
       this.lost = false;
       this._texMap.clear();
+      this._trang = []; this._khung = new WeakMap(); this._trangCho = 0;
       this._setupGL();
     });
     this._setupGL();
@@ -254,6 +265,81 @@ export class GL2SpriteBatcher {
     return rec;
   }
 
+  // ---------- trang ảnh ----------
+  _trangMoi() {
+    const gl = this.gl, tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TRANG_W, TRANG_W, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); // trong suốt
+    const T = { tex, gen: 1, usedAt: this._tick, x: 0, y: 0, ke: 0 };
+    this._trang.push(T); this.stats.trang = this._trang.length;
+    return T;
+  }
+  // chỗ trống w×h (chừa 1 điểm mỗi bên) trên trang T -> [x, y] | null
+  _xep(T, w, h) {
+    const W = w + 2, H = h + 2;
+    if (T.x + W > TRANG_W) { T.y += T.ke; T.x = 0; T.ke = 0; }
+    if (T.y + H > TRANG_W) return null;
+    const r = [T.x + 1, T.y + 1]; T.x += W; T.ke = Math.max(T.ke, H);
+    return r;
+  }
+  // khung (sx, sy, sw, sh) của tấm src -> { t, x, y } trên trang (chép lên nếu chưa có) | null (đi đường cũ)
+  _khungTrang(src, sx, sy, sw, sh) {
+    let M = this._khung.get(src);
+    if (!M) { M = new Map(); this._khung.set(src, M); }
+    const k = sy * 65536 + sx;
+    let e = M.get(k);
+    if (e && e.gen === e.t.gen && e.w === sw && e.h === sh) { e.t.usedAt = this._tick; return e; }
+    // tìm chỗ: trang đang xếp -> trang mới (chưa đủ số trang) -> làm trống trang lâu không dùng nhất (không phải trang đang vẽ khung này)
+    let T = this._trang[this._trangCho], at = T && this._xep(T, sw, sh);
+    if (!at && this._trang.length < TRANG_N) { T = this._trangMoi(); this._trangCho = this._trang.length - 1; at = this._xep(T, sw, sh); }
+    if (!at) {
+      let cu = -1;
+      for (let i = 0; i < this._trang.length; i++) { const t = this._trang[i]; if (t.usedAt !== this._tick && (cu < 0 || t.usedAt < this._trang[cu].usedAt)) cu = i; }
+      if (cu < 0) return null; // mọi trang đều đang vẽ trong khung này
+      T = this._trang[cu];
+      const gl = this.gl;
+      gl.bindTexture(gl.TEXTURE_2D, T.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TRANG_W, TRANG_W, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      T.gen++; T.x = 0; T.y = 0; T.ke = 0; this._trangCho = cu; this.stats.xoaTong++;
+      at = this._xep(T, sw, sh); if (!at) return null;
+    }
+    // cắt khung ra canvas nháp (CPU) rồi chép vào trang
+    let N = this._nhap;
+    if (!N) {
+      const c = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(64, 64) : Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+      N = this._nhap = { c, g: c.getContext("2d", { willReadFrequently: true }) };
+      if (!N.g) { this._nhap = null; return null; }
+    }
+    if (N.c.width !== sw || N.c.height !== sh) { N.c.width = sw; N.c.height = sh; } else N.g.clearRect(0, 0, sw, sh);
+    N.g.drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+    const gl = this.gl;
+    gl.bindTexture(gl.TEXTURE_2D, T.tex);
+    try { gl.texSubImage2D(gl.TEXTURE_2D, 0, at[0], at[1], gl.RGBA, gl.UNSIGNED_BYTE, N.c); } catch { return null; }
+    this.stats.napTong++;
+    T.usedAt = this._tick;
+    e = { t: T, gen: T.gen, x: at[0], y: at[1], w: sw, h: sh };
+    M.set(k, e);
+    return e;
+  }
+  // nguồn vẽ -> { tex, w, h, ox, oy } (ox, oy: dời tọa độ cắt trên tấm card)
+  _nguon(src, sx, sy, sw, sh) {
+    const W = src.width || src.naturalWidth || 0, H = src.height || src.naturalHeight || 0;
+    sx = Math.round(sx); sy = Math.round(sy); sw = Math.round(sw); sh = Math.round(sh);
+    if (TRANG_BAT && sw > 0 && sh > 0 && sw <= KHUNG_MAX && sh <= KHUNG_MAX && sw * sh * 2 < W * H && sx >= 0 && sy >= 0 && sx + sw <= W && sy + sh <= H) {
+      const e = this._khungTrang(src, sx, sy, sw, sh);
+      if (e) { const R = this._rTrang || (this._rTrang = { tex: null, w: TRANG_W, h: TRANG_W, ox: 0, oy: 0, pg: 1 }); R.tex = e.t.tex; R.ox = e.x - sx; R.oy = e.y - sy; return R; }
+    }
+    const rec = this._getTex(src);
+    if (!rec) return null;
+    const R = this._rTho || (this._rTho = { tex: null, w: 1, h: 1, ox: 0, oy: 0, pg: 0 });
+    R.tex = rec.tex; R.w = rec.w; R.h = rec.h; R.ox = 0; R.oy = 0;
+    return R;
+  }
+
   _evictLRU() {
     const gl = this.gl;
     // Giải phóng theo lô 32 texture cũ nhất 1 lần thay vì quét toàn bộ Map mỗi khi chạm trần
@@ -276,7 +362,7 @@ export class GL2SpriteBatcher {
 
   draw(src, sx, sy, sw, sh, dx, dy, dw, dh, alpha = 1, additive = false) {
     if (!this.ok || this.lost || !src || alpha <= 0.004 || dw === 0 || dh === 0) return false;
-    const rec = this._getTex(src);
+    const rec = this._nguon(src, sx, sy, sw, sh);
     if (!rec) return false;
 
     const mode = additive ? "add" : "normal";
@@ -299,8 +385,9 @@ export class GL2SpriteBatcher {
     }
     if (this._count >= MAX_QUADS) this.flush();
 
-    const u0 = sx / rec.w, v0 = sy / rec.h;
-    const u1 = (sx + sw) / rec.w, v1 = (sy + sh) / rec.h;
+    const tx0 = (rec.pg ? Math.round(sx) + rec.ox : sx), ty0 = (rec.pg ? Math.round(sy) + rec.oy : sy);
+    const u0 = tx0 / rec.w, v0 = ty0 / rec.h;
+    const u1 = (tx0 + sw) / rec.w, v1 = (ty0 + sh) / rec.h;
     const x0 = dx, y0 = dy, x1 = dx + dw, y1 = dy + dh;
 
     const v = this._verts;
@@ -318,7 +405,7 @@ export class GL2SpriteBatcher {
   // gốc (ox, oy) = điểm chân; góc (x, y) -> (ox + x - kx*y, oy + ky*y)
   drawSkewed(src, sx, sy, sw, sh, ox, oy, dx, dy, dw, dh, kx, ky, alpha = 1) {
     if (!this.ok || this.lost || !src || alpha <= 0.004 || dw === 0 || dh === 0) return false;
-    const rec = this._getTex(src);
+    const rec = this._nguon(src, sx, sy, sw, sh);
     if (!rec) return false;
 
     if (this._blend !== "normal") {
@@ -339,8 +426,9 @@ export class GL2SpriteBatcher {
     }
     if (this._count >= MAX_QUADS) this.flush();
 
-    const u0 = sx / rec.w, v0 = sy / rec.h;
-    const u1 = (sx + sw) / rec.w, v1 = (sy + sh) / rec.h;
+    const tx0 = (rec.pg ? Math.round(sx) + rec.ox : sx), ty0 = (rec.pg ? Math.round(sy) + rec.oy : sy);
+    const u0 = tx0 / rec.w, v0 = ty0 / rec.h;
+    const u1 = (tx0 + sw) / rec.w, v1 = (ty0 + sh) / rec.h;
     const lx0 = dx, ly0 = dy, lx1 = dx + dw, ly1 = dy + dh;
 
     const v = this._verts;
