@@ -94,6 +94,9 @@ const P5_MON = {
   "ace:ms:3153": { dung: { loai: "p5", hd: "hbk", viec: "cat" } }, "ace:ms:3154": { dung: { loai: "p5", hd: "hbk", viec: "cat" } },
   "ace:ms:3155": { dung: { loai: "p5", hd: "hbk", viec: "cat" } }, "ace:ms:3156": { dung: { loai: "p5", hd: "hbk", viec: "cat" } },
   "ace:ms:2312": { dung: { loai: "p5", hd: "hbk", viec: "mo" } },
+  // Long Mạch / Tàng Bảo Đồ (XOYO task/lord/compass.lua, treasure_head.lua — may-chu/hang-ngay-xoyo.js hd "lmh")
+  "ace:ms:1247": { dung: { loai: "p5", hd: "lmh", viec: "laBan" } }, "ace:ms:4073": { dung: { loai: "p5", hd: "lmh", viec: "tbd" } },
+  "ace:ms:4074": { dung: { loai: "p5", hd: "lmh", viec: "laBanKb" } }, "ace:ms:902": { dung: { loai: "p5", hd: "lmh", viec: "ruongCu" } },
   "ace:ms:1308": { dung: { loai: "p5", hd: "hbk", viec: "mo" } }, "ace:ms:1309": { dung: { loai: "p5", hd: "hbk", viec: "mo" } },
   "ace:ms:1310": { dung: { loai: "p5", hd: "hbk", viec: "mo" } }, "ace:ms:398": { dung: { loai: "p5", hd: "hbk", viec: "mo" } },
   "ace:ms:2127": { dung: { loai: "p5", hd: "hbk", viec: "mo" } }, "ace:ms:2160": { dung: { loai: "p5", hd: "hbk", viec: "mo" } },

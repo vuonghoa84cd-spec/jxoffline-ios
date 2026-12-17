@@ -542,8 +542,8 @@ export const HdXoyo = {
     const Q = h.ace && h.ace.p5 && h.ace.p5.hnx, hom = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
     if (Q) {
       if (Q.mt) ngay.push({ k: "mtl", ten: "Mặc Thạch Lão Nhân", phu: `Thần Cơ ${Q.tc | 0}`, dong: [[[`${Q.mt.mo || "Việc của Mặc Thạch"}${Q.mt.n != null && Q.mt.can > 1 ? ` (${Math.min(Q.mt.n, Q.mt.can)}/${Q.mt.can})` : ""}`, CAM]], [["Gặp Mặc Thạch", XANH, "vd:mtl"]]], icon: "ms:399", hom: null, td: null, trang: "lam" });
-      const D = Q.lm || Q.kb;
-      if (D) ngay.push({ k: "lmh", ten: Q.lm ? "Long Mạch" : "Tàng Bảo Đồ", phu: "", dong: [[[`Tới ${D.tb} rồi dùng la bàn`, CAM]], [["Dùng la bàn", XANH, "vd:lmh"]]], icon: "ms:399", hom: null, td: null, trang: "lam" });
+      if (Q.lm && Q.lm.r != null) ngay.push({ k: "lmh", ten: "Long Mạch", phu: "", dong: Q.lm.da ? [[["Mang Long Huyệt Thạch về Triều Đình Chiêu Mộ Sứ", CAM]], [["Gặp Chiêu Mộ Sứ", XANH, "vd:lmh"]]] : [[[`Long Mạch Đồ: ${Q.lm.t}`, CAM]], [["Dùng La Bàn", XANH, "vd:lmb"]]], icon: "ace:ms:1247", hom: null, td: null, trang: "lam" });
+      if (Array.isArray(Q.kbXd) && Q.kbXd.length) ngay.push({ k: "kbd", ten: "Tàng Bảo Đồ", phu: "", dong: [[[`Tàng bảo đồ xác định: ${Q.kbXd.length} tấm`, CAM]], [["Dùng La Bàn", XANH, "vd:lmk"]]], icon: "ace:ms:4074", hom: null, td: null, trang: "lam" });
     }
   },
 };
