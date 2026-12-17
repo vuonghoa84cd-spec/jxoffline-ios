@@ -169,7 +169,9 @@ export const PhiPhong = {
         h += X.t(244, 90, 195, 60, "Đã đạt cấp & sao tối đa.", { cls: "w c", c: "#7ee07e", f: 13 });
       }
     } else {
-      h += X.t(20, 110, 410, 40, "Đại hiệp chưa mặc Phi Phong.<br>Hãy mặc Phi Phong vào ô trang bị rồi mở lại.", { cls: "w c", c: "#ff8a6b", f: 12.5, lh: 18 });
+      // 17/12: nền tối dưới câu báo — trước chữ đỏ đè thẳng lên hình phi phong khó đọc
+      h += `<div style="position:absolute;left:95px;top:102px;width:262px;height:50px;background:rgba(10,8,4,.82);border:1px solid #7a6440;border-radius:4px;box-shadow:0 0 8px rgba(0,0,0,.6)"></div>`;
+      h += X.t(95, 109, 262, 40, "Đại hiệp chưa mặc Phi Phong.<br>Hãy mặc Phi Phong vào ô trang bị rồi mở lại.", { cls: "w c", c: "#ffb08a", f: 12.5, lh: 18 });
     }
     // chú thích dưới
     let tip = "Tăng sao dùng Tinh Ngọc (100 vạn/lần), thất bại không rớt sao. 10 sao đột phá bằng Thiên Tinh Ngọc / Bách Luyện Thành Cương.";

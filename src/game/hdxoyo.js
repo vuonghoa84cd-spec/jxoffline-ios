@@ -288,7 +288,10 @@ export const HoatDong = {
         + X.t(0, 4, 60, 14, `${Math.min(x.n, x.can)}/${x.can}`, { cls: "c", c: xong ? "#7ee07e" : "#e8d9b0" })
         + X.t(62, 4, 190, 14, esc(x.ten), { c: xong ? "#7ee07e" : "#f3ead7" }) + X.t(250, 4, 129, 14, `${x.ndDa}/${x.nd}`, { cls: "c", c: x.ndDa >= x.nd ? "#7ee07e" : "rgb(255,217,78)" }) + `</div>`;
     });
-    h += `<div class="sc" style="left:7px;top:77px;width:393px;height:318px">${li}<div style="height:${d.hd.length * 22}px"></div></div>`;
+    // 17/12: danh sách dài hơn khung (điện thoại không hiện thanh cuộn) -> dải mờ + "còn N hoạt động" ở đáy, cuộn tới cuối thì ẩn
+    const conDuoi = Math.max(0, d.hd.length - Math.floor(318 / 22));
+    h += `<div class="sc" style="left:7px;top:77px;width:393px;height:318px"${conDuoi ? ` onscroll="const g=this.nextElementSibling;if(g)g.style.opacity=this.scrollTop+this.clientHeight>=this.scrollHeight-6?0:1"` : ""}>${li}<div style="height:${d.hd.length * 22}px"></div></div>`;
+    if (conDuoi) h += `<div class="a" style="left:7px;top:365px;width:393px;height:30px;pointer-events:none;transition:opacity .2s;background:linear-gradient(rgba(20,14,6,0),rgba(20,14,6,.95));color:#ffd54a;font-size:11.5px;text-align:center;line-height:36px;text-shadow:1px 1px 0 #000">▼ còn ${conDuoi} hoạt động — kéo xuống để xem</div>`;
     if (sel) h += X.t(407, 59, 220, 18, esc(sel.ten), { c: "rgb(255,217,78)", f: 13, lh: 18 })
       + X.t(405, 80, 227, 145, [`Hôm nay đã làm: <b>${Math.min(sel.n, sel.can)}/${sel.can}</b> lượt`, `Năng động nhận được: <b>${sel.ndDa}/${sel.nd}</b>`, `Hành Hiệp Lệnh: <b>${sel.hhl || "—"}</b>`, sel.n >= sel.can ? '<span style="color:#7ee07e">Đã hoàn thành hôm nay</span>' : '<span style="color:#ff8a6b">Chưa hoàn thành</span>'].join("<br>"), { cls: "w", c: "#e8d9b0", f: 12, lh: 20 });
     h += X.t(407, 230, 200, 16, "Thưởng năng động", { c: "rgb(255,217,78)", lh: 16 });
