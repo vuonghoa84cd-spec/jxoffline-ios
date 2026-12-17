@@ -29,7 +29,7 @@ const FX_GLOW = { hz: 2.4, sang: 0.18, nhay: 0.32, to: 1.18, toa: 0.12, toaNhay:
 const _ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
 const _ipad = /iPad/i.test(_ua) || (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || _ua));
 const _phone = !_ipad && /iPhone|iPod|Android.+Mobile|Mobile/i.test(_ua);
-const MAX_SHEETS = _phone ? 2000 : _ipad ? 1300 : 1600; // 17/12 tối: iPhone 600 vẫn giải mã lại ~100 tấm/giây ở Tống Kim; anh Khoai chọn iPhone 2000
+const MAX_SHEETS = _phone ? 2000 : _ipad ? 1300 : 2000; // 17/12 tối: iPhone 600 vẫn giải mã lại ~100 tấm/giây ở Tống Kim; anh Khoai chọn iPhone + PC 2000
 export const DEM_SPR = { giai: 0 };
 const LOGICAL_ALIAS = { JumpFly: "JunpFly" };
 const GROUP_OF = { head: "helm", hair: "helm", shoulder: "armor", body: "armor", lhand: "armor", rhand: "armor", lweapon: "weapon", rweapon: "weapon", horsef: "horse", horsem: "horse", horseb: "horse", mantle: "mantle" };
