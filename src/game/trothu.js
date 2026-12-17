@@ -942,14 +942,17 @@ export class TroThu {
       if (Net.me && Net.me.admin) nut.push(this._b("Đo Tống Kim 60 bot", () => chay((a) => DoHieuNang.chayTk(a))));
       nut.push(this._b("Xem kết quả đã lưu", () => { if (A) { this.w.hide(); DoHieuNang.xem(A); } }));
       // Bước 1 (17/12): công tắc gộp ảnh vào tấm lớn — để anh so trước / sau; đổi xong game tải lại
+      const nut2 = []; // 2 công tắc so sánh: hàng riêng (17/12 — cùng hàng 5 nút thì bị khuất)
       let gop = true; try { gop = localStorage.getItem("vl-trang-anh") !== "0"; } catch {}
-      nut.push(this._b(gop ? "Gộp ảnh: BẬT (bấm để tắt)" : "Gộp ảnh: TẮT (bấm để bật)", () => { try { if (gop) localStorage.setItem("vl-trang-anh", "0"); else localStorage.removeItem("vl-trang-anh"); } catch {} location.reload(); }));
+      nut2.push(this._b(gop ? "Gộp ảnh: BẬT" : "Gộp ảnh: TẮT", () => { try { if (gop) localStorage.setItem("vl-trang-anh", "0"); else localStorage.removeItem("vl-trang-anh"); } catch {} location.reload(); }));
       // Bước 2–4 (17/12): shader nhẹ + bóng đêm 1/4 độ nét + bot xa nghĩ cách khung — 1 công tắc chung để so trước / sau
       const KM = ["vl-shader-nhe", "vl-moitruong-nhe", "vl-bot-nhe"];
       let moi = true; try { moi = localStorage.getItem(KM[0]) !== "0"; } catch {}
-      nut.push(this._b(moi ? "Tối ưu bước 2–4: BẬT (bấm để tắt)" : "Tối ưu bước 2–4: TẮT (bấm để bật)", () => { try { for (const k of KM) { if (moi) localStorage.setItem(k, "0"); else localStorage.removeItem(k); } } catch {} location.reload(); }));
+      nut2.push(this._b(moi ? "Tối ưu 2–4: BẬT" : "Tối ưu 2–4: TẮT", () => { try { for (const k of KM) { if (moi) localStorage.setItem(k, "0"); else localStorage.removeItem(k); } } catch {} location.reload(); }));
       out.push(this._h("Đo hiệu năng", "Đứng yên khoảng 40 giây: game ẩn / hiện từng lớp hình và đo số khung / giây, thời gian tính, số lần gọi card đồ họa, số ảnh nạp lại. Kết quả lưu ở máy này và gửi về máy chủ để tối ưu đúng chỗ. Đo Tống Kim: mở bãi thử 60 bot mỗi phe ngay chỗ đứng (quản trị)"));
       out.push(this._row(...nut));
+      out.push(this._h("So sánh trước / sau tối ưu", "Bấm để tắt / bật phần tối ưu mới, game tự tải lại. Đo lại ở nút trên để so"));
+      out.push(this._row(...nut2));
     }
     out.push(this._h("Hiển thị"));
     const set = { name: S.showName !== false ? 1 : 0, life: S.showLife ? 1 : 0 };

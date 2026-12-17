@@ -140,7 +140,7 @@ export class GL2SpriteBatcher {
     this._trang = []; // trang ảnh: { tex, gen, usedAt, x, y, ke (cao kệ đang xếp) }
     this._khung = new WeakMap(); // source -> Map(sy * 65536 + sx -> { t (trang), gen, x, y, w, h })
     this._trangCho = 0; // trang đang xếp tiếp
-    this._nhap = null; // canvas nháp CPU để cắt 1 khung trước khi chép lên trang
+    this._fbo = null; // khung đọc (framebuffer) để chép khung từ tấm SPR sang trang trên card
     this._tick = 0;
     this._count = 0;
     this._slotCount = 0;
@@ -165,7 +165,7 @@ export class GL2SpriteBatcher {
     canvas.addEventListener("webglcontextrestored", () => {
       this.lost = false;
       this._texMap.clear();
-      this._trang = []; this._khung = new WeakMap(); this._trangCho = 0;
+      this._trang = []; this._khung = new WeakMap(); this._trangCho = 0; this._fbo = null;
       this._setupGL();
     });
     this._setupGL();
@@ -354,19 +354,19 @@ export class GL2SpriteBatcher {
       T.gen++; T.x = 0; T.y = 0; T.ke = 0; this._trangCho = cu; this.stats.xoaTong++;
       at = this._xep(T, sw, sh); if (!at) return null;
     }
-    // cắt khung ra canvas nháp (CPU) rồi chép vào trang
-    let N = this._nhap;
-    if (!N) {
-      const c = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(64, 64) : Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
-      N = this._nhap = { c, g: c.getContext("2d", { willReadFrequently: true }) };
-      if (!N.g) { this._nhap = null; return null; }
-    }
-    if (N.c.width !== sw || N.c.height !== sh) { N.c.width = sw; N.c.height = sh; } else N.g.clearRect(0, 0, sw, sh);
-    N.g.drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+    // chép khung trên card: tấm SPR gốc (nạp 1 lần như đường cũ) -> trang, bằng copyTexSubImage2D (GPU, không đọc ngược về CPU — bản đầu 17/12 cắt
+    // qua canvas CPU: đọc ngược ảnh từ card mỗi khung mới, PC anh Khoai tụt còn 2 FPS ở Tống Kim)
+    const rec = this._getTex(src);
+    if (!rec) return null;
     const gl = this.gl;
+    const fb = this._fbo || (this._fbo = gl.createFramebuffer());
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, rec.tex, 0);
     gl.bindTexture(gl.TEXTURE_2D, T.tex);
-    try { gl.texSubImage2D(gl.TEXTURE_2D, 0, at[0], at[1], gl.RGBA, gl.UNSIGNED_BYTE, N.c); } catch { return null; }
-    this.stats.napTong++;
+    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, at[0], at[1], sx, sy, sw, sh);
+    gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    this.stats.chep = (this.stats.chep | 0) + 1;
     T.usedAt = this._tick;
     e = { t: T, gen: T.gen, x: at[0], y: at[1], w: sw, h: sh };
     M.set(k, e);
