@@ -5,6 +5,7 @@
 "use strict";
 require("./may-chu/luoi-an-toan").cai(); // lỗi kết nối lọt ra ngoài không làm sập cả máy chủ (anh 12/11); lỗi khác vẫn thoát như cũ
 const http = require("http");
+const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execFile } = require("child_process");
@@ -15,8 +16,11 @@ const TN = require("./may-chu/tai-nguyen"); // phiên bản tài nguyên + gói 
 const D = require("./may-chu/du-lieu");
 const CSC = require("./may-chu/chong-sao-chep"); // chống sao chép (anh 10/11): trang tên miền khác không dùng được tài nguyên / máy chủ này
 const KTN = require("./may-chu/khoa-tai-nguyen"); // assets/ chỉ cho người đã đăng nhập — phiếu vl_tn (lượt 61)
+const PAK = require("./may-chu/pak"); // đọc gói tài nguyên JXPK (.pak) cho bản iOS
 
-const PORT = +process.argv.slice(2).find((a) => /^\d+$/.test(a)) || 8101;
+const IS_IOS = process.env.VL_IOS === "1";
+const PORT_ARG = process.argv.slice(2).find((a) => /^\d+$/.test(a));
+const PORT = PORT_ARG != null ? +PORT_ARG : 8101;
 const LAN = process.argv.includes("--lan"), HOST = LAN ? "0.0.0.0" : "127.0.0.1";
 
 // Đồng bộ vòng đời 2 chiều giữa trình duyệt (localhost) và máy chủ / Chay_Game.bat:
@@ -25,7 +29,7 @@ const LAN = process.argv.includes("--lan"), HOST = LAN ? "0.0.0.0" : "127.0.0.1"
 const liveTabs = new Map();
 let everConnected = false, stopTimer = null;
 function scheduleAutoStop() {
-  if (LAN || !everConnected || liveTabs.size > 0 || stopTimer) return;
+  if (IS_IOS || LAN || !everConnected || liveTabs.size > 0 || stopTimer) return;
   stopTimer = setTimeout(() => {
     stopTimer = null;
     if (liveTabs.size === 0) {
@@ -83,6 +87,11 @@ function xuLy(req, res) {
     scheduleAutoStop();
     return;
   }
+  if (p === "/api/ios-ready") {
+    const out = Buffer.from(JSON.stringify({ ok: 1, ios: IS_IOS ? 1 : 0, db: D.thongTinDb(), pak: PAK.stats() }));
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Length": out.length });
+    return res.end(out);
+  }
   if (p === "/api/tai-nguyen" || p === "/api/tai-truoc") return TN.xuLy(req, res, p).catch(() => tra500(res));
   if (p.startsWith("/api/")) return xuLyApi(req, res, p).catch((e) => { console.error(e); tra500(res); });
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
@@ -106,23 +115,42 @@ function xuLy(req, res) {
 const taoMay = () => Object.assign(http.createServer(xuLy), { keepAliveTimeout: 100 * 1000, headersTimeout: 105 * 1000 });
 const server = taoMay();
 WS.gan(server, tkWs);
-if (!LAN) { const s6 = taoMay(); WS.gan(s6, tkWs); s6.on("error", () => {}); s6.listen(PORT, "::1"); } // máy không có IPv6: bỏ qua
+if (!LAN && !IS_IOS) { const s6 = taoMay(); WS.gan(s6, tkWs); s6.on("error", () => {}); s6.listen(PORT, "::1"); } // máy không có IPv6: bỏ qua
 
 // sao lưu tài khoản lúc bật + mỗi 24 giờ (du-lieu/sao-luu/)
 function saoLuu() { try { const d = D.saoLuu(); if (d) console.log("Đã sao lưu tài khoản: " + d); } catch (e) { console.error("Sao lưu lỗi: " + e.message); } }
 
-server.on("error", (e) => { console.error(e.code === "EADDRINUSE" ? `Cổng ${PORT} đang bị dùng — chạy cổng khác: node chay-game.js 8111` : e.message); process.exit(1); });
+let retriedPort0 = false;
+server.on("error", (e) => {
+  if (IS_IOS && e.code === "EADDRINUSE" && PORT !== 0 && !retriedPort0) {
+    retriedPort0 = true;
+    server.listen(0, "127.0.0.1");
+    return;
+  }
+  console.error(e.code === "EADDRINUSE" ? `Cổng ${PORT} đang bị dùng — chạy cổng khác: node chay-game.js 8111` : e.message);
+  process.exit(1);
+});
 TN.batDau(); // quét assets/ sẵn (không chặn) -> lần hỏi đầu trả ngay
 server.listen(PORT, HOST, () => {
-  const url = `http://localhost:${PORT}/`;
+  const actualPort = server.address().port;
+  if (process.env.VL_PORT_FILE) {
+    try {
+      const pf = process.env.VL_PORT_FILE;
+      fs.mkdirSync(path.dirname(pf), { recursive: true });
+      const tmp = pf + "." + process.pid + ".tmp";
+      fs.writeFileSync(tmp, String(actualPort), "utf8");
+      fs.renameSync(tmp, pf);
+    } catch (e) { console.error("Ghi VL_PORT_FILE lỗi: " + e.message); }
+  }
+  const url = `http://localhost:${actualPort}/`;
   console.log(`Máy chủ Võ Lâm Idle - Khoai: ${url}  (giữ cửa sổ này trong lúc chơi; đóng = tắt)`);
-  if (LAN) for (const l of Object.values(os.networkInterfaces())) for (const a of l || []) if (a.family === "IPv4" && !a.internal) console.log(`  Mạng LAN: http://${a.address}:${PORT}/`);
+  if (LAN) for (const l of Object.values(os.networkInterfaces())) for (const a of l || []) if (a.family === "IPv4" && !a.internal) console.log(`  Mạng LAN: http://${a.address}:${actualPort}/`);
   const info = D.thongTinDb();
   const n = info.accountsCount;
   console.log(`[DB] ${info.engine} (${info.journalMode}) · ${info.dbPath}`);
   console.log(n ? `${n} tài khoản. Thêm tài khoản: Tao_Tai_Khoan.bat` : "Chưa có tài khoản nào — bấm Tao_Tai_Khoan.bat để tạo (tài khoản đầu tiên là quản trị).");
-  saoLuu(); setInterval(saoLuu, 24 * 3600 * 1000);
-  if (!process.argv.includes("--no-open")) {
+  saoLuu(); setInterval(saoLuu, 24 * 3600 * 1000).unref();
+  if (!IS_IOS && !process.argv.includes("--no-open")) {
     const [cmd, args] = process.platform === "win32" ? ["cmd", ["/c", "start", "", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
     execFile(cmd, args, () => {});
   }

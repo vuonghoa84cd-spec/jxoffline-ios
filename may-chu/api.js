@@ -169,7 +169,14 @@ const ATTR = ["str", "dex", "vit", "eng"];
 
 // ảnh màn chờ: đọc thư mục mỗi lần hỏi (ít, nhẹ) -> anh thả thêm ảnh không cần tắt bật máy chủ
 const ANH_CHO = path.join(__dirname, "..", "assets", "ui", "loading");
-const anhCho = () => { try { return fs.readdirSync(ANH_CHO).filter((f) => /^[^.].*\.(webp|jpe?g|png)$/i.test(f)).sort(); } catch { return []; } };
+const anhCho = () => {
+  let ds = [];
+  try { ds = fs.readdirSync(ANH_CHO).filter((f) => /^[^.].*\.(webp|jpe?g|png)$/i.test(f)); } catch {}
+  if (!ds.length) {
+    try { ds = require("./pak").listDir("assets/ui/loading/").filter((f) => /^[^.].*\.(webp|jpe?g|png)$/i.test(f)); } catch {}
+  }
+  return ds.sort();
+};
 const online = new Map(); // tên tài khoản -> lần cuối hỏi máy chủ (ms)
 const trongGame = new Map(); // tên tài khoản -> tên nhân vật đang chơi (nhật ký vào / rời game — nhip)
 const sai = new Map();    // "địa chỉ|tài khoản" -> { n, den } (khóa theo cả tài khoản: 1 người gõ sai không khóa người khác cùng địa chỉ)

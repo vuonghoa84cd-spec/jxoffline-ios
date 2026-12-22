@@ -8,7 +8,9 @@ const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
 const { pipeline } = require("stream");
+const PAK = require("./pak");
 
+const IS_IOS = process.env.VL_IOS === "1";
 const ROOT = path.join(__dirname, "..");
 // bản phát hành (anh 10/11 — chống sao chép: cong-cu/dung-ban-phat-hanh.mjs nén mã, bỏ ghi chú): VPS chép thẳng bản nén vào game.html + src/;
 // máy thử chạy bản nén thì đặt VL_PHAT = thư mục bản nén (ban-dung) — game.html + src/ lấy ở đó, assets/ vẫn ở thư mục game
@@ -75,15 +77,31 @@ function phatTep(req, res, p) {
     // người xem đã đóng trang / hủy tải trong lúc chờ fs.stat (anh 12/11 — S2 sập 11:22:59: pipeline vào res đã hủy ném ERR_STREAM_UNABLE_TO_PIPE ngay
     // trong callback này, không ai bắt -> thoát tiến trình): thôi, không gửi gì nữa
     if (res.destroyed) return;
-    if (err || !st.isFile()) return het(res, 404);
+    if (err || !st.isFile()) {
+      const pk = PAK.stat(rel);
+      if (!pk) return het(res, 404);
+      const extP = path.extname(rel).toLowerCase(), lmP = new Date(pk.mtimeMs).toUTCString(), imsP = Date.parse(req.headers["if-modified-since"] || "");
+      const coBanP = /[?&]v=[a-z0-9._-]+/i.test(req.url || "");
+      const headP = {
+        "Cache-Control": coBanP ? "public, max-age=31536000, immutable" : GIU.has(extP) ? "private, max-age=86400" : "no-cache",
+        "Last-Modified": lmP,
+        ...(rel === "src/sw.js" ? { "Service-Worker-Allowed": "/" } : {}),
+        ...(rel === "game.html" ? DAU_TRANG : {}),
+      };
+      if (imsP && Math.floor(pk.mtimeMs / 1000) <= Math.floor(imsP / 1000)) { res.writeHead(304, headP); return res.end(); }
+      headP["Content-Type"] = MIME[extP] || "application/octet-stream";
+      headP["Content-Length"] = pk.size;
+      res.writeHead(200, headP);
+      return PAK.pipeTo(rel, res, req.method === "HEAD");
+    }
     const ext = path.extname(file).toLowerCase(), lm = st.mtime.toUTCString(), ims = Date.parse(req.headers["if-modified-since"] || "");
     const coBan = /[?&]v=[a-z0-9._-]+/i.test(req.url || "");
     // private: tài nguyên chỉ cho người đã đăng nhập (lượt 61) — không để bộ đệm dùng chung nào giữ hộ
-    const head = { "Cache-Control": coBan ? "public, max-age=31536000, immutable" : GIU.has(ext) ? "private, max-age=86400" : "no-cache", "Last-Modified": lm, ...(NEN.has(ext) ? { Vary: "Accept-Encoding" } : {}),
+    const head = { "Cache-Control": coBan ? "public, max-age=31536000, immutable" : GIU.has(ext) ? "private, max-age=86400" : "no-cache", "Last-Modified": lm, ...(NEN.has(ext) && !IS_IOS ? { Vary: "Accept-Encoding" } : {}),
       ...(rel === "src/sw.js" ? { "Service-Worker-Allowed": "/" } : {}), ...(rel === "game.html" ? DAU_TRANG : {}) }; // service worker nằm ở src/ mà lo cả trang (phạm vi "/")
     if (ims && Math.floor(st.mtimeMs / 1000) <= Math.floor(ims / 1000)) { res.writeHead(304, head); return res.end(); }
     head["Content-Type"] = MIME[ext] || "application/octet-stream";
-    if (NEN.has(ext) && st.size > 1024 && /\bgzip\b/.test(req.headers["accept-encoding"] || "")) {
+    if (!IS_IOS && NEN.has(ext) && st.size > 1024 && /\bgzip\b/.test(req.headers["accept-encoding"] || "")) {
       return banNen(file, st, (e, buf) => {
         if (res.destroyed) return; // người xem ngắt trong lúc nén
         if (e) return het(res, 500);

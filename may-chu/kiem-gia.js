@@ -32,7 +32,7 @@ const dong = ["Kết thúc đối thoại", null];
 const D = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "assets/data/kiem-gia.json"), "utf8"));
 const BAI = D.zone, DM = D.diem, TDE = "Kiếm Gia Mê Cung";
 const LENH = "ace:ms:2623", BAO_RUONG = "p5:kg:30203", KHOA_NY = "ace:ms:2744", KHOA_VANG = "ace:ms:30106", CNDAN = "p5:km:4134";
-const VE = { z: 1010, at: [4014, 3108] }; // rời mê cung: về Hội Quán, cạnh Tiểu Châu Châu
+const VE = { z: 1010, at: [3490, 2720] }; // rời mê cung: về Hội Quán, cạnh Tiểu Châu Châu
 
 const GOC = {
   cap: 120, luotNgay: 3, lenhNgay: 1, lenhXu: 0, gioBaoDanh: true, han: 1800, hanCuoi: 900, chetToiDa: 5, soGian: 5, choGiay: 10,

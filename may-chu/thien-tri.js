@@ -36,7 +36,7 @@ const D = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "assets/data/thi
 const Z1 = D.zone.t1, Z2 = D.zone.t2, Z3 = D.zone.t3, Z4 = D.zone.t4, ZS = new Set([Z1, Z2, Z3, Z4]);
 const LENH = "p5:tt:30194", BI_BAO = "p5:tt:30193", VK = ["ace:ms:2592", "ace:ms:2593", "ace:ms:2594"];
 const KHOA_NY = "ace:ms:2744", KHOA_VANG = "ace:ms:30106", CNDAN = "p5:km:4134";
-const VE = { z: 1010, at: [4290, 3100] }; // rời Mật Cảnh: về Hội Quán, cạnh người tiếp dẫn
+const VE = { z: 1010, at: [3360, 2656] }; // rời Mật Cảnh: về Hội Quán, cạnh người tiếp dẫn
 
 const GOC = {
   cap: 90, lenhNgay: 1, lenhXu: 0, ruongGiay: 180, t3Kn: 50000,

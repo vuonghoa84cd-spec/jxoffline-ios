@@ -42,7 +42,15 @@ export const ViemDe = {
     if (j.resetTs && h && A.resetTs) A.resetTs(j.resetTs); // Trùng Sinh 6 – 7 (may-chu/trung-sinh-p5.js — như Hội Quán goiHQ)
     if (j.bacDau) BacDau.goi(A, j.bacDau);
     if (j.bacDauNoi) BacDau.noi(A, j.bacDauNoi);
-    const ten = j.ten ? j.ten : j.hd === "aht" ? "Anh Hùng Tháp Sứ Giả" : j.hd === "nht" ? "Ngũ Hành Trận Sứ" : j.hd === "mnh" ? "Hoàng Thành Ty Đề Điểm Quan" : j.hd === "lmtc" ? "Lục Tam Cân" : j.hd ? "" : TEN;
+    const HD_TEN = {
+      aht: "Anh Hùng Tháp Sứ Giả", nht: "Ngũ Hành Trận Sứ", mnh: "Hoàng Thành Ty Đề Điểm Quan", lmtc: "Lục Tam Cân",
+      mtl: "Mặc Thạch Lão Nhân", lmh: "Triều Đình Chiêu Mộ Sứ", ddl: "Hoa Đăng Sứ",
+      ttmc: "Người tiếp dẫn Thiên Trì Mật Cảnh", kgmc: "Tiểu Châu Châu",
+      ncd: "Thuyền Phu Nguyệt Ca Đảo", alc: "Dẫn Giả Ác Lang Cốc",
+      ldx: "Công Bình Tử", tth: "Võ Lâm Tỉ Thí Quan", dnx: "Truy Phong Sứ Giả",
+      plh: "Phù Ly Tiếp Dẫn Nhân", llt: "Nhạc Xung",
+    };
+    const ten = j.ten ? j.ten : j.hd ? (HD_TEN[j.hd] || "") : TEN;
     if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", A.richText(j.say.text, h.name, ten), j.say.opts.map(([nhan, viec, n]) => [nhan, viec ? () => this.goi({ viec, ...(n != null ? { n } : {}), ...(j.hd ? { hd: j.hd } : {}) }) : null]));
     if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => A.richText(t, h.name, ten)), 0, null);
     if (j.di) A.diPld(j.di);

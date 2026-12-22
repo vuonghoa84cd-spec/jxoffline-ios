@@ -2,7 +2,33 @@
 du-lieu/
 # Node.js đi kèm, tranh đã chuyển đổi (rất lớn — dựng lại bằng tools/)
 node/
-assets/web/
+assets/web/*
+!assets/web/item/
+assets/web/item/*
+!assets/web/item/items.json
+!assets/web/jxchar/
+assets/web/jxchar/*
+!assets/web/jxchar/jxchar.json
+!assets/web/jxchar/jxchar-xoyo.json
+!assets/web/map/
+assets/web/map/*
+!assets/web/map/map.json
+!assets/web/map/full/
+assets/web/map/full/*
+!assets/web/map/full/index.json
+!assets/web/npc/
+assets/web/npc/*
+!assets/web/npc/npc.json
+!assets/web/skill/
+assets/web/skill/*
+!assets/web/skill/skills.json
+!assets/web/skill/tip.json
+!assets/web/sound/
+assets/web/sound/*
+!assets/web/sound/sound.json
+!assets/web/vocong/
+assets/web/vocong/*
+!assets/web/vocong/vocong.json
 # bản dựng trình khởi chạy
 tools/launcher/bin/
 tools/launcher/obj/
@@ -12,3 +38,9 @@ tools/launcher/out/
 *.log
 _claude-tmp/
 bao-cao-1712/
+# Bản dựng iOS & gói .pak
+ios-paks/
+ios/JXOffline/JXOffline.xcodeproj/
+ios/JXOffline/Frameworks/
+ios/JXOffline/Resources/game/
+ios/build/

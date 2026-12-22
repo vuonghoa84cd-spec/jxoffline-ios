@@ -26,7 +26,7 @@ const docJ = (f) => { try { return JSON.parse(fs.readFileSync(path.join(__dirnam
 const PHAI = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn"];
 const TEN_BOT = (() => { const d = docJ("assets/data/ten-bot.json") || {}; const L = [...(d.chung || []), ...(d.nam || []), ...(d.nu || [])].filter((t) => /^[\p{L}\p{N} ]{2,16}$/u.test(t)); return L.length ? L : ["Vô Danh", "Lãng Khách", "Kiếm Sĩ"]; })();
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
-const VE = { z: 1010, at: [55300, 106900] };
+const VE = { z: 1010, at: [4748, 3350] };
 // hình cao thủ (quái người của game)
 const HINH = [1070, 1071, 1119, 1120, 641, 635, 1073, 634, 640];
 

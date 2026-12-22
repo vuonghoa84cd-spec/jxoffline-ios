@@ -23,7 +23,7 @@ const { say, dong, R, Y, soVn } = M;
 const tron = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = v && typeof v === "object" && !Array.isArray(v) && a[k] && typeof a[k] === "object" && !Array.isArray(a[k]) ? tron(a[k], v) : v; return o; };
 const docJ = (f) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", f), "utf8")); } catch { return null; } };
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
-const VE = { z: 1010, at: [55300, 106900] };
+const VE = { z: 1010, at: [4928, 3284] };
 const gioVN = () => { const d = new Date(Date.now() + 7 * 3600e3); return { thu: d.getUTCDay() + 1, gio: d.getUTCHours() + d.getUTCMinutes() / 60 }; };
 const hhmm = (g) => `${Math.floor(g)}:${String(Math.round((g % 1) * 60)).padStart(2, "0")}`;
 

@@ -49,7 +49,7 @@ const GOC = {
   luotNgay: 1, chuanBi: 10, nghi: 6, doiThem: 0.35,
   quai: { de: { mau: 1.2, st: 1 }, tinh: { mau: 4, st: 1.3 }, boss: { mau: 45, st: 1.8 } },
   thuong: { knTang: 2000000, knXong: 8000000, rx: 1, xu: 3, tien: 200000, mon: [["ace:ms:4832", 5], ["ace:ms:4551", 1]] },
-  ve: { z: 1010, at: [55300, 106900] },
+  ve: { z: 1010, at: [3220, 2592] },
 };
 const tron = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = v && typeof v === "object" && !Array.isArray(v) && a[k] && typeof a[k] === "object" && !Array.isArray(a[k]) ? tron(a[k], v) : v; return o; };
 const C = () => tron(GOC, N.CFG.phoBanJx9 || {});

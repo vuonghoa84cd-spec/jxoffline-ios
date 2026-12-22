@@ -14,6 +14,7 @@ const fsp = fs.promises;
 const path = require("path");
 const crypto = require("crypto");
 const zlib = require("zlib");
+const PAK = require("./pak");
 
 const ROOT = path.join(__dirname, "..");
 const ASSETS = path.join(ROOT, "assets");
@@ -39,8 +40,30 @@ async function quetThu(dir) { // chỉ file nằm ngay trong dir; trả các th�
   return con;
 }
 async function quetCay(dir) { for (const c of await quetThu(dir)) await quetCay(c); }
+async function quetTuPak() {
+  const byDir = new Map();
+  for (const [r, st] of PAK.entries()) {
+    const idx = r.lastIndexOf("/");
+    const d = idx > 0 ? r.slice(0, idx) : "";
+    const n = idx >= 0 ? r.slice(idx + 1) : r;
+    if (!d || !n) continue;
+    if (!byDir.has(d)) byDir.set(d, []);
+    byDir.get(d).push([n, st.size, Math.floor(st.mtimeMs)]);
+  }
+  for (const [d, f] of byDir.entries()) {
+    f.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    THU.set(d, { v: crypto.createHash("sha1").update(JSON.stringify(f)).digest("base64url").slice(0, 10), f: f.map(([n, s]) => [n, s]) });
+  }
+  // Quét thêm thư mục nhẹ assets/data (chứa JSON lõi đóng sẵn trong IPA)
+  await quetCay(path.join(ASSETS, "data")).catch(() => {});
+  await quetThu(ASSETS).catch(() => {});
+}
 function batDau() {
   if (quet) return quet;
+  if (PAK.active()) {
+    quet = quetTuPak().catch(() => {});
+    return quet;
+  }
   quet = quetCay(ASSETS).catch(() => {});
   const quetMoiPhut = () => setInterval(() => ban.add("*"), 60000).unref(); // không theo dõi được: 1 phút quét lại cả cây 1 lần khi có người hỏi
   try { // Windows / macOS: theo dõi cả cây

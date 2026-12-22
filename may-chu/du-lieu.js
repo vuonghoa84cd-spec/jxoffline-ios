@@ -9,7 +9,12 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { DatabaseSync } = require("node:sqlite");
+
+let DatabaseSync = null;
+if (process.env.VL_STORAGE !== "json") {
+  try { ({ DatabaseSync } = require("node:sqlite")); } catch { DatabaseSync = null; }
+}
+const USE_SQLITE = !!DatabaseSync;
 
 const ROOT = process.env.VL_DU_LIEU || path.join(__dirname, "..", "du-lieu"); // VL_DU_LIEU: thư mục khác (chạy thử không đụng dữ liệu thật)
 const TK = path.join(ROOT, "tai-khoan");
@@ -35,7 +40,33 @@ let _stGet = null, _stUpsert = null, _stHas = null, _stAll = null, _stDel = null
 let _stMetaGet = null, _stMetaSet = null;
 let _txDepth = 0;
 
+// Bộ nhớ đệm JSON (chỉ dùng khi USE_SQLITE = false — vd Node 18 trên iOS nodejs-mobile)
+const _jsonCache = new Map();
+let _jsonLoaded = false;
+
+function _napJson() {
+  if (_jsonLoaded) return;
+  fs.mkdirSync(TK, { recursive: true });
+  let files = [];
+  try { files = fs.readdirSync(TK).filter((f) => f.endsWith(".json")); } catch {}
+  for (const f of files) {
+    const ten = tenTk(f.slice(0, -5));
+    if (!TEN_RE.test(ten)) continue;
+    try {
+      const obj = JSON.parse(fs.readFileSync(path.join(TK, f), "utf8"));
+      if (obj && typeof obj === "object") {
+        obj.ten = ten;
+        _jsonCache.set(ten, JSON.stringify(obj));
+      }
+    } catch (e) {
+      console.error(`[du-lieu] Bỏ qua tệp JSON lỗi ${f}: ${e.message}`);
+    }
+  }
+  _jsonLoaded = true;
+}
+
 function moDb() {
+  if (!USE_SQLITE) { _napJson(); return null; }
   if (_db) return _db;
   fs.mkdirSync(ROOT, { recursive: true });
   const db = new DatabaseSync(DB_PATH);
@@ -71,6 +102,7 @@ function moDb() {
 }
 
 function tx(fn) {
+  if (!USE_SQLITE) { _napJson(); return fn(null); }
   const db = moDb();
   if (_txDepth > 0) return fn(db);
   db.exec("BEGIN IMMEDIATE");
@@ -117,6 +149,7 @@ function diTruJsonNeuCan() {
 }
 
 function dongDb() {
+  if (!USE_SQLITE) return;
   if (!_db) return;
   try { _db.exec("PRAGMA wal_checkpoint(TRUNCATE);"); } catch {}
   try { _db.close(); } catch {}
@@ -125,6 +158,15 @@ function dongDb() {
 }
 
 function thongTinDb() {
+  if (!USE_SQLITE) {
+    _napJson();
+    return {
+      engine: "json",
+      journalMode: "file",
+      dbPath: TK,
+      accountsCount: _jsonCache.size
+    };
+  }
   const db = moDb();
   const jm = db.prepare("PRAGMA journal_mode").get();
   const cnt = db.prepare("SELECT COUNT(*) AS n FROM accounts").get();
@@ -139,6 +181,12 @@ function thongTinDb() {
 function docTk(ten) {
   ten = tenTk(ten);
   if (!TEN_RE.test(ten)) return null;
+  if (!USE_SQLITE) {
+    _napJson();
+    const raw = _jsonCache.get(ten);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch { return null; }
+  }
   moDb();
   const row = _stGet.get(ten);
   if (!row) return null;
@@ -149,6 +197,12 @@ function ghiTk(tk) {
   const ten = tenTk(tk.ten);
   if (!TEN_RE.test(ten)) throw new Error(`Tên tài khoản không hợp lệ: ${tk.ten}`);
   tk.ten = ten;
+  if (!USE_SQLITE) {
+    _napJson();
+    const raw = ghi(path.join(TK, ten + ".json"), tk);
+    _jsonCache.set(ten, raw);
+    return;
+  }
   moDb();
   _stUpsert.run(ten, JSON.stringify(tk), Date.now());
 }
@@ -156,11 +210,20 @@ function ghiTk(tk) {
 const coTk = (ten) => {
   ten = tenTk(ten);
   if (!TEN_RE.test(ten)) return false;
+  if (!USE_SQLITE) { _napJson(); return _jsonCache.has(ten); }
   moDb();
   return !!_stHas.get(ten);
 };
 
 function dsTk() {
+  if (!USE_SQLITE) {
+    _napJson();
+    const out = [];
+    for (const ten of [..._jsonCache.keys()].sort()) {
+      try { out.push(JSON.parse(_jsonCache.get(ten))); } catch {}
+    }
+    return out;
+  }
   moDb();
   const rows = _stAll.all();
   const out = [];
@@ -188,6 +251,13 @@ function taoTk(ten, mk, admin) {
   if (!TEN_RE.test(ten)) throw new Error("Tên tài khoản 3–20 ký tự: chữ thường không dấu, số, dấu _");
   if (String(mk || "").length < 4) throw new Error("Mật khẩu cần ít nhất 4 ký tự");
   return tx(() => {
+    if (!USE_SQLITE) {
+      if (_jsonCache.has(ten)) throw new Error(`Tài khoản ${ten} đã có`);
+      const tk = { v: 1, ten, bam: bam(mk), admin: !!admin || _jsonCache.size === 0, phien: null, nv: Array(SLOT_N).fill(null), tao: Date.now(), vao: null };
+      const raw = ghi(path.join(TK, ten + ".json"), tk);
+      _jsonCache.set(ten, raw);
+      return tk;
+    }
     if (_stHas.get(ten)) throw new Error(`Tài khoản ${ten} đã có`);
     const cnt = _db.prepare("SELECT COUNT(*) AS n FROM accounts").get();
     const tk = { v: 1, ten, bam: bam(mk), admin: !!admin || (cnt && cnt.n === 0), phien: null, nv: Array(SLOT_N).fill(null), tao: Date.now(), vao: null };
@@ -221,12 +291,18 @@ function xoaTk(ten) {
   const tk = docTk(ten);
   if (!tk) throw new Error(`Không có tài khoản ${ten}`);
   ghi(path.join(ROOT, "da-xoa", `tk-${ten}-${Date.now()}.json`), tk);
+  if (!USE_SQLITE) {
+    _napJson();
+    _jsonCache.delete(ten);
+    try { fs.unlinkSync(path.join(TK, ten + ".json")); } catch {}
+    return;
+  }
   moDb();
   _stDel.run(ten);
 }
 
 // sao lưu vào sao-luu/<YYYY-MM-DD>/ (mỗi ngày 1 bản, giữ SAO_LUU_GIU bản mới nhất):
-//   1) Bản chụp SQLite nhất quán bằng VACUUM INTO (an toàn cả khi đang chạy WAL)
+//   1) Bản chụp SQLite nhất quán bằng VACUUM INTO (khi dùng SQLite)
 //   2) Xuất bản <ten>.json từng tài khoản để dễ đối chiếu/cứu hộ thủ công
 //   3) Sao chép các tệp dữ liệu chung (ma-qua.json, bang-hoi.json, su-kien-30.json, phu-quy.json, phong-giu.json)
 function saoLuu() {
@@ -235,9 +311,11 @@ function saoLuu() {
   if (!list.length) return null;
   const ngay = new Date().toISOString().slice(0, 10), dir = path.join(ROOT, "sao-luu", ngay);
   fs.mkdirSync(dir, { recursive: true });
-  const snapFile = path.join(dir, "jxoffline.sqlite");
-  try { if (fs.existsSync(snapFile)) fs.unlinkSync(snapFile); } catch {}
-  db.exec(`VACUUM INTO '${snapFile.replace(/'/g, "''")}'`);
+  if (USE_SQLITE && db) {
+    const snapFile = path.join(dir, "jxoffline.sqlite");
+    try { if (fs.existsSync(snapFile)) fs.unlinkSync(snapFile); } catch {}
+    db.exec(`VACUUM INTO '${snapFile.replace(/'/g, "''")}'`);
+  }
   for (const tk of list) ghi(path.join(dir, tk.ten + ".json"), tk);
   for (const extra of ["ma-qua.json", "bang-hoi.json", "su-kien-30.json", "phu-quy.json", "phong-giu.json"]) {
     try { fs.copyFileSync(path.join(ROOT, extra), path.join(dir, extra)); } catch {}

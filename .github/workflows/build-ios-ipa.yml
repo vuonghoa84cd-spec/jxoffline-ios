@@ -1,0 +1,151 @@
+name: Build iOS IPA (JXOffline)
+
+on:
+  workflow_dispatch:
+    inputs:
+      default_manifest_url:
+        description: "URL mặc định tới manifest.json (để trống nếu muốn tự nhập trong app)"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  build-ipa:
+    runs-on: macos-14
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download nodejs-mobile v18.20.4 iOS framework
+        run: |
+          set -euo pipefail
+          mkdir -p ios/JXOffline/Frameworks
+          curl -fL "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-ios.zip" -o /tmp/nodejs-mobile-ios.zip
+          unzip -q /tmp/nodejs-mobile-ios.zip -d /tmp/nodejs-mobile-ios
+          XC=$(find /tmp/nodejs-mobile-ios -maxdepth 4 -name "NodeMobile.xcframework" -type d | head -n 1)
+          test -n "$XC"
+          cp -R "$XC" ios/JXOffline/Frameworks/NodeMobile.xcframework
+          echo "Copied $XC"
+
+      - name: Stage lean game bundle into Resources/game
+        run: |
+          set -euo pipefail
+          DEST="ios/JXOffline/Resources/game"
+          rm -rf "$DEST"
+          mkdir -p "$DEST/assets/web"
+
+          cp chay-game.js cau-hinh.json game.html "$DEST/"
+          cp ios/JXOffline/node-boot.js "$DEST/node-boot.js"
+          cp -R may-chu "$DEST/may-chu"
+          cp -R src "$DEST/src"
+
+          if [ -d assets/data ]; then
+            cp -R assets/data "$DEST/assets/data"
+          fi
+          for f in assets/server.json assets/manifest.json assets/favicon.ico assets/icon-180.png assets/icon-192.png assets/icon-512.png; do
+            [ -f "$f" ] && cp "$f" "$DEST/$f"
+          done
+          for f in \
+            assets/web/item/items.json \
+            assets/web/jxchar/jxchar.json \
+            assets/web/jxchar/jxchar-xoyo.json \
+            assets/web/map/map.json \
+            assets/web/map/full/index.json \
+            assets/web/npc/npc.json \
+            assets/web/skill/skills.json \
+            assets/web/skill/tip.json \
+            assets/web/sound/sound.json \
+            assets/web/vocong/vocong.json; do
+            if [ ! -f "$f" ]; then
+              echo "ERROR: Missing required core JSON file: $f" >&2
+              exit 1
+            fi
+            mkdir -p "$(dirname "$DEST/$f")"
+            cp "$f" "$DEST/$f"
+          done
+          echo "Staged bundle size:"
+          du -sh "$DEST"
+
+      - name: Generate AppIcon asset catalog
+        run: |
+          set -euo pipefail
+          ICON_DIR="ios/JXOffline/Resources/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          cat > ios/JXOffline/Resources/Assets.xcassets/Contents.json << 'EOF'
+          { "info": { "author": "xcode", "version": 1 } }
+          EOF
+          cat > "$ICON_DIR/Contents.json" << 'EOF'
+          {
+            "images": [
+              { "filename": "icon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024" }
+            ],
+            "info": { "author": "xcode", "version": 1 }
+          }
+          EOF
+          if [ -f assets/icon-512.png ]; then
+            sips -z 1024 1024 assets/icon-512.png --out "$ICON_DIR/icon-1024.png" >/dev/null
+          else
+            python3 - << 'PY'
+          import struct, zlib
+          w, h = 1024, 1024
+          raw = b"".join(b"\x00" + b"\x40\x20\x10" * w for _ in range(h))
+          def chunk(t, d):
+              return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
+          open("ios/JXOffline/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png", "wb").write(png)
+          PY
+          fi
+
+      - name: Inject default manifest URL (if provided)
+        env:
+          DEF_URL: ${{ inputs.default_manifest_url }}
+        run: |
+          if [ -n "$DEF_URL" ]; then
+            /usr/libexec/PlistBuddy -c "Set :JXDefaultManifestURL $DEF_URL" ios/JXOffline/JXOffline/Info.plist
+            echo "Set JXDefaultManifestURL=$DEF_URL"
+          fi
+
+      - name: Install XcodeGen and generate project
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          cd ios/JXOffline
+          xcodegen generate
+
+      - name: Build unsigned Release app (arm64 iphoneos)
+        run: |
+          set -euo pipefail
+          cd ios/JXOffline
+          xcodebuild \
+            -project JXOffline.xcodeproj \
+            -scheme JXOffline \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath ../build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO \
+            ARCHS=arm64 \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP="ios/build/Build/Products/Release-iphoneos/JXOffline.app"
+          test -d "$APP"
+          STAGE="/tmp/ipa-stage"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload"
+          cp -R "$APP" "$STAGE/Payload/JXOffline.app"
+          cd "$STAGE"
+          zip -r -y "$GITHUB_WORKSPACE/JXOffline-iOS-unsigned.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/JXOffline-iOS-unsigned.ipa"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JXOffline-iOS-unsigned
+          path: JXOffline-iOS-unsigned.ipa
+          if-no-files-found: error
