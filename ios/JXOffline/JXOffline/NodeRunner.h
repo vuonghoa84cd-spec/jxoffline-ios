@@ -10,7 +10,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)startEngineWithScript:(NSString *)scriptPath
                     duLieuDir:(NSString *)duLieuDir
                        pakDir:(NSString *)pakDir
-                     portFile:(NSString *)portFile;
+                     portFile:(NSString *)portFile
+                      logFile:(NSString *)logFile;
 
 @end
 

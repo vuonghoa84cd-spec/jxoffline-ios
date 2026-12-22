@@ -290,10 +290,16 @@ final class PakDownloader: NSObject, URLSessionDownloadDelegate {
             if let handle = try? FileHandle(forReadingFrom: url) {
                 defer { try? handle.close() }
                 var hasher = SHA256()
-                while true {
-                    let chunk = handle.readData(ofLength: 1024 * 1024)
-                    if chunk.isEmpty { break }
-                    hasher.update(data: chunk)
+                var done = false
+                while !done {
+                    autoreleasepool {
+                        let chunk = handle.readData(ofLength: 1024 * 1024)
+                        if chunk.isEmpty {
+                            done = true
+                        } else {
+                            hasher.update(data: chunk)
+                        }
+                    }
                 }
                 let digest = hasher.finalize().map { String(format: "%02x", $0) }.joined()
                 ok = (digest.lowercased() == expected.lowercased())

@@ -2,15 +2,20 @@ import UIKit
 import WebKit
 
 final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDelegate {
+    static let bootInProgressKey = "JXOffline.LastBootInProgress"
+
     var onOpenDownloader: (() -> Void)?
 
     private var webView: WKWebView?
     private let overlay = UIView()
     private let overlayLabel = UILabel()
+    private let logView = UITextView()
+    private let logActions = UIStackView()
     private let spinner = UIActivityIndicatorView(style: .large)
     private var serverPort: Int = 0
     private var pollTimer: Timer?
     private var pollStart: TimeInterval = 0
+    private var logFileURL: URL?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -43,9 +48,44 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
         overlayLabel.textAlignment = .center
         overlayLabel.numberOfLines = 0
 
-        let stack = UIStackView(arrangedSubviews: [spinner, overlayLabel])
+        logView.isEditable = false
+        logView.isSelectable = true
+        logView.isHidden = true
+        logView.backgroundColor = UIColor(white: 0.08, alpha: 1.0)
+        logView.textColor = UIColor(white: 0.85, alpha: 1.0)
+        logView.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+        logView.layer.cornerRadius = 8
+        logView.layer.borderWidth = 1
+        logView.layer.borderColor = UIColor(white: 1.0, alpha: 0.16).cgColor
+        logView.translatesAutoresizingMaskIntoConstraints = false
+
+        let copyBtn = UIButton(type: .system)
+        copyBtn.setTitle("Copy log", for: .normal)
+        copyBtn.setTitleColor(.white, for: .normal)
+        copyBtn.backgroundColor = UIColor(white: 0.20, alpha: 1.0)
+        copyBtn.titleLabel?.font = .boldSystemFont(ofSize: 13)
+        copyBtn.layer.cornerRadius = 7
+        copyBtn.contentEdgeInsets = UIEdgeInsets(top: 8, left: 14, bottom: 8, right: 14)
+        copyBtn.addTarget(self, action: #selector(onTapCopyLog), for: .touchUpInside)
+
+        let pakBtn = UIButton(type: .system)
+        pakBtn.setTitle("Quản lý .pak", for: .normal)
+        pakBtn.setTitleColor(UIColor(red: 0.90, green: 0.72, blue: 0.32, alpha: 1.0), for: .normal)
+        pakBtn.backgroundColor = UIColor(red: 0.16, green: 0.12, blue: 0.09, alpha: 1.0)
+        pakBtn.titleLabel?.font = .boldSystemFont(ofSize: 13)
+        pakBtn.layer.cornerRadius = 7
+        pakBtn.contentEdgeInsets = UIEdgeInsets(top: 8, left: 14, bottom: 8, right: 14)
+        pakBtn.addTarget(self, action: #selector(onTapManagePaks), for: .touchUpInside)
+
+        logActions.addArrangedSubview(copyBtn)
+        logActions.addArrangedSubview(pakBtn)
+        logActions.spacing = 10
+        logActions.distribution = .fillEqually
+        logActions.isHidden = true
+
+        let stack = UIStackView(arrangedSubviews: [spinner, overlayLabel, logView, logActions])
         stack.axis = .vertical
-        stack.spacing = 14
+        stack.spacing = 12
         stack.alignment = .center
         stack.translatesAutoresizingMaskIntoConstraints = false
         overlay.addSubview(stack)
@@ -57,27 +97,69 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
             overlay.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             stack.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
             stack.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
-            stack.leadingAnchor.constraint(greaterThanOrEqualTo: overlay.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(lessThanOrEqualTo: overlay.trailingAnchor, constant: -24),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: overlay.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: overlay.trailingAnchor, constant: -20),
+            logView.widthAnchor.constraint(equalTo: overlay.widthAnchor, constant: -40),
+            logView.heightAnchor.constraint(equalToConstant: 200),
+            logActions.widthAnchor.constraint(equalTo: logView.widthAnchor),
         ])
+    }
+
+    private func readBootLogTail(maxChars: Int = 4000) -> String {
+        guard let url = logFileURL,
+              let txt = try? String(contentsOf: url, encoding: .utf8),
+              !txt.isEmpty else {
+            return "(Chưa có dữ liệu trong node-boot.log)"
+        }
+        if txt.count <= maxChars { return txt }
+        return String(txt.suffix(maxChars))
+    }
+
+    private func showBootLog() {
+        logView.isHidden = false
+        logActions.isHidden = false
+        logView.text = readBootLogTail()
+        if logView.text.count > 0 {
+            let range = NSRange(location: max(0, logView.text.count - 1), length: 1)
+            logView.scrollRangeToVisible(range)
+        }
+    }
+
+    @objc private func onTapCopyLog() {
+        UIPasteboard.general.string = readBootLogTail(maxChars: 16000)
+        overlayLabel.text = "Đã copy log vào bộ nhớ tạm!"
+    }
+
+    @objc private func onTapManagePaks() {
+        pollTimer?.invalidate()
+        pollTimer = nil
+        UserDefaults.standard.set(false, forKey: Self.bootInProgressKey)
+        onOpenDownloader?()
     }
 
     private func bootServerAndLoad() {
         guard let gameDir = Bundle.main.url(forResource: "game", withExtension: nil) else {
             overlayLabel.text = "Lỗi: không tìm thấy thư mục Resources/game trong gói IPA."
             spinner.stopAnimating()
+            logActions.isHidden = false
             return
         }
         let bootScript = gameDir.appendingPathComponent("node-boot.js").path
         let docs = PakDownloader.shared.documentsDir
         let portFile = docs.appendingPathComponent("node-port.txt")
+        let logFile = docs.appendingPathComponent("node-boot.log")
+        self.logFileURL = logFile
         try? FileManager.default.removeItem(at: portFile)
+
+        UserDefaults.standard.set(true, forKey: Self.bootInProgressKey)
+        UserDefaults.standard.synchronize()
 
         NodeRunner.startEngine(
             withScript: bootScript,
             duLieuDir: PakDownloader.shared.duLieuDir.path,
             pakDir: PakDownloader.shared.paksDir.path,
-            portFile: portFile.path
+            portFile: portFile.path,
+            logFile: logFile.path
         )
 
         pollStart = Date().timeIntervalSince1970
@@ -88,11 +170,16 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
     }
 
     private func checkReady(portFile: URL) {
-        if Date().timeIntervalSince1970 - pollStart > 35 {
+        let elapsed = Date().timeIntervalSince1970 - pollStart
+        if elapsed > 4 {
+            showBootLog()
+        }
+        if elapsed > 35 {
             pollTimer?.invalidate()
             pollTimer = nil
             spinner.stopAnimating()
-            overlayLabel.text = "Khởi động máy chủ nội bộ quá lâu. Hãy mở lại ứng dụng hoặc kiểm tra dữ liệu (.pak)."
+            overlayLabel.text = "Khởi động máy chủ nội bộ quá lâu. Bấm Copy log gửi lại để kiểm tra."
+            showBootLog()
             return
         }
         guard let str = try? String(contentsOf: portFile, encoding: .utf8),
@@ -109,6 +196,7 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
                 guard self.pollTimer != nil else { return }
                 self.pollTimer?.invalidate()
                 self.pollTimer = nil
+                UserDefaults.standard.set(false, forKey: Self.bootInProgressKey)
                 self.serverPort = port
                 self.mountWebView(port: port)
             }
@@ -189,6 +277,10 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
             self.overlay.isHidden = true
             self.spinner.stopAnimating()
         }
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
     }
 
     // MARK: - WKUIDelegate

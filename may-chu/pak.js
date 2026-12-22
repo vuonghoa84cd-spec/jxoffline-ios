@@ -15,8 +15,8 @@ const VERSION = 1;
 const STREAM_THRESHOLD = 4 * 1024 * 1024;
 const CHUNK_SIZE = 512 * 1024;
 
-const index = new Map(); // relPath -> { fd, offset, size, pakName, mtimeMs }
-let fds = []; // [{ fd, name }]
+const index = new Map(); // relPath -> [fdIdx, offset, size]
+let fds = []; // [{ fd, name, mtimeMs }]
 
 function normRel(rel) {
   return String(rel || "").replace(/\\/g, "/").replace(/^\/+/, "");
@@ -58,7 +58,8 @@ function loadOnePak(filePath, pakName) {
     }
     const arr = JSON.parse(idxBuf.toString("utf8"));
     if (!Array.isArray(arr)) throw new Error("Index không phải mảng");
-    const mtimeMs = st.mtimeMs;
+    const fdIdx = fds.length;
+    fds.push({ fd, name: pakName, mtimeMs: st.mtimeMs });
     let count = 0;
     for (const row of arr) {
       if (!Array.isArray(row) || row.length < 3) continue;
@@ -68,10 +69,9 @@ function loadOnePak(filePath, pakName) {
       if (!rel || !Number.isSafeInteger(off) || !Number.isSafeInteger(sz) || off < 16 || sz < 0 || off + sz > idxOff) {
         continue;
       }
-      index.set(rel, { fd, offset: off, size: sz, pakName, mtimeMs });
+      index.set(rel, [fdIdx, off, sz]);
       count++;
     }
-    fds.push({ fd, name: pakName });
     return count;
   } catch (e) {
     try { fs.closeSync(fd); } catch {}
@@ -115,7 +115,9 @@ function has(rel) {
 
 function stat(rel) {
   const e = index.get(normRel(rel));
-  return e ? { size: e.size, mtimeMs: e.mtimeMs } : null;
+  if (!e) return null;
+  const f = fds[e[0]];
+  return f ? { size: e[2], mtimeMs: f.mtimeMs } : null;
 }
 
 function readRangeInto(fd, buf, bufOff, len, filePos, cb) {
@@ -130,23 +132,27 @@ function readRangeInto(fd, buf, bufOff, len, filePos, cb) {
 
 function readBuffer(rel, cb) {
   const e = index.get(normRel(rel));
-  if (!e) return cb(new Error("Không tìm thấy trong .pak: " + rel));
-  if (e.size === 0) return cb(null, Buffer.alloc(0));
-  const buf = Buffer.allocUnsafe(e.size);
-  readRangeInto(e.fd, buf, 0, e.size, e.offset, cb);
+  const f = e && fds[e[0]];
+  if (!e || !f) return cb(new Error("Không tìm thấy trong .pak: " + rel));
+  const off = e[1], sz = e[2];
+  if (sz === 0) return cb(null, Buffer.alloc(0));
+  const buf = Buffer.allocUnsafe(sz);
+  readRangeInto(f.fd, buf, 0, sz, off, cb);
 }
 
 function pipeTo(rel, res, isHead) {
   const e = index.get(normRel(rel));
-  if (!e) {
+  const f = e && fds[e[0]];
+  if (!e || !f) {
     if (!res.headersSent && !res.destroyed) { res.writeHead(404); res.end("404"); }
     return;
   }
-  if (isHead || e.size === 0) {
+  const off = e[1], sz = e[2];
+  if (isHead || sz === 0) {
     res.end();
     return;
   }
-  if (e.size <= STREAM_THRESHOLD) {
+  if (sz <= STREAM_THRESHOLD) {
     readBuffer(rel, (err, buf) => {
       if (res.destroyed) return;
       if (err) {
@@ -164,14 +170,14 @@ function pipeTo(rel, res, isHead) {
   res.once("close", onClose);
   const pump = () => {
     if (stopped || res.destroyed) return;
-    if (pos >= e.size) {
+    if (pos >= sz) {
       res.removeListener("close", onClose);
       try { res.end(); } catch {}
       return;
     }
-    const len = Math.min(CHUNK_SIZE, e.size - pos);
+    const len = Math.min(CHUNK_SIZE, sz - pos);
     const buf = Buffer.allocUnsafe(len);
-    readRangeInto(e.fd, buf, 0, len, e.offset + pos, (err) => {
+    readRangeInto(f.fd, buf, 0, len, off + pos, (err) => {
       if (stopped || res.destroyed) return;
       if (err) {
         res.removeListener("close", onClose);
@@ -181,7 +187,7 @@ function pipeTo(rel, res, isHead) {
       pos += len;
       let ok = true;
       try { ok = res.write(buf); } catch { stopped = true; return; }
-      if (pos >= e.size) {
+      if (pos >= sz) {
         res.removeListener("close", onClose);
         try { res.end(); } catch {}
       } else if (ok) {
@@ -210,7 +216,9 @@ function listDir(prefix) {
 
 function* entries() {
   for (const [rel, e] of index.entries()) {
-    yield [rel, { size: e.size, mtimeMs: e.mtimeMs }];
+    const f = fds[e[0]];
+    if (!f) continue;
+    yield [rel, { size: e[2], mtimeMs: f.mtimeMs }];
   }
 }
 

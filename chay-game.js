@@ -128,9 +128,10 @@ server.on("error", (e) => {
     return;
   }
   console.error(e.code === "EADDRINUSE" ? `Cổng ${PORT} đang bị dùng — chạy cổng khác: node chay-game.js 8111` : e.message);
+  if (IS_IOS) return;
   process.exit(1);
 });
-TN.batDau(); // quét assets/ sẵn (không chặn) -> lần hỏi đầu trả ngay
+if (!IS_IOS) TN.batDau(); // iOS quét lười khi có yêu cầu đầu để giảm RAM lúc khởi động
 server.listen(PORT, HOST, () => {
   const actualPort = server.address().port;
   if (process.env.VL_PORT_FILE) {

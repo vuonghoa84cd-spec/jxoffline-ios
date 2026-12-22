@@ -3,6 +3,7 @@
 // chạy tiếp — trước đây cả game tắt, systemd 3 giây sau mới bật lại, mất hết trạng thái trong bộ nhớ (boss thế giới, phòng Tống Kim, giao dịch…) và ~100
 // người bị ngắt. Mọi lỗi KHÁC (lỗi mã game) vẫn thoát như cũ (mã 1 — systemd bật lại): không chạy tiếp với trạng thái game có thể đã hỏng.
 "use strict";
+const IS_IOS = process.env.VL_IOS === "1";
 const LOI_KET_NOI = new Set(["ECONNRESET", "EPIPE", "ECONNABORTED", "ETIMEDOUT", "ERR_STREAM_DESTROYED", "ERR_STREAM_WRITE_AFTER_END",
   "ERR_STREAM_PREMATURE_CLOSE", "ERR_STREAM_UNABLE_TO_PIPE", "ERR_HTTP_HEADERS_SENT"]);
 const laLoiKetNoi = (e) => !!(e && LOI_KET_NOI.has(e.code));
@@ -14,10 +15,12 @@ function ghi(loai, e) {
 function cai() {
   process.on("uncaughtException", (e) => {
     if (laLoiKetNoi(e)) return ghi("uncaughtException", e);
+    if (IS_IOS) return console.error("[iOS-uncaught]", (e && e.stack) || e);
     console.error(e); process.exit(1); // như mặc định của Node (in lỗi, thoát mã 1)
   });
   process.on("unhandledRejection", (e) => {
     if (laLoiKetNoi(e)) return ghi("unhandledRejection", e);
+    if (IS_IOS) return console.error("[iOS-uncaught]", (e && e.stack) || e);
     console.error(e); process.exit(1);
   });
 }
