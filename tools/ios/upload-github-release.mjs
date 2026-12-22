@@ -124,7 +124,7 @@ function uploadAssetStreaming(token, uploadUrlBase, filePath, name, size) {
     rs.on("data", (chunk) => {
       sent += chunk.length;
       const now = Date.now();
-      if (now - lastLog >= 500 || sent === size) {
+      if (now - lastLog >= 2000 || sent === size) {
         lastLog = now;
         const pct = size > 0 ? ((sent * 100) / size).toFixed(1) : "100.0";
         process.stdout.write(`\r  [UP] ${name}: ${(sent / 1048576).toFixed(1)} / ${(size / 1048576).toFixed(1)} MB (${pct}%)`);
@@ -133,6 +133,30 @@ function uploadAssetStreaming(token, uploadUrlBase, filePath, name, size) {
     rs.on("error", (err) => req.destroy(err));
     rs.pipe(req);
   });
+}
+
+async function uploadWithRetry(token, uploadUrlBase, repo, releaseId, filePath, name, size, maxTries = 4) {
+  for (let attempt = 1; attempt <= maxTries; attempt++) {
+    try {
+      return await uploadAssetStreaming(token, uploadUrlBase, filePath, name, size);
+    } catch (err) {
+      console.warn(`  [WARN] Lần ${attempt}/${maxTries} upload ${name} lỗi: ${err.message}`);
+      if (attempt === maxTries) throw err;
+      // Xóa asset dở dang trên Release nếu có trước khi thử lại
+      const relInfo = await ghJson(token, `https://api.github.com/repos/${repo}/releases/${releaseId}`);
+      if (relInfo.ok && relInfo.json && Array.isArray(relInfo.json.assets)) {
+        const partial = relInfo.json.assets.find((a) => a.name === name);
+        if (partial) {
+          if (partial.size === size) {
+            console.log(`  [OK] ${name} thực tế đã đủ trên Release (${(size / 1048576).toFixed(1)} MB).`);
+            return partial;
+          }
+          await ghJson(token, `https://api.github.com/repos/${repo}/releases/assets/${partial.id}`, { method: "DELETE" });
+        }
+      }
+      await new Promise((r) => setTimeout(r, 3000 * attempt));
+    }
+  }
 }
 
 async function main() {
@@ -174,7 +198,7 @@ async function main() {
       const del = await ghJson(opts.token, `https://api.github.com/repos/${opts.repo}/releases/assets/${old.id}`, { method: "DELETE" });
       if (!del.ok) throw new Error(`Không xóa được asset cũ ${name}: HTTP ${del.status}`);
     }
-    await uploadAssetStreaming(opts.token, rel.upload_url, full, name, st.size);
+    await uploadWithRetry(opts.token, rel.upload_url, opts.repo, rel.id, full, name, st.size, 4);
   }
 
   const manifestUrl = `https://github.com/${opts.repo}/releases/download/${encodeURIComponent(opts.tag)}/manifest.json`;
