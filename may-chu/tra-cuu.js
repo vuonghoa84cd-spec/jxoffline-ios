@@ -136,7 +136,7 @@ function gopTen(ds, gom = false) {
   }
   return nhom.map((g) => {
     const c = duoiChung(g), dau = c ? g[0][g[0].length - c] : "";
-    return g.length > 1 && (c >= 2 || (g.length >= 3 && /^\p{Ll}/u.test(dau))) ? `${g.map((a) => a.slice(0, a.length - c).join(" ")).join(" / ")} ${g[0].slice(g[0].length - c).join(" ")}` : g.map((a) => a.join(" ")).join(" / ");
+    return g.length > 1 && (c >= 2 || (g.length >= 3 && (!!dau && dau[0] !== dau[0].toUpperCase() && dau[0] === dau[0].toLowerCase()))) ? `${g.map((a) => a.slice(0, a.length - c).join(" ")).join(" / ")} ${g[0].slice(g[0].length - c).join(" ")}` : g.map((a) => a.join(" ")).join(" / ");
   }).join(" / ");
 }
 // khoảng phần trăm "≈ 97,27 – 99,44 %"

@@ -24,7 +24,7 @@ const { say, dong, R, Y, soVn } = M;
 const tron = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = v && typeof v === "object" && !Array.isArray(v) && a[k] && typeof a[k] === "object" && !Array.isArray(a[k]) ? tron(a[k], v) : v; return o; };
 const docJ = (f) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", f), "utf8")); } catch { return null; } };
 const PHAI = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn"];
-const TEN_BOT = (() => { const d = docJ("assets/data/ten-bot.json") || {}; const L = [...(d.chung || []), ...(d.nam || []), ...(d.nu || [])].filter((t) => /^[\p{L}\p{N} ]{2,16}$/u.test(t)); return L.length ? L : ["Vô Danh", "Lãng Khách", "Kiếm Sĩ"]; })();
+const TEN_BOT = (() => { const d = docJ("assets/data/ten-bot.json") || {}; const L = [...(d.chung || []), ...(d.nam || []), ...(d.nu || [])].filter((t) => /^[0-9A-Za-z\u00c0-\u024f\u1e00-\u1eff ]{2,16}$/.test(t)); return L.length ? L : ["Vô Danh", "Lãng Khách", "Kiếm Sĩ"]; })();
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 const VE = { z: 1010, at: [4748, 3350] };
 // hình cao thủ (quái người của game)

@@ -92,6 +92,11 @@ function xuLy(req, res) {
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Length": out.length });
     return res.end(out);
   }
+  if (IS_IOS && p === "/api/tai-truoc") {
+    const out = Buffer.from('{"khoa":"ios-pak","ds":[]}');
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Length": out.length });
+    return res.end(out);
+  }
   if (p === "/api/tai-nguyen" || p === "/api/tai-truoc") return TN.xuLy(req, res, p).catch(() => tra500(res));
   if (p.startsWith("/api/")) return xuLyApi(req, res, p).catch((e) => { console.error(e); tra500(res); });
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }

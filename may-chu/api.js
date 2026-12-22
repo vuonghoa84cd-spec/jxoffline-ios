@@ -158,7 +158,7 @@ const SAI_MAX = 10, SAI_KHOA = 10 * 60 * 1000;          // đăng nhập sai 10 
 const TEN_BAD = /[\u0000-\u001f\u007f<>&"'`\\\u00ad\u061c\u115f\u1160\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0]/; // + ký tự vô hình / đảo chiều (soát 14/11: tên trông như tên người khác, lật chữ khung chat)
 // mọi ký tự điều khiển / định dạng / mặc định vô hình (Default_Ignorable: \u034F, \uFE00–\uFE0F, \uE0000–\uE0FFF, \u17B4, \u180B… — vẽ ra y hệt tên người khác)
 // + ô braille trống \u2800 (trông như dấu cách). Chỉ tên mới tạo (tenNv) — nhân vật cũ, đăng nhập, lưu không đổi; tên trang trí (ký hiệu Thái / Ả Rập, hoa văn Java, ★, †, ™) vẫn được
-const TEN_VH = /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/u;
+const TEN_VH = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb]/;
 const GIU = ["lvl", "exp", "gold", "xu", "bag", "equip", "looks", "uN", "locDo", "ruong", "tienRuong", "uyThac", "dangNhap", "ruongMo", "ruongPhu", "mkRuong", "khoa", "xoaMk", "tiemNangThem", "mt", "danhVong", "diemTk", "ace",
   "books", "skMin", "kyNangThem", "tiemNangThem", "mt", "tt", "buff", "bch", "sachV", "tuiTM", "tmHet",
   "shxt", "daTau", "pld", "satThu", "dtc", "vuotAi", "va", "viemDe", "vd", "leadExp", "leadLv", "tayTuy", "quaTin", "luyen", "tlh", "onl", "pd", "thuongCap", "sap", "choTin", "sanNhim", "pq", "phiPhong", "mc", "tuLam", "rxCho", "rxDay", "rxMon", "ptChoK", "ptChoKhoa", "quaCho", "qtTin", "qtDi", "pt", "ptCho", "ptTin", "ptDay",
@@ -288,8 +288,20 @@ const TEN_CAM = { chua: ["admin", "proauto", "freeioo", "chongdongbang", "địt
 const coDau = (s) => /[^\u0000-\u007f]/.test(s);
 const boDau = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
 const doiSo = (s) => s.replace(/[0134578@$!|]/g, (c) => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", "@": "a", $: "s", "!": "i", "|": "l" })[c]);
+const _lo = (c) => !!c && c !== c.toUpperCase() && c === c.toLowerCase();
+const _up = (c) => !!c && c !== c.toLowerCase() && c === c.toUpperCase();
+function tachTu(t) {
+  const ch = [...String(t || "")];
+  let out = "";
+  for (let i = 0; i < ch.length; i++) {
+    const cur = ch[i], prev = ch[i - 1], next = ch[i + 1];
+    if (i > 0 && ((_lo(prev) && _up(cur)) || (_up(prev) && _up(cur) && _lo(next)))) out += " ";
+    out += cur;
+  }
+  return out.split(/[^0-9A-Za-z\u00c0-\u024f\u1e00-\u1eff@$!|]+/).filter(Boolean).map((x) => x.toLowerCase());
+}
 function tenCam(t) {
-  const tu = t.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2").replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, "$1 $2").split(/[^\p{L}\p{N}@$!|]+/u).filter(Boolean).map((x) => x.toLowerCase());
+  const tu = tachTu(t);
   const dau = tu.join(""), khong = doiSo(boDau(dau)), tuKhong = tu.map((x) => doiSo(boDau(x)));
   const co = (w) => (coDau(w) ? dau : khong).includes(w.toLowerCase());
   const la = (w) => (coDau(w) ? tu : tuKhong).includes(w.toLowerCase());

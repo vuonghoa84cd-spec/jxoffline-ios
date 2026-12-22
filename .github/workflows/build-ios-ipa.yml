@@ -8,6 +8,11 @@ on:
         required: false
         default: ""
         type: string
+      ipa_version:
+        description: "Tên phiên bản IPA (vd: v1, v2, v3...)"
+        required: false
+        default: "v1"
+        type: string
 
 jobs:
   build-ipa:
@@ -109,9 +114,19 @@ jobs:
       - name: Install XcodeGen and generate project
         run: |
           set -euo pipefail
-          brew install xcodegen
-          cd ios/JXOffline
-          xcodegen generate
+          rm -rf /tmp/xcodegen /tmp/xcodegen.zip
+          curl -fL "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip" -o /tmp/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen
+          XG=$(find /tmp/xcodegen -name xcodegen -type f | head -n 1)
+          if [ -n "$XG" ]; then
+            chmod +x "$XG"
+            cd ios/JXOffline
+            "$XG" generate
+          else
+            brew install xcodegen
+            cd ios/JXOffline
+            xcodegen generate
+          fi
 
       - name: Build unsigned Release app (arm64 iphoneos)
         run: |
@@ -131,6 +146,8 @@ jobs:
             build
 
       - name: Package unsigned IPA
+        env:
+          IPA_VER: ${{ inputs.ipa_version || 'v1' }}
         run: |
           set -euo pipefail
           APP="ios/build/Build/Products/Release-iphoneos/JXOffline.app"
@@ -140,12 +157,13 @@ jobs:
           mkdir -p "$STAGE/Payload"
           cp -R "$APP" "$STAGE/Payload/JXOffline.app"
           cd "$STAGE"
-          zip -r -y "$GITHUB_WORKSPACE/JXOffline-iOS-unsigned.ipa" Payload
-          ls -lh "$GITHUB_WORKSPACE/JXOffline-iOS-unsigned.ipa"
+          OUT="$GITHUB_WORKSPACE/JXOffline-iOS-${IPA_VER}.ipa"
+          zip -r -y "$OUT" Payload
+          ls -lh "$OUT"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: JXOffline-iOS-unsigned
-          path: JXOffline-iOS-unsigned.ipa
+          name: JXOffline-iOS-${{ inputs.ipa_version || 'v1' }}
+          path: JXOffline-iOS-${{ inputs.ipa_version || 'v1' }}.ipa
           if-no-files-found: error

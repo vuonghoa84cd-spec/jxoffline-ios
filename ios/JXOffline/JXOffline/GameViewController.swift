@@ -208,6 +208,8 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.preferences.javaScriptCanOpenWindowsAutomatically = false
+        let iosFlag = WKUserScript(source: "window.__JX_IOS_APP__ = 1;", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        cfg.userContentController.addUserScript(iosFlag)
 
         let wv = WKWebView(frame: .zero, configuration: cfg)
         wv.translatesAutoresizingMaskIntoConstraints = false
