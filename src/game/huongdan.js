@@ -41,7 +41,7 @@ const NGAY = [
   ["uyThac", "Ủy thác", "Tự đánh rồi thoát game", "ủy thác"],
 ];
 const LOI_TAT = [
-  ["hd", "HĐ Ngày"], ["tt", "Thành Tựu"], ["dh", "Danh Hiệp"], ["tc", "Đồng Hành"], ["mk", "Môn Khách"],
+  ["hd", "HĐ Ngày"], ["sk12", "Sự Kiện"], ["tt", "Thành Tựu"], ["dh", "Danh Hiệp"], ["tc", "Đồng Hành"], ["mk", "Môn Khách"],
   ["kmr", "K.Mạch MR"], ["nl", "Dung Luyện"], ["hbk", "Huyền/BK"], ["lb", "Lệnh Bài"], ["pp", "Phi Phong"],
   ["aht", "Tháp"], ["nht", "Ngũ Hành"], ["mnh", "Mộc Nhân"], ["lm", "Tiêu Cục"], ["vd", "Viêm Đế"],
 ];

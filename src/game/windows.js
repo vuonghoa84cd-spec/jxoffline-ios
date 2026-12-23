@@ -3031,6 +3031,7 @@ export class GameWindows {
     w.el.appendChild(box);
     this._nvW = w;
     box.onclick = (e) => {
+      if (e.target.closest("[data-sk12]")) { api.P.audio.ui("click"); w.hide(); if (api.moSuKien12) api.moSuKien12(); return; }
       const o = e.target.closest("[data-o]");
       if (o) { if (this.nvChon !== o.dataset.o) { this.nvChon = o.dataset.o; this.taskVe(true); } api.P.audio.ui("click"); return; }
       const k = e.target.closest("[data-k]");
@@ -3039,9 +3040,18 @@ export class GameWindows {
     const tab = (b) => {
       this.taskTab = b;
       for (const k of ["BtnGut", "BtnTask", "BtnEvent"]) w.check(k, k === b);
-      const nv = b === "BtnTask";
-      w.hideItem("TaskList", nv); box.style.display = nv ? "" : "none";
-      if (nv) this.taskVe(true); else w.set("TaskList", { BtnGut: "Chưa có cốt truyện", BtnEvent: "Chưa có sự kiện" }[b]);
+      const nv = b === "BtnTask", ev = b === "BtnEvent";
+      w.hideItem("TaskList", nv || ev); box.style.display = (nv || ev) ? "" : "none";
+      if (nv) this.taskVe(true);
+      else if (ev) {
+        this._nvSig = null;
+        box.innerHTML = `<div class="nvx-ev" style="padding:18px 16px;text-align:center;color:#f3ead7;display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div style="font-size:15px;font-weight:bold;color:#ffd54a;text-shadow:1px 1px 0 #000;">Sự Kiện Giang Hồ 12 Tháng</div>
+          <div style="font-size:12.5px;line-height:19px;color:#d6c7a8;max-width:340px;">Tổng hợp 61 sự kiện Bách Niên Kỳ Lễ theo từng tháng: xưởng ghép vật phẩm, đổi thưởng đạt mốc và theo dõi sự kiện đang diễn ra.</div>
+          <button type="button" data-sk12="1" style="padding:8px 18px;border:1px solid #ffd54a;border-radius:4px;background:linear-gradient(180deg,#6e4d18,#3d2809);color:#ffe885;font-weight:bold;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.6);">Mở Bảng Sự Kiện 12 Tháng</button>
+        </div>`;
+      }
+      else w.set("TaskList", "Chưa có cốt truyện");
     };
     for (const b of ["BtnGut", "BtnTask", "BtnEvent"]) w.on(b, () => tab(b));
     for (const k of ["icon", "Font_Detail", "Font_Item", "DownScroll_Btn"]) w.hideItem(k, true);

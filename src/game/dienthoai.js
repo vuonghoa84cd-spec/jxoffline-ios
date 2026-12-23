@@ -216,6 +216,7 @@ export class DienThoai {
     if (!CO.includes(this.co)) this.co = CO_MD;
     this.gon = true; this.hang = false; this.coHien = 1; // vào game: thu gọn (vaoGame); hàng icon màn ngang: thu lại; cỡ đang dùng (_datCo)
     this.oKhoa = true; // ô kỹ năng khóa (chỉ dùng) mỗi lần vào trang (datOKhoa)
+    this.nvMo = false; try { this.nvMo = localStorage.getItem("vl_dtNv") === "1"; } catch {}
     const H = this.H, C = H.M.chat;
     this.kenhDs = Object.keys(C.channels).filter((id) => id !== "CH_SYSTEM");
     const el = (this.el = document.createElement("div"));
@@ -235,6 +236,7 @@ export class DienThoai {
 <div class="dt-ngua" data-a="ngua">${ic("ngua", 28)}</div>
 <div class="dt-bcua" data-a="baucua">${XUC_XAC}<span></span></div>
 <div class="dt-kat" data-a="khoaat"></div>
+<div class="dt-nvbtn" data-a="nv" title="Theo dõi nhiệm vụ">NV</div>
 <div class="dt-tmnut" data-a="tumau"><i></i><span>Túi tử mẫu</span></div>
 <div class="dt-tin"></div>
 <div class="dt-nutt" data-a="chat">${ic("chat", 20)}Chat</div>
@@ -260,6 +262,8 @@ export class DienThoai {
 </div>
 <div class="dt-tab">${THE.map(([t, k], i) => `<div data-a="t${i}"><div class="dt-tic">${ic(k, 30)}<b class="dt-so"></b></div><span>${t}</span></div>`).join("")}</div>`;
     document.body.appendChild(el);
+    document.body.classList.toggle("dt-nvmo", this.nvMo);
+    const _nvb = el.querySelector(".dt-nvbtn"); if (_nvb) _nvb.classList.toggle("on", this.nvMo);
     // hàng nút việc làm của món: lớp riêng trên cửa sổ client (#jxwin) và ô xem món
     const hd = (this.hanhEl = document.createElement("div"));
     hd.id = "dt-hanh";
@@ -368,6 +372,15 @@ export class DienThoai {
     if (k === "ngua") { P.audio.ui("click"); return this.bat("Horse"); } // lên / xuống ngựa (main.js toggleHorse — như ô Lên ngựa của bảng Giang hồ)
     if (k === "baucua") { P.audio.ui("click"); return this.nut("BauCua"); } // biểu tượng Bầu Cua: bàn cược (anh 10/11 lần 3 "icon đặt mọi nơi")
     if (k === "khoaat") { P.audio.ui("click"); return this.nut("KhoaAnToan"); } // ổ khóa an toàn (anh 10/11 — mật khẩu cấp 2): dọc dưới nút Tự đánh, ngang cạnh nút Mở rộng
+    if (k === "nv") {
+      P.audio.ui("click");
+      this.nvMo = !this.nvMo;
+      try { localStorage.setItem("vl_dtNv", this.nvMo ? "1" : "0"); } catch {}
+      document.body.classList.toggle("dt-nvmo", this.nvMo);
+      const b = this.el.querySelector(".dt-nvbtn"); if (b) b.classList.toggle("on", this.nvMo);
+      if (this.nvMo && this.H && this.H.nvBang) this.H.nvBang.classList.remove("gon");
+      return;
+    }
     if (k === "tumau") return this._moTuMau();
     if (k === "okhoa") { P.audio.ui("click"); return this.datOKhoa(!this.oKhoa, true); }
     if (k === "chat") { P.audio.ui("click"); this.chat = !this.chat; return this.tick(); }

@@ -1329,6 +1329,7 @@ function mountHud() {
     // oThanh: Kỳ Trân Các chỉ mua ở thành / thôn; doi: tổ đội (khung Lập nhóm)
     uyThac: moUyThac, // Esc → Ủy thác (anh 11/11)
     khoe: khoeDo, // Ctrl + bấm món ở Hành trang / Trang bị: khoe đồ lên kênh chat (anh 12/11)
+    moSuKien12: () => SuKien12 && SuKien12.open(),
     P, hero: () => hero, world: () => world, hang: () => hangCap, save, saveSettings, oThanh: () => !!world && TOWN_KINDS.has(world.zone.kind), doi: (b) => doiLam(b), msg: (t) => P.hud.msg(t), leaveGame, quitApp, toggleAuto, toggleSound, get dev() { return devOn() ? dev : null; }, applyBright, doItem, thuongDN, xepHang: () => Net.xepHang(),
     applyLooks: () => world && world.applyLooks(), help: showHelp, drink, dungPhu: (b) => dungPhu(b), dungVat: (b) => dungVat(b), luat, bought: quickAdd, troThu: () => TT && TT.open(), nhiemVu: () => (hero && world ? nhiemVuDs() : []), bamNv: (k) => bamNhiemVu(k),
     tin: () => P.tin || [], moUngHo: () => UH && UH.open(0), tinXem: () => (hero && hero.auto && hero.auto.tinXem) | 0, daXemTin, quanTri: () => !!(Net.me && Net.me.admin), qtBang: () => qt, // Tin cập nhật, Giúp đỡ (anh 29/10)
@@ -1357,7 +1358,7 @@ function mountHud() {
       P.hud.msg(`Trợ Thủ: dịch chuyển tới ${z.n}${chung ? " (quái chung)" : ""}…`);
       gotoZone(z, { chung: !!chung && laQc(z) });
     },
-    moLich: () => HD && HD.open(0), moBauCua: () => BC && BC.open(), moVd: (a) => ViemDe.link(a),
+    moLich: () => HD && HD.open(0), moBauCua: () => BC && BC.open(), moVd: (a) => ViemDe.link(a), moSuKien12: () => SuKien12 && SuKien12.open(),
     doi: () => doiTt, boCuc, dangKeo: () => !!P.hud.dangKeo, dt: () => DT, hz: () => rafHz, khungNen: () => khungNen, datKhungNen, snapCam,
     skills: skillsUsable, skillsChanged: () => { if (world) world.refreshStats(false); skillHud(); },
     // anh 03/11: thẻ con Boss Hoàng Kim (trạng thái boss), Về thành (thành có bản đồ), Tiện ích → Nhiệm vụ ngày (tulam.js — mở khóa bằng Xu)
@@ -1366,7 +1367,7 @@ function mountHud() {
     traCuu: () => (HD ? HD.TC : null), layTraCuu: () => HD && HD.layTc(), moTraCuu: (muc, q) => { if (!HD) return; HD.tim = q || ""; HD.open(1, muc); },
     lichHd: () => (HD ? HD.L : null), // lịch sống (giờ Boss Hoàng Kim GM đổi ở F10)
     moTl: moKhoaTuLam, tlNut: (loai) => { TuLam.nut(loai); if (TT) TT.render(); }, tlChay: (loai) => TuLam.chay(loai), tlBatDau: () => { TuLam.batDau(); if (TT) TT.render(); }, tlDang: () => TuLam.dang || (TuLam.s.dtDung ? "Đã thôi Dã Tẩu: " + TuLam.s.dtDung : TuLam.s.stDung ? "Đã thôi Sát thủ: " + TuLam.s.stDung : "") });
-  HD = new HuongDan(P.win, { P, net: Net, hero: () => hero, nguHanh: (h, lai) => TT.nguHanhDom(h, lai), openTin: () => GW.openTin(), moVd: (a) => ViemDe.link(a), dangMo: (on) => P.hud.setHuongDan(on), chamDo: (co) => P.hud.chamHuongDan(co),
+  HD = new HuongDan(P.win, { P, net: Net, hero: () => hero, nguHanh: (h, lai) => TT.nguHanhDom(h, lai), openTin: () => GW.openTin(), moVd: (a) => { if (a === "sk12") { if (HD) HD.dong(); if (SuKien12) SuKien12.open(); return; } ViemDe.link(a); }, dangMo: (on) => P.hud.setHuongDan(on), chamDo: (co) => P.hud.chamHuongDan(co),
     tcXong: () => { if (TT && TT.w.visible) TT.render(); } });
   // Phân Thân (anh 05/11): khung thuê; phân thân đang theo đổi -> dựng / bỏ nhân vật máy ở bãi (phanThanTheo)
   NZ = new NhomZalo(P.win, { P, msg: (t) => P.hud.msg(t) });

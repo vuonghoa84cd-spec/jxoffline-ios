@@ -409,9 +409,9 @@ export const BossTG = {
   // ngang 70 — game.css --btg-day)
   _day() {
     const r = this.el && this.el.style.display !== "none" ? this.el.getBoundingClientRect() : null;
-    document.documentElement.style.setProperty("--btg-day", r && r.height && r.top < 150 ? Math.round(r.bottom + 6) + "px" : "0px");
+    document.documentElement.style.setProperty("--btg-day", r && r.height && r.top < 260 ? Math.round(r.bottom + 6) + "px" : "0px");
     // bảng Boss Sát thủ (#bsat — nằm dưới #btg nhờ --btg-day): dòng thông báo của quản trị xuống dưới cả bảng này (game.css .qt-loa --bsat-day)
     const q = this.elSat && this.elSat.style.display !== "none" ? this.elSat.getBoundingClientRect() : null;
-    document.documentElement.style.setProperty("--bsat-day", q && q.height && q.top < 200 ? Math.round(q.bottom + 6) + "px" : "0px");
+    document.documentElement.style.setProperty("--bsat-day", q && q.height && q.top < 320 ? Math.round(q.bottom + 6) + "px" : "0px");
   },
 };
