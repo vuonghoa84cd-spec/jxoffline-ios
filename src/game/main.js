@@ -985,6 +985,11 @@ function vcOpen() {
   const L = luat().voCong || ["shaolin", "emei"], f = hero && hero.fac != null && P.factions.find((x) => x.id === hero.fac);
   return !!f && (L.includes("*") || L.includes(f.key));
 }
+function syncVcOpen() {
+  if (!world) return;
+  world.vcOpen = vcOpen();
+  world._tamPhai = null;
+}
 // bùa đang có giữ qua bản đồ (đồng hồ của World mới chạy lại từ 0)
 function carryBuffs() {
   if (!world || world.player.hp <= 0 || !world.player.buffs.size) return null;
@@ -1255,7 +1260,7 @@ function npcApi() {
         }
         hero.books = [...B];
       }
-      fixPoints(hero); save();
+      fixPoints(hero); syncVcOpen(); if (world) world.refreshStats(false); skillHud(); save();
       if (GW) GW.refresh(true);
     },
     setCamp: (n) => { hero.camp = n; save(); },
@@ -4295,10 +4300,15 @@ function treoStart() {
 
 // công cụ thử đổi cấp / kinh nghiệm / tiền / túi / đồ mặc ở máy -> ghi lên máy chủ (chỉ tài khoản quản trị nhận; tài khoản khác thì
 // máy chủ trả lại số cũ ở lần nhịp sau)
-function devSave() {
-  save();
-  if (!hero || !Net.me || !Net.me.admin) return;
-  Net.devSync(hero.slot | 0, { lvl: hero.lvl, exp: hero.exp, gold: hero.gold, bag: hero.bag, equip: hero.equip }).then(applyServer)
+function devSave(extra) {
+  if (!hero) return;
+  if (!Net.me || !Net.me.admin) return save();
+  return Net.devSync(hero.slot | 0, {
+    lvl: hero.lvl, exp: hero.exp, gold: hero.gold, bag: hero.bag, equip: hero.equip,
+    fac: hero.fac ?? null, facKey: hero.facKey ?? null, camp: hero.camp ?? null,
+    books: hero.books || [], skMin: hero.skMin || {}, skills: hero.skills || {}, skPts: hero.skPts,
+    ...(extra || {}),
+  }).then((j) => { applyServer(j); syncVcOpen(); if (!j || !j.kn) save(); })
     .catch((e) => { if (e.ma !== "het-phien") P.hud.msg("Công cụ thử: " + e.message); });
 }
 // lưu định kỳ (kinh nghiệm giữa 2 lần lên cấp); ẩn / đóng trang thì gửi ngay, đóng trang thì báo rời game
@@ -5184,7 +5194,7 @@ const dev = new DevTool({
   gotoZone, zones: devZones, snapCam, msg: (t) => P.hud.msg(t),
   applyLooks: () => world && world.applyLooks(),
   // đổi phái thử võ công: danh sách chiêu đang hiện + làm mới / mở bảng Võ công (cửa sổ dựng khi vào game)
-  skillList: () => (GW ? GW._skillList(hero) : []), refreshWin: () => GW && GW.refresh(true), openSkills: () => (!laCamUng() && F5New.open ? F5New.open() : GW && (P.win.get("skills").show(), GW.refresh(true))),
+  skillList: () => (GW ? GW._skillList(hero) : []), refreshWin: () => GW && GW.refresh(true), syncFaction: () => { syncVcOpen(); if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); }, openSkills: () => (!laCamUng() && F5New.open ? F5New.open() : GW && (P.win.get("skills").show(), GW.refresh(true))),
   // ủy thác (thẻ Ủy thác): b = { gio, bai, boCap } -> máy chủ cày thay ngay (bảng tổng kết như lúc vào lại game); { xem: 1 } = trạng thái
   uyThac: (b) => Net.devUyThac(hero.slot | 0, b).then((j) => { applyServer(j); if (j.uyThac) baoUyThac(j.uyThac); else if (!b.xem) P.hud.msg("Không ủy thác được (bãi không còn / chưa đủ cấp / hết giờ trong ngày)"); return j.trangThai; }),
   farmZones: () => P.maps.zones.filter((z) => FARM_KINDS.has(z.kind) && !z.chiThuyen),
@@ -6418,7 +6428,10 @@ function hoiQuanNpc(n) {
             () => sayPC(`Xác nhận tiêu hao <color=yellow>1 Tín vật môn phái<color> để đổi sang <color=green>${p.ten}<color>?`, [
               [`Đồng ý đổi sang ${p.ten}`, () => Net.doiPhai(hero.slot | 0, { viec: "doi", phai: p.id }).then((r) => {
                 if (r && r.phai) Object.assign(hero, r.phai);
+                syncVcOpen();
                 if (r && (r.nv || r.tui)) applyServer(r);
+                if (world) world.refreshStats(false);
+                skillHud();
                 if (r && r.msg) P.hud.msg(r.msg, MAU_TIN.tien);
               }).catch((e) => P.hud.canh((e && e.message) || "Không đổi phái được"))],
               ["← Chọn phái khác", moDoiPhai],

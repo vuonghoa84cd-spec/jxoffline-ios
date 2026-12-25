@@ -3112,6 +3112,32 @@ function ghiDev(h, nv) {
   if (Number.isFinite(+nv.exp)) h.exp = +nv.exp;
   if (Number.isFinite(+nv.gold)) h.gold = Math.max(0, +nv.gold);
   if (Number.isFinite(+nv.xu)) h.xu = Math.max(0, Math.floor(+nv.xu));
+  if ("fac" in nv) {
+    const facMoi = nv.fac == null || nv.fac === "" ? null : (nv.fac | 0);
+    if ((h.fac ?? null) !== facMoi) { delete h.rank; h.luyen = {}; h.skMin = {}; }
+    h.fac = facMoi;
+    h.facKey = facMoi == null ? null : (typeof nv.facKey === "string" ? nv.facKey : null);
+    if (facMoi == null) { delete h.camp; delete h.rank; }
+    else if (nv.camp != null && Number.isFinite(+nv.camp)) h.camp = nv.camp | 0;
+  }
+  if (Array.isArray(nv.books)) h.books = [...new Set(nv.books.map((x) => x | 0).filter((x) => x > 0))];
+  if (nv.skMin && typeof nv.skMin === "object" && !Array.isArray(nv.skMin)) {
+    const sm = {};
+    for (const [id, lv] of Object.entries(nv.skMin)) {
+      const k = id | 0, v = lv | 0;
+      if (k > 0 && v > 0) sm[k] = v;
+    }
+    h.skMin = sm;
+  }
+  if (nv.skills && typeof nv.skills === "object" && !Array.isArray(nv.skills)) {
+    const sk = {};
+    for (const [id, lv] of Object.entries(nv.skills)) {
+      const k = id | 0, v = lv | 0;
+      if (k > 0 && v > 0) sk[k] = v;
+    }
+    h.skills = sk;
+  }
+  if ("skPts" in nv && (nv.skPts === null || Number.isFinite(+nv.skPts))) h.skPts = nv.skPts == null ? null : Math.max(0, nv.skPts | 0);
   // nguồn gốc món (anh 18/11 tối): trang bị công cụ gửi lên chưa có mã / mã lạ -> "qt"; mã cũ mà đổi dòng -> thêm đường đi "Quản trị sửa dòng"
   // trình duyệt có thể còn bản túi cũ chưa nhận mã (máy chủ vừa gắn "cu" lúc chuẩn hóa mà chưa gửi túi mới): món không mã nhưng trùng mã món trong nhân vật (u) + khóa
   // với món đang có -> chính món đó, chép lại mã / nguồn / đường đi

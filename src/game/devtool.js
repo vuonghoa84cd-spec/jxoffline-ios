@@ -91,6 +91,7 @@ export class DevTool {
     if (!this.el) this.build();
     const on = force ?? !this.on;
     this.el.classList.toggle("on", on);
+    if (on && document.body.classList.contains("dt")) { this.el.style.left = ""; this.el.style.top = ""; }
     clearInterval(this.live);
     if (on) { this.render(); this.live = setInterval(() => this.refreshLive(), 400); }
   }
@@ -123,8 +124,10 @@ export class DevTool {
     // kéo bảng bằng thanh tiêu đề (màn nhỏ bảng che nhân vật)
     el.querySelector(".dv-head").addEventListener("pointerdown", (e) => {
       if (e.target.closest("button")) return;
+      if (document.body.classList.contains("dt") && !document.body.classList.contains("dt-ngang")) return;
+      const sat = Math.max(0, parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0);
       const r = el.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
-      const mv = (ev) => { el.style.left = Math.max(0, Math.min(innerWidth - 60, ev.clientX - ox)) + "px"; el.style.top = Math.max(0, Math.min(innerHeight - 30, ev.clientY - oy)) + "px"; };
+      const mv = (ev) => { el.style.left = Math.max(0, Math.min(innerWidth - 60, ev.clientX - ox)) + "px"; el.style.top = Math.max(sat, Math.min(innerHeight - 30, ev.clientY - oy)) + "px"; };
       const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); };
       addEventListener("pointermove", mv); addEventListener("pointerup", up);
       e.preventDefault();
@@ -184,7 +187,13 @@ export class DevTool {
     h.fac = f ? f.id : null; h.facKey = f ? f.key : null;
     if (f) h.camp = f.camp; else delete h.camp;
     delete h.rank;
-    h.skills = {}; h.books = []; h.skPts = SKILL_PTS(h); // chiêu sách của phái cũ bỏ luôn
+    h.skills = {}; h.books = []; h.skMin = {}; h.luyen = {}; h.oChieu = {};
+    if (f && (h.lvl || 1) >= 10 && f.books && Array.isArray(f.books[90])) {
+      h.books = [...new Set(f.books[90])];
+      for (const id of h.books) { h.skills[id] = 1; h.skMin[id] = 1; }
+    }
+    h.skPts = null; fixPoints(h); // chiêu sách của phái cũ bỏ luôn
+    if (api.syncFaction) api.syncFaction();
     api.save(); api.refreshWin();
     api.msg(f ? `Vào ${f.n} (công cụ thử) · ${api.skillList().length} chiêu đang hiện ở cấp ${h.lvl} · ${h.skPts} điểm kỹ năng` : "Về Vô Môn Phái (công cụ thử)");
   }
@@ -199,6 +208,7 @@ export class DevTool {
     else { h.books = (h.books || []).filter((id) => !ids.includes(id)); for (const id of ids) delete (h.skills || {})[id]; }
     const spent = Object.values(h.skills || {}).reduce((t, x) => t + x, 0);
     h.skPts = Math.max(0, SKILL_PTS(h) - spent);
+    if (api.syncFaction) api.syncFaction();
     api.save(); api.refreshWin();
     api.msg(learn ? `Học ${ids.length} chiêu sách của ${f.n}: ${TS.map((t) => `${t}: ${(f.books[t] || []).map((id) => api.P.skillDb[id] ? api.P.skillDb[id].n : id).join(", ")}`).join(" · ")}` : `Quên chiêu sách của ${f.n}`);
   }
@@ -206,18 +216,20 @@ export class DevTool {
   // tổng − đã dùng, không âm)
   skillsMax(on) {
     const api = this.api, h = api.hero();
-    // anh 17/11: "Tất cả lên tối đa" học luôn chiêu sách 90 / 120 / 150 của phái và đưa các chiêu luyện đó lên tối đa (cấp máy chủ giữ — api.luyenMax)
+    // anh 17/11: "Tất cả lên tối đa" học luôn chiêu sách 90 / 120 / 150 của phái và đưa các chiêu luyện đó lên tối đa (cấp máy chủ giữ — skLuyen)
     const f = on && h.fac != null ? api.P.factions.find((x) => x.id === h.fac) : null, sach = f && f.books ? [90, 120, 150].flatMap((t) => f.books[t] || []) : [];
     if (sach.length) h.books = [...new Set([...(h.books || []), ...sach])];
     const list = api.skillList();
     if (!list.length) return api.msg(h.fac == null ? "Chưa có phái — chọn phái trước" : "Chưa có chiêu nào ở cấp này");
     const luyen = on ? Object.fromEntries(sach.filter((id) => LUYEN.has(+id) && api.P.skillDb[id]).map((id) => [id, api.P.skillDb[id].max || 20])) : {};
-    if (Object.keys(luyen).length && api.luyenMax) { for (const [id, lv] of Object.entries(luyen)) (h.skills = h.skills || {})[id] = lv; api.luyenMax(luyen); }
+    if (Object.keys(luyen).length) for (const [id, lv] of Object.entries(luyen)) (h.skills = h.skills || {})[id] = lv;
     // chiêu luyện (sách 90 / 120 có cờ luyện — anh 29/10): cấp theo độ luyện do máy chủ giữ -> để nguyên
     const giu = Object.fromEntries(Object.entries(h.skills || {}).filter(([id]) => LUYEN.has(+id)));
     h.skills = { ...(on ? Object.fromEntries(list.filter((id) => !LUYEN.has(+id)).map((id) => [id, capChieu(h, api.P.skillDb[id], id)]).filter(([, lv]) => lv > 0)) : {}), ...giu };
     h.skPts = null; fixPoints(h);
-    api.save(); api.refreshWin();
+    if (api.syncFaction) api.syncFaction();
+    api.save(Object.keys(luyen).length ? { skLuyen: luyen } : undefined);
+    api.refreshWin();
     api.msg(on ? `${list.length} chiêu lên cấp tối đa` : `Trả ${SKILL_PTS(h)} điểm kỹ năng`);
   }
 
@@ -757,6 +769,7 @@ export class DevTool {
     const up = n > h.lvl;
     w.setLevel(n);
     if (up) api.P.audio.ui("levelup");
+    if (api.syncFaction) api.syncFaction();
     api.save(); api.msg(`Cấp ${n} · ${h.pts} điểm tiềm năng chưa cộng`); this.refreshLive();
   }
 

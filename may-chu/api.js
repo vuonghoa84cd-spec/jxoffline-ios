@@ -412,7 +412,7 @@ function luuNv(res, tk, o, b) {
   // chiêu luyện (do.js laLuyen — sách 90 / 120 / 150 có cờ luyện, anh 29/10): cấp theo độ luyện, máy chủ giữ -> lấy của bản máy chủ
   for (const id of new Set([...Object.keys(hero.skills), ...Object.keys(cu.skills || {})])) if (DO.laLuyen(id)) { const v = (cu.skills || {})[id] | 0; if (v > 0) hero.skills[id] = v; else delete hero.skills[id]; }
   // điểm kỹ năng (29/10): được (cấp − 1) + Võ Lâm Mật Tịch, đã dùng = phần trên cấp cho không (skMin) của chiêu không luyện; quá thì trả lại hết
-  if (DO.diemDaDung(hero) > (hero.lvl || 1) - 1 + Math.max(hero.mt | 0, hero.kyNangThem | 0)) for (const id of Object.keys(hero.skills)) if (!DO.laLuyen(id)) delete hero.skills[id];
+  if (!tk.admin && DO.diemDaDung(hero) > (hero.lvl || 1) - 1 + Math.max(hero.mt | 0, hero.kyNangThem | 0)) for (const id of Object.keys(hero.skills)) if (!DO.laLuyen(id)) delete hero.skills[id];
   for (const [id, m] of Object.entries(hero.skMin || {})) if ((hero.skills[id] | 0) < m) hero.skills[id] = m;
   // chiêu sách không thuộc phái đang ở: bỏ (anh 10/11 "đường môn đánh mà có hiệu ứng chiêu 12x của ngũ độc" — đổi phái bằng công cụ thử F10 chỉ xóa ở trình duyệt, cấp chiêu luyện /
   // skMin của phái cũ do máy chủ giữ nên 2 dòng trên trả lại, chiêu tự phát Hấp Tinh Yểm vẫn chạy trên tài khoản đã sang Đường Môn)
@@ -998,7 +998,13 @@ async function xuLyApi(req, res, p) {
       const h = oCua(tk, body), tao = DO.ghiDev(h, body.hero) || []; D.ghiTk(tk);
       // nguồn gốc món (anh 18/11 tối): trang bị công cụ thử tạo / sửa dòng -> nhật ký quản trị (kèm món — F10 trỏ vào xem đủ dòng)
       if (tao.length) NK.ghi("qt", tk.ten, h.name, `Công cụ thử tạo / sửa ${tao.length} trang bị: ${tao.slice(0, 8).map((o) => `${DO.tenMon(o).trim()} [${(o.d || []).map((l) => l.join("=")).join(", ")}]`).join("; ")}`, { mon: tao.slice(0, 8).map(NK.mon) });
-      return guiJson(res, 200, { nv: nvCua(h), tui: tuiCua(h), ...(body.hero && body.hero.skLuyen ? { luyen: DO.luyenCua(h) } : {}) }); // skLuyen: công cụ thử đặt cấp chiêu luyện (anh 17/11)
+      const bh = body.hero && typeof body.hero === "object" ? body.hero : null;
+      return guiJson(res, 200, {
+        nv: nvCua(h),
+        tui: tuiCua(h),
+        ...(bh && ("books" in bh || "skMin" in bh || "fac" in bh) ? { kn: knCua(h) } : {}),
+        ...(bh && (bh.skLuyen || "fac" in bh || "skills" in bh) ? { luyen: DO.luyenCua(h) } : {}),
+      }); // skLuyen: công cụ thử đặt cấp chiêu luyện (anh 17/11)
     }
     // Tống Kim bãi thử (chỉ tài khoản quản trị — may-chu/tong-kim.js): { viec: "mo" (bai, trai, soBot?, tri?, cap?, hs?) | "huy" | "xem" | "phe" (phe) |
     // "soBot" (soBot) | "tri" (tri) | "hs" (hs — hệ số sát thương PK) } -> { ok?, s }; trận theo lịch (thử nhanh — anh 06/11): "moTran" (baoDanh, danh, soai1,
