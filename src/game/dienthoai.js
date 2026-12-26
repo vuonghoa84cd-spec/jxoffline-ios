@@ -175,6 +175,7 @@ function datZoom(z) {
 // giữ giao diện máy tính như trước (màn ngang thấp ≤ 500 vẫn theo _datMode)
 export function laIpad() {
   if (typeof navigator === "undefined") return false;
+  if (typeof window !== "undefined" && window.__JX_IOS_IPAD__) return true;
   const ua = navigator.userAgent || "", pl = navigator.platform || "";
   return /iPad/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/i.test(pl || ua));
 }

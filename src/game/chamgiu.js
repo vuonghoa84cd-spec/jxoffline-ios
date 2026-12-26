@@ -6,7 +6,7 @@
 //   chamGiu(() => GW, () => đang dùng giao diện điện thoại, P.win)
 import { hanhDong, nutClient } from "./dienthoai.js";
 
-const GIU_MS = 350, XA = 10; // ngón đi quá XA điểm trước khi đủ GIU_MS: thôi xem (đang vuốt)
+const GIU_MS = 260, XA = 10; // ngón đi quá XA điểm trước khi đủ GIU_MS: thôi xem (đang vuốt)
 
 export function chamGiu(GW, laDt, W) {
   let g = null, canh = 0;
@@ -36,7 +36,7 @@ export function chamGiu(GW, laDt, W) {
     hang.style.display = "flex"; nutClient(W, hang);
     const R = [t, G.itTip2].filter((x) => x && x.style.display === "block").map((x) => x.getBoundingClientRect()), H = hang.getBoundingClientRect();
     const duoi = Math.max(...R.map((r) => r.bottom)) + 6, tren = Math.min(...R.map((r) => r.top)) - H.height - 6;
-    hang.style.top = Math.round(duoi + H.height <= innerHeight - 4 ? duoi : Math.max(4, tren)) + "px";
+    hang.style.top = Math.round(duoi + H.height <= innerHeight - 16 ? duoi : Math.max(8, Math.min(innerHeight - H.height - 16, tren))) + "px";
     hang.style.left = Math.round(Math.max(H.width / 2 + 4, Math.min(innerWidth - H.width / 2 - 4, R[0].left + R[0].width / 2))) + "px";
     clearInterval(canh); canh = setInterval(() => { if (t.style.display !== "block") anHang(); }, 200);
   };

@@ -47,6 +47,7 @@ import { dungDangNhap, dungManCho, dungTrongGame, TIN_VAO, KY_NGAN, kyChuan, voK
 import { datMocNhan, datCocDao, MocNhanPanel } from "./mocnhan.js";
 import { dangKy as dangKySW, taiTruoc } from "./tai-truoc.js";
 import { DienThoai, laCamUng, laIpad } from "./dienthoai.js";
+import { IpadPad } from "./ipad.js";
 import { chamGiu } from "./chamgiu.js";
 import { BieuCam } from "./bieucam.js";
 import { BossTG } from "./bosstg.js";
@@ -1364,7 +1365,7 @@ function mountHud() {
       gotoZone(z, { chung: !!chung && laQc(z) });
     },
     moLich: () => HD && HD.open(0), moBauCua: () => BC && BC.open(), moVd: (a) => ViemDe.link(a), moSuKien12: () => SuKien12 && SuKien12.open(),
-    doi: () => doiTt, boCuc, dangKeo: () => !!P.hud.dangKeo, dt: () => DT, hz: () => rafHz, khungNen: () => khungNen, datKhungNen, snapCam,
+    doi: () => doiTt, boCuc, dangKeo: () => !!P.hud.dangKeo, dt: () => DT, ipad: () => IPAD, ipadDpr: getIpadDpr, setIpadDpr, hz: () => rafHz, khungNen: () => khungNen, datKhungNen, snapCam,
     skills: skillsUsable, skillsChanged: () => { if (world) world.refreshStats(false); skillHud(); },
     // anh 03/11: thẻ con Boss Hoàng Kim (trạng thái boss), Về thành (thành có bản đồ), Tiện ích → Nhiệm vụ ngày (tulam.js — mở khóa bằng Xu)
     bossTg: () => BossTG.b, phLich: () => PhongHoa.lich || null, coBai: (id) => P.maps.zones.some((z) => z.id === id), tl: () => hero && TuLam.tl(hero) && { ...TuLam.tl(hero), gia: (hero.tl && hero.tl.gia) || { dt: 10, st: 5 } },
@@ -1391,9 +1392,22 @@ function mountHud() {
   if (dtChe) DT = new DienThoai({ P, cv, hero: () => hero, world: () => world, GW: () => GW, TT: () => TT, toggleAuto, facOf, tinMoi: tinChuaXem, thuongCho: () => thuongCho, help: showHelp, joy: joyMove, vut: () => throwHeld(true),
     fps: () => fpsLast, ping: () => Net.ping, online: () => Net.online, mt: dtChe === "mt" });
   chamGiu(() => GW, () => !!(DT && DT.on), P.win); // máy tính bảng: đè giữ món / chiêu để xem + nút việc làm (anh 09/11)
+  if (laIpad() && !(DT && DT.on)) {
+    IPAD = new IpadPad({
+      P, hero: () => hero, world: () => world, joy: joyMove, toggleAuto,
+      toggleHorse: () => world && toggleHorse(!world.riding()),
+      isAdmin: () => !!(Net.me && Net.me.admin),
+      openGM: () => { if (devOn()) dev.toggle(); },
+      openF10: () => { if (Net.me && Net.me.admin) qt.toggle(); },
+    });
+  }
+  window.__jxOpenGM = () => { if (devOn()) dev.toggle(); };
+  window.__jxOpenF10 = () => { if (Net.me && Net.me.admin) qt.toggle(); };
+  window.__jxToggleIpadPad = () => { if (IPAD) IPAD.toggle(); };
 }
 let GW = null; // cửa sổ của các nút (src/game/windows.js)
 let DT = null; // chế độ điện thoại dựng dọc (src/game/dienthoai.js) — null: giao diện máy tính
+let IPAD = null; // cụm nút cảm ứng nổi trên iPad giữ HUD PC 1:1 (src/game/ipad.js)
 let hangCap = null; // thứ tự cấp trong máy chủ (nhịp — may-chu/xep-hang.js), ô Hạng dải trên
 let buffLuc = 0; // lúc nhận hero.buff (trạng thái vật phẩm) từ máy chủ — đếm lùi giữa 2 nhịp
 // anh 16/11 — Báo Đáp Ân Sư: số cấp kỹ năng Nhất Kỷ / Càn khôn đang cộng ở lần tính chỉ số gần nhất (rules.js ccCong — hero.ccKn máy chủ gửi kèm nv): đổi (vừa dùng / hết
@@ -5194,7 +5208,7 @@ const dev = new DevTool({
   gotoZone, zones: devZones, snapCam, msg: (t) => P.hud.msg(t),
   applyLooks: () => world && world.applyLooks(),
   // đổi phái thử võ công: danh sách chiêu đang hiện + làm mới / mở bảng Võ công (cửa sổ dựng khi vào game)
-  skillList: () => (GW ? GW._skillList(hero) : []), refreshWin: () => GW && GW.refresh(true), syncFaction: () => { syncVcOpen(); if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); }, openSkills: () => (!laCamUng() && F5New.open ? F5New.open() : GW && (P.win.get("skills").show(), GW.refresh(true))),
+  skillList: () => (GW ? GW._skillList(hero) : []), refreshWin: () => GW && GW.refresh(true), syncFaction: () => { syncVcOpen(); if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); }, openSkills: () => { const pcWide = !laCamUng() || (laIpad() && innerWidth >= 1024 && !document.body.classList.contains("dt")); return pcWide && F5New.open ? F5New.open() : GW && (P.win.get("skills").show(), GW.refresh(true)); },
   // ủy thác (thẻ Ủy thác): b = { gio, bai, boCap } -> máy chủ cày thay ngay (bảng tổng kết như lúc vào lại game); { xem: 1 } = trạng thái
   uyThac: (b) => Net.devUyThac(hero.slot | 0, b).then((j) => { applyServer(j); if (j.uyThac) baoUyThac(j.uyThac); else if (!b.xem) P.hud.msg("Không ủy thác được (bãi không còn / chưa đủ cấp / hết giờ trong ngày)"); return j.trangThai; }),
   farmZones: () => P.maps.zones.filter((z) => FARM_KINDS.has(z.kind) && !z.chiThuyen),
@@ -5373,10 +5387,18 @@ let vw = 0, vh = 0, dpr = 1;
 // ngoài game) mà lại mờ -> TẮT (RS_MIN = 1: không bao giờ hạ); giữ mã để bật lại nếu cần
 const RS_NAC = 0.15, RS_MIN = 1, RS_THAP = 30;
 let rs = 1, rsXau = 0, rsCho = null, rsDo = 0; // rsDo: công cụ Đo hiệu năng đang giữ tỉ lệ vẽ (dohieunang.js)
+function getIpadDpr() {
+  try { const v = +localStorage.getItem("vl_ipadDpr"); if (v === 1.5 || v === 2) return v; } catch {}
+  return 1.5;
+}
+function setIpadDpr(v) {
+  const n = v === 2 ? 2 : 1.5;
+  try { localStorage.setItem("vl_ipadDpr", String(n)); } catch {}
+  resize();
+}
 function resize() {
   const isPad = laIpad();
-  const isPhone = !isPad && ((DT && DT.on && !DT.mt) || laCamUng());
-  const maxDpr = 2; // điện thoại 1.25 -> 2, iPad 1.35 -> 2 (anh Khoai 13/12: đo iPhone 60 FPS cả dọc/ngang, muốn hiển thị nét nhất)
+  const maxDpr = (isPad && typeof window !== "undefined" && window.__JX_IOS_APP__) ? getIpadDpr() : 2;
   dpr = Math.min(maxDpr, window.devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;
   cv.width = Math.round(vw * dpr * rs); cv.height = Math.round(vh * dpr * rs);
   if (gl2 && gl2.ok) gl2.resize(cv.width, cv.height);
@@ -5634,6 +5656,7 @@ function loop(now) {
       const mmOthers = world.others.size ? [...world.others.values()].filter((e) => !e.an || world.thayAn(e)) : [];
       P.hud.drawMinimap({ player: p, mobs: world.mobs, npcs: world.npcs, others: mmOthers, /* ẩn thân: không hiện chấm (anh 12/11) */ path: p.path, dong: world.dongMinh, tk: TongKim.laTo() && TongKim.st ? { phe: TongKim.st.phe, pheNguoi: TongKim.pheNguoi } : LoiDai.mm(), diem: DuaNgua.mm() }); // Tống Kim: màu chấm theo phe (hud.js); lôi đài: tuyển thủ còn sống — bên kia đỏ, bên mình xanh lá (loidai.js mm); đường đua: hộp vàng, đích xanh lá (duangua.js mm)
       if (DT) DT.tick();
+      if (IPAD) IPAD.tick();
     } else if (DT && DT.on && DT.ngamTick) {
       DT.ngamTick();
     }
@@ -5871,7 +5894,8 @@ F5New.init({
 const _aceBridgeTimer = setInterval(() => {
   if (world && hero && GW && GW.api) {
     if (!GW.api.toggleF5New) GW.api.toggleF5New = () => {
-      if (laCamUng()) {
+      const pcWide = !laCamUng() || (laIpad() && innerWidth >= 1024 && !document.body.classList.contains("dt"));
+      if (!pcWide) {
         P.win.get("skills").toggle();
         GW.refresh(true);
         return;

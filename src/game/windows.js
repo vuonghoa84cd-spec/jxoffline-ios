@@ -44,7 +44,7 @@ const CC_KIEU = "goc", CC_MAU = "rgb(120,160,255)";
 const CC_GOC = { color: "rgb(188,64,255)", fontWeight: "bold", textShadow: "1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 0 2px #000" };
 import { fmtMoney } from "./money.js";
 import { itemTipHtml, gioMoKhoa } from "./itemtip.js";
-import { laCamUng } from "./dienthoai.js";
+import { laCamUng, laIpad } from "./dienthoai.js";
 import { richText, ganCuon, chiaTrang, chuMau } from "./npcdlg.js";
 import { shadow } from "./uiwin.js";
 import { popup } from "./hud.js"; // menu thả xuống kiểu .jx-menu (Bang phái: sắp xếp thành viên, khuynh hướng / hoạt động chiêu mộ — anh 14/11)
@@ -147,7 +147,8 @@ export class GameWindows {
   // nút thanh dưới -> cửa sổ (nút Tùy chỉnh = 系统按钮 của client mở bảng hệ thống như phím Esc)
   toggle(btn) {
     if (btn === "ItemEx") { this.toggleTuMau(); return true; }
-    if (btn === "Skills" && this.api.toggleF5New && !laCamUng()) { this.api.toggleF5New(); return true; }
+    const pcWide = !laCamUng() || (laIpad() && innerWidth >= 1024 && !document.body.classList.contains("dt"));
+    if (btn === "Skills" && this.api.toggleF5New && pcWide) { this.api.toggleF5New(); return true; }
     if (btn === "Faction") { BangHoiUI.toggle(this.api); return true; } // Bang hội gọn 3 tab (banghoi.js)
     const key = { Status: "status", Items: "items", Skills: "skills", Task: "task", Options: "system", Market: "market", Team: "team", Faction: "faction", ChatRoom: "chatroom", Friend: "friend" }[btn];
     if (!key) return false;
@@ -2085,7 +2086,8 @@ export class GameWindows {
   get khamMoi() { const w = this.W.get("kham"); return !!(w && w.visible); }
   openKham() {
     const w = this.W.get("kham"); if (!w) return;
-    if (!laCamUng() && innerWidth >= 900) {
+    const pcWide = !laCamUng() || (laIpad() && innerWidth >= 1024 && !document.body.classList.contains("dt"));
+    if (pcWide && innerWidth >= 900) {
       const bag = this.W.get("items"); if (bag && !bag.visible) bag.show();
     } else if (!document.body.classList.contains("dt")) {
       const M = w.def.sec.Main;

@@ -33,6 +33,7 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
 
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
 
     private func setupOverlay() {
         overlay.backgroundColor = UIColor(red: 0.06, green: 0.05, blue: 0.04, alpha: 1.0)
@@ -208,7 +209,8 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.preferences.javaScriptCanOpenWindowsAutomatically = false
-        let iosFlag = WKUserScript(source: "window.__JX_IOS_APP__ = 1;", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad ? 1 : 0
+        let iosFlag = WKUserScript(source: "window.__JX_IOS_APP__ = 1; window.__JX_IOS_IPAD__ = \(isPad);", injectionTime: .atDocumentStart, forMainFrameOnly: true)
         cfg.userContentController.addUserScript(iosFlag)
 
         let wv = WKWebView(frame: .zero, configuration: cfg)
@@ -255,6 +257,17 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
 
     @objc private func openNativeMenu() {
         let ac = UIAlertController(title: "VLTK Offline (iOS)", message: "Chạm đúp 3 ngón bất kỳ lúc nào để mở menu này.", preferredStyle: .actionSheet)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            ac.addAction(UIAlertAction(title: "Bật / Tắt cụm nút cảm ứng iPad", style: .default) { [weak self] _ in
+                self?.webView?.evaluateJavaScript("window.__jxToggleIpadPad && window.__jxToggleIpadPad()")
+            })
+        }
+        ac.addAction(UIAlertAction(title: "Mở / Đóng GM Tools", style: .default) { [weak self] _ in
+            self?.webView?.evaluateJavaScript("window.__jxOpenGM && window.__jxOpenGM()")
+        })
+        ac.addAction(UIAlertAction(title: "Mở / Đóng Bảng F10 (Quản trị)", style: .default) { [weak self] _ in
+            self?.webView?.evaluateJavaScript("window.__jxOpenF10 && window.__jxOpenF10()")
+        })
         ac.addAction(UIAlertAction(title: "Tải lại trang game", style: .default) { [weak self] _ in
             self?.webView?.reload()
         })

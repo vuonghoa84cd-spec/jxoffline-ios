@@ -2685,3 +2685,45 @@ body.dt .poster .pt-goi { font-size: 11px; }
   .sk12-recipes { max-height: 220px; }
   .sk12-banner, .sk12-foot { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- iPad (HUD PC 1:1 + cụm nút cảm ứng tắt/bật — src/game/ipad.js) ---------- */
+body.ipad-pc { -webkit-touch-callout: none; -webkit-user-select: none; overscroll-behavior: none; touch-action: manipulation; }
+body.ipad-pc #cv { touch-action: none; }
+body.ipad-pc:not(.dt) #jxhud .jx-bot, body.ipad-pc:not(.dt) #jxhud .jx-chatbox { bottom: env(safe-area-inset-bottom, 0px); }
+body.ipad-pc:not(.dt) .dv:not(.qt) { top: max(20px, env(safe-area-inset-top, 0px)); max-height: calc(100dvh - 110px); }
+#ipad-pad { position: fixed; inset: 0; pointer-events: none; z-index: 6; font-family: var(--jx), var(--font); }
+#ipad-pad .ip-joy { position: fixed; left: max(18px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 195px);
+  width: 112px; height: 112px; border-radius: 50%; pointer-events: auto; touch-action: none;
+  display: flex; align-items: center; justify-content: center; opacity: .52; transition: opacity .15s; }
+#ipad-pad .ip-joy.act { opacity: .95; }
+#ipad-pad .ip-joy-ring { position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgba(16,28,24,.28) 35%, rgba(16,28,24,.68) 100%);
+  border: 2px solid rgba(143,174,159,.78); box-shadow: inset 0 0 14px rgba(0,0,0,.65), 0 4px 14px rgba(0,0,0,.45); }
+#ipad-pad .ip-joy-knob { width: 46px; height: 46px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe69a, #b88b34 55%, #5c4112 100%);
+  border: 1.5px solid #f7dc88; box-shadow: 0 2px 10px rgba(0,0,0,.7); pointer-events: none; }
+#ipad-pad .ip-right { position: fixed; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+#ipad-pad .ip-acts { display: grid; grid-template-columns: repeat(2, 74px); gap: 5px; pointer-events: auto; }
+#ipad-pad .ip-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 44px; padding: 4px 4px; border-radius: 7px; cursor: pointer;
+  background: rgba(12,22,19,.80); border: 1px solid rgba(143,174,159,.62); color: #efe7d2;
+  box-shadow: 0 2px 8px rgba(0,0,0,.55); font: 12px/14px var(--jx), var(--font); text-align: center; }
+#ipad-pad .ip-btn b { font-weight: 700; color: #f6e7bd; font-size: 12px; }
+#ipad-pad .ip-btn small { font-size: 10px; line-height: 11px; color: #9fc9b5; max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ipad-pad .ip-btn.on { background: rgba(34,78,56,.92); border-color: #ffd54a; }
+#ipad-pad .ip-btn.on small { color: #ffe48a; }
+#ipad-pad .ip-btn.hi { border-color: #ffd54a; box-shadow: 0 0 10px rgba(255,213,74,.45), 0 2px 8px rgba(0,0,0,.6); }
+#ipad-pad .ip-btn.hi small { color: #ffe48a; }
+#ipad-pad .ip-btn.dis { opacity: .45; }
+#ipad-pad .ip-btn:active { transform: scale(.95); }
+#ipad-pad .ip-tog { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border-radius: 999px; background: rgba(12,22,19,.84); border: 1px solid rgba(201,154,74,.75); color: #ffe48a;
+  font: 11.5px/13px var(--font); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.55); opacity: .88; }
+#ipad-pad .ip-dot { width: 7px; height: 7px; border-radius: 50%; background: #5ee07e; box-shadow: 0 0 6px #5ee07e; }
+#ipad-pad.off .ip-joy, #ipad-pad.off .ip-acts, #ipad-pad.no-joy .ip-joy { display: none !important; }
+#ipad-pad.off .ip-tog { opacity: .58; border-color: rgba(143,174,159,.45); color: #b7c8bf; }
+#ipad-pad.off .ip-dot { background: #7b8d85; box-shadow: none; }
+@media (orientation: portrait) {
+  #ipad-pad .ip-joy { bottom: calc(env(safe-area-inset-bottom, 0px) + 215px); }
+}

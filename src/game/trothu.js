@@ -14,6 +14,7 @@ import { LOC_DONG, chuanNhat, BOSS_TAM } from "./auto.js";
 import { DoHieuNang } from "./dohieunang.js"; // Đo hiệu năng (thẻ Khác — anh Khoai 17/12)
 import { ViemDe } from "./viemde.js";
 import { Net } from "./net.js";
+import { laIpad } from "./dienthoai.js";
 
 // anh 26/10 "gom các nhóm cùng mục đích, bỏ giải thích lằng nhằng"; anh 28/10 lần 4: thêm thẻ Nhặt đồ (tự nhặt + lọc dòng + không nhặt), "treo
 // máy có thể để qua cùng với cái tự đánh" -> bãi treo máy sang thẻ Đánh quái (cùng tổ đội), thẻ Treo máy còn lại việc về thành -> "Về thành".
@@ -880,6 +881,34 @@ export class TroThu {
   // ---------- Khác: (điện thoại dọc) cách di chuyển, hiển thị, bảo vệ, bố cục màn hình ----------
   _khac(A) {
     const P = this.api.P, S = P.settings, D = this.api.dt && this.api.dt(), out = [];
+    const IPAD = this.api.ipad && this.api.ipad();
+    if (laIpad() && !(D && D.on)) {
+      out.push(this._h("iPad (HUD PC 1:1)", "Giữ nguyên giao diện PC 1024×768 kèm cụm nút cảm ứng nổi (tắt/bật bằng nút \"Cảm ứng\" góc phải dưới hoặc menu chạm đúp 3 ngón)."));
+      if (IPAD) {
+        const pad = document.createElement("i"); pad.className = "tt-o" + (IPAD.on ? " on" : ""); pad.dataset.click = 1;
+        pad.onclick = () => { IPAD.setOn(!IPAD.on); P.audio.ui("click"); this.render(); };
+        out.push(this._row(pad, "Cụm nút cảm ứng iPad (nút nổi)"));
+        if (IPAD.on) {
+          const j = document.createElement("i"); j.className = "tt-o" + (IPAD.joyOn ? " on" : ""); j.dataset.click = 1;
+          j.onclick = () => { IPAD.setJoy(!IPAD.joyOn); P.audio.ui("click"); this.render(); };
+          out.push(this._row(this._in(), j, "Cần điều khiển ảo (Joystick)"));
+        }
+      }
+      if (this.api.ipadDpr && this.api.setIpadDpr) {
+        const cur = this.api.ipadDpr();
+        const mk = (v, chu) => {
+          const el = document.createElement("i"); el.className = "tt-o" + (cur === v ? " on" : ""); el.dataset.click = 1;
+          el.onclick = () => { this.api.setIpadDpr(v); P.audio.ui("click"); this.render(); };
+          return this._row(el, chu);
+        };
+        out.push(this._h("Độ nét hiển thị iPad (DPR)", "1.5x giảm ~44% tải GPU & RAM, mượt 60 FPS trên iPad Gen 10 (4 GB RAM). 2x cho độ nét tối đa."));
+        out.push(mk(1.5, "1.5x (Khuyên dùng iPad Gen 10)"), mk(2, "2x (Siêu nét Retina)"));
+      }
+      out.push(this._row(this._b("Chuyển sang giao diện Điện thoại", () => { try { localStorage.setItem("vl_dt", "1"); } catch {} location.reload(); })));
+    } else if (laIpad() && D && D.on) {
+      out.push(this._h("iPad", "Đang ở chế độ giao diện Điện thoại."));
+      out.push(this._row(this._b("Quay về HUD PC 1:1 (iPad)", () => { try { localStorage.setItem("vl_dt", "0"); } catch {} location.reload(); })));
+    }
     // anh 29/10: "cài đặt nút joystick để di chuyển bằng cách kéo … chọn chạm hoặc joystick trong phần Khác" — nhớ ở máy này (dienthoai.js datCan)
     if (D && D.on) {
       out.push(this._h("Điện thoại", "Cần điều khiển: vùng dưới bên trái phần cảnh, kéo để chạy, thả là đứng; không dùng thì mờ đi. Chạm đất để chạy vẫn dùng được. Nút khóa cạnh ô kỹ năng: khóa = chạm ô để dùng, kéo chiêu để ngắm; mở = chạm ô để gắn chiêu / thuốc, kéo để đổi chỗ / gỡ"));
