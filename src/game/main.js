@@ -4290,7 +4290,9 @@ function bossTick() {
   }
   if (!bossDi.den) bossDi.den = performance.now();
   if (performance.now() - bossDi.den > 180000) { P.hud.canh(`Trợ Thủ: 3 phút chưa tới được chỗ boss ${b.ten} — thôi tự đi tới boss`); bossDi = null; return; }
-  if (!p.goal && !p.target) w.walkTo(bm ? bm.x : b.x, bm ? bm.y : b.y);
+  const doc = !(hero.auto && hero.auto.danh && hero.auto.danh.docDuong === 0);
+  if (!doc && p.target && !p.target.btg) { p.target = null; p.path = null; }
+  if (!p.goal && !p.target) w.walkTo(bm ? bm.x : b.x, bm ? bm.y : b.y, true);
 }
 // nút "Bắt đầu treo máy": bật tự đánh, tới bãi treo máy
 function treoStart() {

@@ -346,7 +346,9 @@ export const TuLam = {
       if (!m && performance.now() - this.bossT.t0 > CHO_BOSS) this.thoi("st", `chờ ${b.ten} quá 5 phút không thấy`);
       return;
     }
-    if (!p.goal && !p.target) w.walkTo(m ? m.x : b.x, m ? m.y : b.y);
+    const doc = !(h.auto && h.auto.danh && h.auto.danh.docDuong === 0);
+    if (!doc && p.target && p.target.sat !== nv) { p.target = null; p.path = null; }
+    if (!p.goal && !p.target) w.walkTo(m ? m.x : b.x, m ? m.y : b.y, true);
   },
   // bị hạ khi đang có nhiệm vụ Sát thủ ở bãi của boss: đếm, đủ CHET_TOI_DA thì thôi
   demChet(h, w) {

@@ -504,6 +504,7 @@ export class TroThu {
     })));
     const uu = this._s(D, "uuTien", [["gan", "Gần nhất"], ["dacbiet", "Tinh anh / Thủ lĩnh / Boss"], ["nguoi", "Người chơi (chưa có PK)", 1]]);
     out.push(this._tip(this._row("Ưu tiên:", uu), "Tinh anh (tên xanh, ra sau mỗi 50 con) và thủ lĩnh (tên cam, sau mỗi 250 con)"));
+    out.push(this._tip(this._row(this._c(D, "docDuong"), "Đánh quái dọc đường đi"), "Bật: vẫn ưu tiên Boss / quái nhiệm vụ / Tinh anh khi ở gần, nhưng trên đường chạy tới sẽ đánh quái gặp dọc đường. Tắt: bỏ qua quái khác, chạy thẳng đến Boss hoặc đúng quái yêu cầu nhiệm vụ"));
     // ưu tiên đánh boss thế giới (danh.boss) -> thẻ con Boss Hoàng Kim (anh 03/11)
     // anh 03/11 "né boss sát thủ khi farm quái" (World.nearestMob / autoIdle — danh.neSat)
     out.push(this._tip(this._row(this._c(D, "neSat"), "Né Boss Sát thủ"), "Không đánh Boss Sát thủ (trừ boss nhiệm vụ của mình); đánh hết quái quanh boss thì tự sang chỗ khác"));

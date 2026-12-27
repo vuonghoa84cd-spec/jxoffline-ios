@@ -89,7 +89,7 @@ export const AUTO_DEF = () => ({
   thuoc: [{ on: 1, loai: "hp", pct: 50, k: "" }, { on: 0, loai: "hp", pct: 25, k: "" }, { on: 1, loai: "mp", pct: 30, k: "" }],
   dung: { ds: [], leBao: { on: 0, n: 20 } },
   veThanh: { on: 0, pct: 15 },
-  danh: { cach: "kc", kc: 0, doi: 8, tim: 300, uuTien: "gan", boss: 1, neSat: 1, tiep: 75, hd: 550, td: { bai: null, ds: [] }, chieu: 0, bua: [0, 0, 0], vong: 0, xoay: [0, 0], hai: [0, 0, 0], hoi: { on: 0, id: 0, pct: 50 },
+  danh: { cach: "kc", kc: 0, doi: 8, tim: 300, uuTien: "gan", boss: 1, neSat: 1, docDuong: 1, tiep: 75, hd: 550, td: { bai: null, ds: [] }, chieu: 0, bua: [0, 0, 0], vong: 0, xoay: [0, 0], hai: [0, 0, 0], hoi: { on: 0, id: 0, pct: 50 },
     hoiDoi: { on: 0, pct: 50 }, noi: { on: 0, duoi: 30, id: 0, len: 90 }, haiMuc: ["tat", "tat", "tat"] },
   nhat: { kieu: "tu", on: 1, r: 360, tien: 1, thuoc: 1, trang: 1, dong: 1, trangSuc: 0, loc: { on: 0, ds: LOC_DEF() }, boQua: [] },
   treo: { on: 0, bai: null, chung: 0, tuiOn: 1, tui: 3, thuocOn: 1, thuoc: 5, nlOn: 1, nl: 5, ban: 1, banTheoLoc: 0, banCap: 0, mua: [{ on: 1, k: "potion:2", n: 40 }, { on: 1, k: "potion:7", n: 20 }], phu: { on: 1, n: 5 }, sua: { on: 1, pct: 20, thanh: 1 }, cat: { on: 1, giu: 100000 }, catDo: 1, boss: 1, thanh: 53 },
@@ -174,7 +174,7 @@ export function chuanAuto(hero, isPotion) {
   A.veThanh = { on: bit((A.veThanh || {}).on, 0), pct: num((A.veThanh || {}).pct, 1, 90, 15) };
   const da = A.danh || {}, td = da.td || {};
   const id = (v) => num(v, 0, 99999, 0);
-  A.danh = { cach: da.cach === "td" ? "td" : "kc", kc: num(da.kc, 0, 5000, 0), doi: num(da.doi, 2, 60, 8), tim: num(da.tim, 50, 2000, 300), uuTien: da.uuTien === "dacbiet" ? "dacbiet" : "gan", boss: bit(da.boss, 1), neSat: bit(da.neSat, 1),
+  A.danh = { cach: da.cach === "td" ? "td" : "kc", kc: num(da.kc, 0, 5000, 0), doi: num(da.doi, 2, 60, 8), tim: num(da.tim, 50, 2000, 300), uuTien: da.uuTien === "dacbiet" ? "dacbiet" : "gan", boss: bit(da.boss, 1), neSat: bit(da.neSat, 1), docDuong: bit(da.docDuong, 1),
     tiep: num(da.tiep, 0, 2000, 75), hd: num(da.hd, 200, 1500, 550), chieu: id(da.chieu), bua: [0, 1, 2].map((i) => id((da.bua || [])[i])), vong: id(da.vong), hai: [0, 1, 2].map((i) => id((Array.isArray(da.hai) ? da.hai : [da.hai])[i])),
     hoi: { on: bit((da.hoi || {}).on, 0), id: id((da.hoi || {}).id), pct: num((da.hoi || {}).pct, 1, 99, 50) },
     xoay: [0, 1].map((i) => id((da.xoay || [])[i])),

@@ -103,6 +103,8 @@ let nguaLuc = -1e9;
 const BLUR_GAP = 3 * TICK, BLUR_MAX = 7, BLUR_A0 = 128, BLUR_DA = 16;
 const HIT_AT = 0.55;                  // đòn trúng ở 55% động tác đánh
 const HD_R = 550, HD_SAT = 250; // hoạt động (Phong Hỏa / boss thế giới): phạm vi tự đánh quanh nhân vật mặc định (Trợ Thủ danh.hd) / đứng sát vẫn đánh con đang bỏ qua (logic — nearestMob)
+const DOC_DUONG_R = 280;              // tầm phát hiện quái gặp dọc đường khi bật danh.docDuong
+const PRIO_GAN = 340;                 // mục tiêu ưu tiên (boss / quái NV / tinh anh) đã trong tầm này thì ưu tiên đánh thẳng, không rẽ sang quái dọc đường
 const BTG_TRONG = { x: 0, y: 0, hp: 0 }; // boss thế giới chưa có mục tiêu chung (updateMob: không thấy ai -> về chỗ)
 // né Boss Sát thủ (Trợ Thủ danh.neSat — anh 03/11): hết quái mà boss đứng trong tầm boss thấy + NE_THEM -> sang chỗ cách boss tầm thấy + NE_XA
 const NE_THEM = 300, NE_XA = 900;
@@ -998,6 +1000,22 @@ export class World {
     // mục tiêu
     if (!theoDi && !lui && !p.target && !p.goal && tu && (!p.manual || !p.path)) { p.manual = false; p.target = this.nearestMob(); p.tgtT = 0; p.tgtD = null; if (!p.target && !p.loot) this.autoIdle(p); }
     if (PK && p.target && !p.manual && this.P.vc && p.atkT <= 0 && this.pkHai(PK, p.target)) return; // PK: mục tiêu vừa nhắm / vừa đổi (pkDoi) — bùa hại trước đòn đầu
+    // Đánh quái dọc đường đi (danh.docDuong = 1): đang chạy tới boss / quái NV / tinh anh ở xa (> PRIO_GAN) thì rẽ đánh quái gần dọc đường (≤ DOC_DUONG_R)
+    if (tu && !p.manual && !p.talkTo && !p.loot && !theoDi && !lui && !PK && !this.tamDung && !this.hoatDong() && p.act !== "attack" && !p.cast && this.danhDocDuong()) {
+      this._docT = (this._docT || 0) - dt;
+      if (this._docT <= 0) {
+        this._docT = 0.35;
+        if (p.target && this.laMucTieuUuTien(p.target) && ldist(p.x, p.y, p.target.x, p.target.y) > PRIO_GAN) {
+          const A = this.hero.auto && this.hero.auto.danh, pt = this.diemTd();
+          const [cx, cy, R] = pt ? [pt[0], pt[1], A.tim] : A && A.kc > 0 && this.neo ? [this.neo[0], this.neo[1], A.kc] : [0, 0, Infinity];
+          const qd = this.quaiDocDuong(p, cx, cy, R, p.target);
+          if (qd) { p.target = qd; p.tgtT = 0; p.tgtD = null; p.path = null; }
+        } else if (!p.target && p.goal && p.goalDoc && ldist(p.x, p.y, p.goal[0], p.goal[1]) > PRIO_GAN) {
+          const qd = this.quaiDocDuong(p);
+          if (qd) { p.goal = null; p.goalDoc = false; p.path = null; p.target = qd; p.tgtT = 0; p.tgtD = null; }
+        }
+      }
+    }
     // Trợ Thủ "Đổi mục tiêu": danh.doi giây không lại gần được (kẹt, bị chắn, quái đứng chỗ không tới được) mà cũng chưa ra đòn được vào con
     // đang nhắm -> bỏ con đó 5 giây, chọn con khác. Đang chạy tới (khoảng cách còn giảm) thì không tính — bản đầu tính cả lúc chạy tới con
     // xa nên ở bãi rộng nhân vật chạy qua chạy về giữa 2 con (anh báo 25/10).
@@ -1036,10 +1054,10 @@ export class World {
         const path = this.map.path(p.x, p.y, m.x, m.y, 6000);
         if (path) p.path = path; else { p.path = []; if (!p.manual) { this.boMuc(m); p.target = null; } }
       }
-    } else if (p.goal && !p.path) p.goal = null;
+    } else if (p.goal && !p.path) { p.goal = null; p.goalDoc = false; }
     const x0 = p.x, y0 = p.y;
     if (p.path && p.path.length) {
-      if (this.follow(p, p.path, this.tocEp != null ? this.tocEp : RUN * (1 + (p.moveSpeed || 0) / 100) * K, dt)) { p.path = null; if (p.goal) { p.goal = null; p.manual = false; } } // "Tốc độ di chuyển +%": giày, ngựa; đường đua: tốc cố định (tocEp — duangua.js)
+      if (this.follow(p, p.path, this.tocEp != null ? this.tocEp : RUN * (1 + (p.moveSpeed || 0) / 100) * K, dt)) { p.path = null; if (p.goal) { p.goal = null; p.goalDoc = false; p.manual = false; } } // "Tốc độ di chuyển +%": giày, ngựa; đường đua: tốc cố định (tocEp — duangua.js)
       this.setAct(p, "run");
     } else this.setAct(p, "stand");
     this.unstick(p, x0, y0, dt);
@@ -1054,7 +1072,7 @@ export class World {
     p.stuckT = 0;
     if (!this.map.walkable(p.x, p.y) && this.map.grid) { const c = this.map.nearestCell(p.x, p.y, 20); if (c >= 0) [p.x, p.y] = this.map.center(c); }
     if (p.target && !p.manual) { this.boMuc(p.target); p.target = null; }
-    else { p.goal = null; p.target = null; p.manual = false; }
+    else { p.goal = null; p.goalDoc = false; p.target = null; p.manual = false; }
     p.path = null; p.repath = 0;
   }
 
@@ -1154,11 +1172,24 @@ export class World {
     if (th && th.theo && th.cung && th.tx == null) return this.mobs.find((m) => m.alive && !this.boQua(m) && !this.neBoss(m) && (m.vaDoi || m.btg ? m.muc === p : m.aggro) && ldist(p.x, p.y, m.x, m.y) <= THEO_TIM) || null;
     const goc = th && th.tx != null ? [th.tx, th.ty] : null;
     const [cx, cy, R] = goc ? [goc[0], goc[1], THEO_MUC] : th && th.theo ? [th.x, th.y, THEO_TIM] : pt ? [pt[0], pt[1], A.tim] : A && A.kc > 0 && this.neo ? [this.neo[0], this.neo[1], A.kc] : [0, 0, Infinity];
+    const doc = this.danhDocDuong();
     // boss thế giới đứng gần (bossGan) trong vùng đánh: nhắm nó trước mọi con khác (Trợ Thủ danh.boss — anh 31/10 "đánh boss không ổn")
-    if (A && A.boss) { const b = this.bossGan(); if (b && !(R < Infinity && ldist(cx, cy, b.x, b.y) > R)) return b; }
+    if (A && A.boss) {
+      const b = this.bossGan();
+      if (b && !(R < Infinity && ldist(cx, cy, b.x, b.y) > R)) {
+        if (doc && ldist(p.x, p.y, b.x, b.y) > PRIO_GAN) { const qd = this.quaiDocDuong(p, cx, cy, R, b); if (qd) return qd; }
+        return b;
+      }
+    }
     // Trợ Thủ tự săn Boss Sát thủ (anh 03/11 — main.js đặt satUu khi src/game/tulam.js đang đưa đi hạ boss): boss nhiệm vụ của mình đứng gần thì nhắm
     // nó trước, cả ngoài vùng đánh
-    if (this.satUu) { const nv = (this.hero.satThu || {}).nv | 0, b = nv && this.mobs.find((m) => m.alive && m.sat === nv && !this.boQua(m) && ldist(p.x, p.y, m.x, m.y) <= BTG_GAN); if (b) return b; }
+    if (this.satUu) {
+      const nv = (this.hero.satThu || {}).nv | 0, b = nv && this.mobs.find((m) => m.alive && m.sat === nv && !this.boQua(m) && ldist(p.x, p.y, m.x, m.y) <= BTG_GAN);
+      if (b) {
+        if (doc && ldist(p.x, p.y, b.x, b.y) > PRIO_GAN) { const qd = this.quaiDocDuong(p, cx, cy, R, b); if (qd) return qd; }
+        return b;
+      }
+    }
     const coNv = this.mobs.some((m) => m.alive && !this.boQua(m) && !this.neBoss(m) && !(m.nhim && (this.nhimDu || ldist(p.x, p.y, m.x, m.y) > NHIM_GAN)) && !(R < Infinity && ldist(cx, cy, m.x, m.y) > R) && this.laQuaiNhiemVu(m));
     const dacBiet = !coNv && A && A.uuTien === "dacbiet" && this.mobs.some((m) => m.alive && (m.boss || m.dacBiet) && !this.boQua(m) && !this.neBoss(m) && !(R < Infinity && ldist(cx, cy, m.x, m.y) > R));
     let best = null, bd = Infinity;
@@ -1170,6 +1201,39 @@ export class World {
       if (dacBiet && !(m.boss || m.dacBiet)) continue;
       const d = goc ? ldist(goc[0], goc[1], m.x, m.y) : ldist(p.x, p.y, m.x, m.y) * (m.aggro ? 0.6 : 1); // quái đang đánh mình ưu tiên trước
       if (d < bd) { bd = d; best = m; }
+    }
+    if ((coNv || dacBiet) && best && doc && ldist(p.x, p.y, best.x, best.y) > PRIO_GAN) {
+      const qd = this.quaiDocDuong(p, cx, cy, R, best);
+      if (qd) return qd;
+    }
+    return best;
+  }
+
+  danhDocDuong() {
+    return !!(this.auto && this.hero && this.hero.auto && this.hero.auto.danh && this.hero.auto.danh.docDuong !== 0);
+  }
+
+  laMucTieuUuTien(m) {
+    if (!m) return false;
+    return !!(
+      this.laQuaiNhiemVu(m) ||
+      m.btg ||
+      (this.satUu && m.sat === ((this.hero.satThu || {}).nv | 0)) ||
+      (this.hero && this.hero.auto && this.hero.auto.danh && this.hero.auto.danh.uuTien === "dacbiet" && (m.boss || m.dacBiet))
+    );
+  }
+
+  quaiDocDuong(p, cx = 0, cy = 0, R = Infinity, exclude = null) {
+    let best = null, bd = Infinity;
+    for (const m of this.mobs) {
+      if (!m.alive || m.an || m.dummy || m === exclude || this.boQua(m) || this.neBoss(m)) continue;
+      if (m.nhim && (this.nhimDu || ldist(p.x, p.y, m.x, m.y) > NHIM_GAN)) continue;
+      if (p.an && this.map.an(m.x, m.y)) continue;
+      if (R < Infinity && ldist(cx, cy, m.x, m.y) > R) continue;
+      const d = ldist(p.x, p.y, m.x, m.y);
+      if (d > DOC_DUONG_R) continue;
+      const k = d * (m.aggro ? 0.6 : 1);
+      if (k < bd) { bd = k; best = m; }
     }
     return best;
   }
@@ -1759,13 +1823,13 @@ export class World {
     if (A && A.kc > 0 && this.neo && ldist(p.x, p.y, this.neo[0], this.neo[1]) > 60) this.walkTo(this.neo[0], this.neo[1]);
   }
   // đi tới (x, y) (ô vật cản -> ô đi được gần nhất), không phải bấm tay
-  walkTo(x, y) {
+  walkTo(x, y, doc = false) {
     const p = this.player, M = this.map, k = M.walkable(x, y) ? -1 : M.nearestCell(x, y, 8), [gx, gy] = k >= 0 ? M.center(k) : [x, y];
     // hết ngân sách thường: tìm lại nặng heuristic như clickNpc (soát 13/11); hỏng thì 2 giây sau mới thử lại cách nặng với cùng điểm đến (Trợ Thủ gọi mỗi khung)
     let path = M.path(p.x, p.y, gx, gy);
     const H = this._dxHong;
     if (!path && !(H && H.x === gx && H.y === gy && this.time - H.t < 2 && this.time >= H.t)) { path = M.path(p.x, p.y, gx, gy, 150000, 2); this._dxHong = path ? null : { x: gx, y: gy, t: this.time }; }
-    if (path) { p.goal = [gx, gy]; p.path = path; }
+    if (path) { p.goal = [gx, gy]; p.goalDoc = !!doc; p.path = path; }
     return !!path;
   }
 
