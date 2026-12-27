@@ -1241,12 +1241,18 @@ export class GameWindows {
       if (eqp) eqp.el.style.cursor = m === "repair" ? api.P.hud.cursorCss(7) : "";
     };
     const chiDoi = () => { if (this.shopTien !== "bh") return false; api.msg("Tổng quản Lễ phẩm phường chỉ đổi lễ phẩm bằng điểm cống hiến"); return true; }; // cửa hàng Lễ phẩm (Bang hội đợt 2): không bán / sửa
-    w.on("BuyBtn", () => mode("buy")).on("SellBtn", () => { if (!chiDoi()) mode(this.shopMode === "sell" ? "buy" : "sell"); });
+    w.on("BuyBtn", () => mode("buy")).on("SellBtn", () => {
+      if (chiDoi()) return;
+      const next = this.shopMode === "sell" ? "buy" : "sell";
+      mode(next);
+      if (next === "sell" && document.body.classList.contains("dt")) { this.W.get("items").show(); this.refresh(true); }
+    });
     // Sửa: mở luôn trang Trang bị để bấm món đang mặc
     w.on("RepairBtn", () => {
       if (chiDoi()) return;
       if (this.shopMode === "repair") return mode("buy");
       mode("repair");
+      if (document.body.classList.contains("dt")) this.W.get("items").hide();
       const s = this.W.get("status"); s.show(); s.it.BtnEquipPage.fn(); this._giua(s, w);
       api.msg("Sửa: bấm trang bị trong túi hoặc ô đang mặc (rê chuột xem giá sửa) — bấm Sửa lần nữa để thôi");
     });
@@ -1307,8 +1313,7 @@ export class GameWindows {
     this._shopFill();
     this._shopMode("buy");
     w.show();
-    this.W.get("items").show();
-    this._ngang(w);
+    if (!document.body.classList.contains("dt")) { this.W.get("items").show(); this._ngang(w); }
     this.refresh(true);
     return true;
   }
@@ -1637,7 +1642,7 @@ export class GameWindows {
     if (!h.coMk) return this.bao("Chưa thiết lập mật mã rương — mở Rương chứa đồ, bấm nút <color=yellow>Mật mã<color> để thiết lập (1 – 9 chữ số).");
     api.doItem({ act: "khoa" });
   }
-  openStore() { const w = this.W.get("store"); w.show(); this.W.get("items").show(); this._ngang(w); this.refresh(true); this.api.P.audio.ui("click"); }
+  openStore() { const w = this.W.get("store"); w.show(); if (!document.body.classList.contains("dt")) { this.W.get("items").show(); this._ngang(w); } this.refresh(true); this.api.P.audio.ui("click"); }
   get storeOpen() { return this.W.get("store").visible; }
   _fillStore(h) {
     const w = this.W.get("store");
@@ -1669,7 +1674,8 @@ export class GameWindows {
   }
   openRuongMR() {
     const w = this.W.get("itemex"), st = this.W.get("store").el, h = this.api.hero();
-    Object.assign(w.el.style, { left: st.offsetLeft + st.offsetWidth + 2 + "px", top: st.offsetTop + "px" });
+    if (document.body.classList.contains("dt")) this.W.get("store").hide();
+    else Object.assign(w.el.style, { left: st.offsetLeft + st.offsetWidth + 2 + "px", top: st.offsetTop + "px" });
     w.show(); this._exPg(Math.min(Math.max(1, this.exPage | 0), Math.max(1, h.ruongMo | 0))); this.api.P.audio.ui("click");
   }
   _fillItemex(h) { if (this.exPage) this._khoVe(this.W.get("itemex"), h, this.exPage, "_exSig"); }
@@ -2014,8 +2020,8 @@ export class GameWindows {
       const M = w.def.sec.Main, it = this.W.get("items");
       Object.assign(w.el.style, { left: Math.round((1024 - M.w) / 2 - 120) + "px", top: Math.round((768 - M.h) / 2) + "px" });
       w.show(); this._giaoVe();
-      if (!it.visible) it.show();
-      requestAnimationFrame(() => this.W.xepTui(w)); // song song với túi F4
+      if (!document.body.classList.contains("dt") && !it.visible) it.show();
+      if (!document.body.classList.contains("dt")) requestAnimationFrame(() => this.W.xepTui(w)); // song song với túi F4
       this._bagSig = null; this.refresh(true); this.api.P.audio.ui("click");
     });
   }

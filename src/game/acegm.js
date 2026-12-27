@@ -100,8 +100,8 @@ export const AceGM = {
     const d = document.createElement("div");
     d.id = "ace-gm-modal";
     d.style.cssText =
-      "position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:10px;font-family:Tahoma,sans-serif;";
-    d.innerHTML = `<div class="agm-box" style="width:min(860px,98vw);max-height:92vh;overflow:auto;background:#141210;border:2px solid #d4a64a;border-radius:8px;box-shadow:0 14px 48px rgba(0,0,0,.9);color:#f3ead7;padding:14px;"></div>`;
+      "position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));box-sizing:border-box;font-family:Tahoma,sans-serif;";
+    d.innerHTML = `<div class="agm-box" style="width:min(860px,100%);max-height:calc(100dvh - 20px);overflow:auto;background:#141210;border:2px solid #d4a64a;border-radius:8px;box-shadow:0 14px 48px rgba(0,0,0,.9);color:#f3ead7;padding:12px;box-sizing:border-box;"></div>`;
     d.addEventListener("click", (e) => {
       if (e.target === d) this.close();
     });
@@ -152,7 +152,7 @@ export const AceGM = {
                 <span style="font-size:12px;color:#ffd54a;font-weight:bold;">${lb}</span>
                 <span style="font-size:11px;color:#9de89d;">${cur}</span>
               </div>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                 <input id="agm-${k}" type="number" placeholder="${ph}" style="${inp}">
                 <button data-add="${k}" style="${btn};white-space:nowrap;">+ Nhận</button>
               </div>
@@ -179,7 +179,7 @@ export const AceGM = {
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;">
           ${NHOM.map(([k, lb]) => `<button data-nhom="${k}" style="padding:5px 9px;border-radius:4px;border:1px solid ${this.nhom === k ? "#ffd54a" : "#4a3a22"};background:${this.nhom === k ? "#4a3614" : "#1d1710"};color:${this.nhom === k ? "#ffd54a" : "#d8c7a3"};cursor:pointer;font-size:12px;">${lb}</button>`).join("")}
         </div>
-        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 70px 90px 72px auto;gap:6px;margin-bottom:8px;align-items:center;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;margin-bottom:8px;align-items:center;">
           <input id="agm-q" value="${esc(this.q)}" placeholder="Nhập tên hoặc mã vật phẩm (không dấu cũng được)..." style="${inp}">
           <select id="agm-loai" style="${inp}">${LOAI.map(([id, n]) => `<option value="${id}" ${this.loai === id ? "selected" : ""}>${n}</option>`).join("")}</select>
           <select id="agm-fac" style="${inp}">${PHAI.map(([id, n]) => `<option value="${id}" ${this.fac === id ? "selected" : ""}>${n}</option>`).join("")}</select>
@@ -200,7 +200,7 @@ export const AceGM = {
           ${this.page > 0 ? `<button data-page="${this.page - 1}" style="${btn};padding:2px 7px;margin-left:6px;">◀</button>` : ""}
           ${this.page < maxPage ? `<button data-page="${this.page + 1}" style="${btn};padding:2px 7px;margin-left:4px;">▶</button>` : ""}
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;max-height:46vh;overflow:auto;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-height:46dvh;overflow:auto;">
           ${this.ds.map((it) => {
             const icUrl = it.ic && !it.ic.startsWith("spr:") ? `assets/web/icon/${it.ic}` : "";
             const nameCol = it.gr === "tuyetdinh" ? "#ff5a36" : it.gr === "bachkim" ? "#99f6ff" : (it.gr === "hkmp" || it.gr === "hk" || it.gr === "an" || it.gr === "phiphong" || it.gr === "trangsuc" || it.gr === "matna" || it.gr === "ngua") ? "#ffd54a" : this.nhom === "tim" ? "#d88cff" : "#8fb8ff";
@@ -231,7 +231,7 @@ export const AceGM = {
     box.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #594422;padding-bottom:8px;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
         <b style="font-size:15px;color:#ffd54a;">ACEV5 GM Tool Thử Nghiệm</b>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           ${tabBtn("do", "Phát Trang Bị & Item")}
           ${tabBtn("diem", "Thêm Các Loại Điểm")}
           ${tabBtn("hoatdong", "Mở Nhanh Hoạt Động")}

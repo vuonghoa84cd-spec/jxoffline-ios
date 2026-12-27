@@ -12,16 +12,16 @@ const ATTR_TEN = {
 const fmtAttr = ([k, v]) => (ATTR_TEN[k] ? ATTR_TEN[k](v) : `${k} +${v}`);
 
 const CSS = `
-#bh-modal{display:none;position:fixed;inset:0;z-index:954;background:rgba(0,0,0,.58);align-items:center;justify-content:center;font:12.5px/1.4 "VK Sans Serif 13",Tahoma,sans-serif;color:#f3ead7}
+#bh-modal{display:none;position:fixed;inset:0;z-index:954;background:rgba(0,0,0,.58);align-items:center;justify-content:center;padding:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));box-sizing:border-box;font:12.5px/1.4 "VK Sans Serif 13",Tahoma,sans-serif;color:#f3ead7}
 #bh-modal.on{display:flex}
-.bh-box{width:640px;max-width:calc(100vw - 14px);max-height:calc(100vh - 20px);background:linear-gradient(180deg,#251d13,#16110b);border:2px solid #8a6c3a;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.85);display:flex;flex-direction:column;overflow:hidden}
+.bh-box{width:640px;max-width:100%;max-height:100%;background:linear-gradient(180deg,#251d13,#16110b);border:2px solid #8a6c3a;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.85);display:flex;flex-direction:column;overflow:hidden}
 .bh-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:linear-gradient(180deg,#3d2e1b,#281e12);border-bottom:1px solid #6b522c}
 .bh-title{font-weight:bold;color:#ffd54a;font-size:14px;letter-spacing:.3px}
 .bh-close{background:#4d2018;border:1px solid #a05544;color:#ffd8cc;width:24px;height:24px;border-radius:3px;cursor:pointer;font-weight:bold;line-height:20px;text-align:center}
 .bh-tabs{display:flex;gap:6px;padding:8px 12px 0;background:#1b150d;border-bottom:1px solid #594424;flex-wrap:wrap}
 .bh-tab{padding:6px 12px;background:#271f14;border:1px solid #594424;border-bottom:none;border-radius:4px 4px 0 0;color:#c9b98f;cursor:pointer;font-size:12px}
 .bh-tab.on{background:#3a2d1b;color:#ffd54a;font-weight:bold;border-color:#9e7d44}
-.bh-body{padding:12px;overflow-y:auto;flex:1;min-height:260px}
+.bh-body{padding:12px;overflow-y:auto;flex:1;min-height:0}
 .bh-card{background:rgba(16,12,8,.78);border:1px solid #594424;border-radius:4px;padding:10px;margin-bottom:10px}
 .bh-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .bh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -31,7 +31,7 @@ const CSS = `
 .bh-btn:disabled{opacity:.45;cursor:not-allowed}
 .bh-btn.red{background:linear-gradient(180deg,#6e2820,#471913);border-color:#b2564a;color:#ffd6ce}
 .bh-btn.grn{background:linear-gradient(180deg,#2b5e30,#1a3d1e);border-color:#5ba862;color:#d6ffda}
-.bh-inp,.bh-sel{background:#120d08;border:1px solid #6b522c;color:#f3ead7;padding:5px 8px;border-radius:3px;font-size:12px}
+.bh-inp,.bh-sel{background:#120d08;border:1px solid #6b522c;color:#f3ead7;padding:5px 8px;border-radius:3px;font-size:13px;max-width:100%;box-sizing:border-box}
 .bh-bar{height:8px;background:#120d08;border:1px solid #594424;border-radius:4px;overflow:hidden;margin:6px 0}
 .bh-bar>i{display:block;height:100%;background:linear-gradient(90deg,#c9922b,#ffd54a)}
 .bh-list{display:flex;flex-direction:column;gap:6px}

@@ -359,9 +359,9 @@ function injectCss() {
   display: flex;
   flex-direction: column;
   width: calc(100vw - 10px);
-  max-height: calc(100dvh - 18px);
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 18px);
   left: 5px !important;
-  top: 9px !important;
+  top: calc(env(safe-area-inset-top, 0px) + 9px) !important;
   transform: none !important;
 }
 #f5new-win.f5-port .f5-titlebar { cursor: default; flex: none; padding: 7px 10px; }
@@ -456,8 +456,9 @@ export const F5New = {
       return;
     }
     const w = 760, h = this._el.offsetHeight || 318;
-    const sc = vw < 780 ? Math.max(0.46, (vw - 16) / w) : 1;
-    this._el.style.transform = sc < 1 ? `scale(${sc.toFixed(3)})` : "";
+    const sc = Math.min(1, vw < 780 ? (vw - 16) / w : 1, (vh - 16) / Math.max(h, 300));
+    const scC = Math.max(0.46, sc);
+    this._el.style.transform = scC < 1 ? `scale(${scC.toFixed(3)})` : "";
     this._el.style.left = Math.max(4, Math.round((vw - w) / 2)) + "px";
     this._el.style.top = Math.max(4, Math.round((vh - h) / 2)) + "px";
   },
@@ -472,6 +473,10 @@ export const F5New = {
     }
     this.render(true);
     this._center();
+    if (!this._rzBound) {
+      this._rzBound = true;
+      window.addEventListener("resize", () => { if (this._open) this._center(); });
+    }
     this._api.audio && this._api.audio("click");
   },
 

@@ -613,25 +613,31 @@ const capDo = (k) => (GOC[k] || {}).cl || 1;
 // trước cấp dòng đều trên [1, top], số đều trong khoảng -> đồ cấp 7–10 có ~11 % số dòng ≥ 90 % mức cao nhất của thuộc tính. Nay cấp dòng theo
 // hình chuông lệch (cau-hinh.json dongXanh: tâm = cấp đồ − tamLech − (cấp đồ − tuCap, nếu dương) × luiCapCao; trên tâm hẹp sigmaTren, dưới rộng
 // sigmaDuoi), số lệch về thấp (u^muGiaTri): trung bình gần như cũ, dòng ≥ 90 % còn ~1,5–2 %, chạm mức cao nhất ~1,7 % (mô phỏng 28/10)
-const DXC = { tamLech: -0.5, tuCap: 6, luiCapCao: 0.9, sigmaTren: 1.1, sigmaDuoi: 2.5, muGiaTri: 2.7, mayManGiaTri: 0.5, ...(CFG.dongXanh || {}) };
-function capDongNgauNhien(cl, top) {
-  const mu = clamp(cl - DXC.tamLech - Math.max(0, cl - DXC.tuCap) * DXC.luiCapCao, 1, top), w = [];
-  for (let m = 1; m <= top; m++) { const sg = m > mu ? DXC.sigmaTren : DXC.sigmaDuoi; w.push(Math.exp(-((m - mu) ** 2) / (2 * sg * sg))); }
+const DXC_MD = { tamLech: -0.5, tuCap: 6, luiCapCao: 0.35, sigmaTren: 1.7, sigmaDuoi: 2.5, muGiaTri: 1.65, mayManGiaTri: 1.2, mayManCap: 1.2, nenTrongSo: 0.68 };
+const dxc = () => ({ ...DXC_MD, ...(CFG.dongXanh || {}) });
+function capDongNgauNhien(cl, top, luck = 0) {
+  const D = dxc(), lk = Math.min(Math.max(0, luck || 0), CFG.mayManToiDa) / 100;
+  const mu = clamp(cl - D.tamLech - Math.max(0, cl - D.tuCap) * D.luiCapCao + lk * (D.mayManCap || 0), 1, top), w = [];
+  for (let m = 1; m <= top; m++) { const sg = m > mu ? D.sigmaTren : D.sigmaDuoi; w.push(Math.exp(-((m - mu) ** 2) / (2 * sg * sg))); }
   return 1 + chonTrongSo(w);
 }
-// may mắn (anh 31/10 "tăng tỉ lệ rơi đồ + chỉ số có thể roll cao hơn mức trung bình 1 tí" — tỉ lệ rơi: taoDo): số mũ chia cho 1 + may mắn (tối đa
-// mayManToiDa) / 100 × mayManGiaTri — 60 may mắn: trung bình ~27 % -> ~33 % khoảng của dòng, mức cao nhất vẫn hiếm
-const soTrongKhoang = (lo, hi, luck = 0) => lo + Math.min(hi - lo, Math.floor((hi - lo + 1) * Math.random() ** (DXC.muGiaTri / (1 + (Math.min(Math.max(0, luck), CFG.mayManToiDa) / 100) * DXC.mayManGiaTri))));
+// may mắn (tăng tỉ lệ rơi đồ + đẩy số dòng cao / cấp dòng cao / chỉ số roll cao hơn)
+const soTrongKhoang = (lo, hi, luck = 0) => {
+  const D = dxc();
+  return lo + Math.min(hi - lo, Math.floor((hi - lo + 1) * Math.random() ** (D.muGiaTri / (1 + (Math.min(Math.max(0, luck), CFG.mayManToiDa) / 100) * D.mayManGiaTri))));
+};
 function gieoDong(t, cl, s, n, luck = 0) {
+  const D = dxc(), alpha = D.nenTrongSo > 0 && D.nenTrongSo < 1 ? D.nenTrongSo : 1;
   const d = [], used = new Set(), top = Math.min(10, cl + CFG.capDong.cong);
   for (let i = 0; i < n; i++) {
-    const pre = i % 2 === 0 ? 1 : 0, M = capDongNgauNhien(cl, top), best = new Map();
+    const pre = i % 2 === 0 ? 1 : 0, M = capDongNgauNhien(cl, top, luck), best = new Map();
     for (const r of ROWS[t] || []) {
       if (r.pre !== pre || r.lv > M || used.has(r.a) || (!pre && r.se !== s)) continue;
       const c = best.get(r.a); if (!c || r.lv > c.lv) best.set(r.a, r);
     }
     const cands = [...best.values()]; if (!cands.length) break;
-    const r = cands[chonTrongSo(cands.map((x) => x.w[t]))];
+    const ws = cands.map((x) => (alpha < 1 ? Math.pow(Math.max(1, x.w[t]), alpha) : x.w[t]));
+    const r = cands[chonTrongSo(ws)];
     used.add(r.a); d.push([r.k, soTrongKhoang(r.p[0][0], r.p[0][1], luck)]);
   }
   return d;
@@ -681,7 +687,10 @@ function taoDo(L, boss, luck, p0) {
   let cl = capDoRoi(L, boss);
   while (cl > 1 && !T[cl]) cl--; // loại món thiếu cấp đó -> cấp gần nhất bên dưới
   const list = T[cl] || T[Object.keys(T)[0]], x = list[Math.floor(Math.random() * list.length)];
-  let n = chonTrongSo(boss ? CFG.soDong.trum : CFG.soDong.quaiThuong);
+  const lk = Math.min(Math.max(0, luck || 0), CFG.mayManToiDa) / 100;
+  const baseW = boss ? CFG.soDong.trum : CFG.soDong.quaiThuong;
+  const wDong = lk > 0 ? baseW.map((w, idx) => (idx >= 4 ? w * (1 + lk) : w)) : baseW;
+  let n = chonTrongSo(wDong);
   if (!n && JEWEL.has(+t)) n = 1;
   const s = ri(0, 4);
   return NG.gan({ k: x.k, s, d: n ? gieoDong(x.t, capDo(x.k), s, n, luck) : [], m: L }, "roi", `${boss ? "Trùm" : "Quái"} cấp ${L}`);
@@ -695,13 +704,16 @@ function ngBai(it, z) { const b = tenBai(z); if (b && it && Array.isArray(it.ng)
 // của client (hình rương xanh 1 ô) đổi tên ở cong-cu/dung-ky-tran-cac.js. Món mở ra: loại món theo trọng số đồ rơi (loaiDo), ngũ hành ngẫu
 // nhiên, cấp món = cấp nhân vật / capDo.chiaTren như trùm bãi cùng cấp rơi (capDoRoi), dòng gieo y như đồ rơi (gieoDong — may mắn người mở);
 // món nào không đủ chỗ cho số dòng đã quay (vd hệ đó thiếu hậu tố) thì gieo lại món khác ----------
-const RXC = { k: "ms:1884", soDong: [0, 0, 0, 70, 22, 7, 1], oTrong: 6, khoaGio: 72, ...(CFG.ruongXanh || {}) };
+const RXC = { k: "ms:1884", soDong: [0, 0, 0, 42, 33, 18, 7], oTrong: 6, khoaGio: 72, ...(CFG.ruongXanh || {}) };
+const rxc = () => ({ ...RXC, ...(CFG.ruongXanh || {}) });
 // rương đang khóa bảo hiểm -> món mở ra khóa có hạn RXC.khoaGio giờ tính từ lúc mở (anh 11/11 — KBH_TAM); rương không khóa -> món không khóa
-const khoaRuong = (it) => (it && it.kbh ? { kbh: KBH_TAM, kbhHet: Date.now() + Math.round((+RXC.khoaGio || 72) * 3600e3) } : {});
+const khoaRuong = (it) => (it && it.kbh ? { kbh: KBH_TAM, kbhHet: Date.now() + Math.round((+rxc().khoaGio || 72) * 3600e3) } : {});
 // số ô trống của túi 6 × 10 (trừ ô các món đang chiếm) — như CalcFreeItemCellCount của script client
 const oTrongTui = (h) => BAG_W * BAG_H - (h.bag || []).reduce((t, o) => { const [w, c] = coMon(o); return t + w * c; }, 0);
 function monRuongXanh(L, luck = 0) {
-  const n = chonTrongSo(RXC.soDong);
+  const lk = Math.min(Math.max(0, luck || 0), CFG.mayManToiDa) / 100;
+  const baseW = rxc().soDong || RXC.soDong;
+  const n = chonTrongSo(lk > 0 ? baseW.map((w, idx) => (idx >= 4 ? w * (1 + lk) : w)) : baseW);
   let tot = null;
   for (let lan = 0; lan < 40; lan++) {
     const t = chonTrongSo(CFG.loaiDo), T = BY_TYPE[t];

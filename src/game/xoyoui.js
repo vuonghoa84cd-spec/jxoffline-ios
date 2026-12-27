@@ -4,7 +4,7 @@
 export const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const GOC = "assets/web/ui/xoyo/";
 const CSS = `
-.xo-root{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font:12px/14px var(--jx),Tahoma,sans-serif;color:#f3ead7;user-select:none}
+.xo-root{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font:12px/14px var(--jx),Tahoma,sans-serif;color:#f3ead7;user-select:none;padding:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));box-sizing:border-box}
 .xo-root.on{display:flex}
 .xo-shell,.xo-stage,.xo-sizer{display:contents}
 .xo-pbar,.xo-pfoot{display:none}
@@ -17,8 +17,8 @@ const CSS = `
 .xo-root .b:hover{color:rgb(124,255,125)}.xo-root .b.off{color:rgb(150,150,150);cursor:default}
 .xo-root .sc{position:absolute;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#8a6a35 transparent}
 .xo-root .pk{cursor:pointer}
-.xo-root.xo-port{background:rgba(0,0,0,.72);padding:6px;box-sizing:border-box}
-.xo-root.xo-port .xo-shell{display:flex;flex-direction:column;width:100%;max-width:480px;max-height:calc(100dvh - 14px);background:#17120c;border:1.5px solid #8a6c36;border-radius:6px;box-shadow:0 14px 36px rgba(0,0,0,.88);overflow:hidden}
+.xo-root.xo-port{background:rgba(0,0,0,.72);padding:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));box-sizing:border-box}
+.xo-root.xo-port .xo-shell{display:flex;flex-direction:column;width:100%;max-width:480px;max-height:100%;background:#17120c;border:1.5px solid #8a6c36;border-radius:6px;box-shadow:0 14px 36px rgba(0,0,0,.88);overflow:hidden}
 .xo-root.xo-port .xo-pbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:linear-gradient(180deg,#3a2b16,#241a0d);border-bottom:1px solid #6b532b;flex:none}
 .xo-root.xo-port .xo-ptitle{font:700 13.5px/18px var(--jx),Tahoma,sans-serif;color:#ffd54a;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .xo-root.xo-port .xo-pacts{display:flex;align-items:center;gap:6px;flex:none}

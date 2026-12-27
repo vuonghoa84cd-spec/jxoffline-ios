@@ -241,7 +241,7 @@ export const XoyoNT = {
         const ctx = cv.getContext("2d");
         // nét (anh Khoai 11/12 "xem trước mờ, nhòe"): tấm vẽ đúng số điểm ảnh thật của màn hình (devicePixelRatio) + phóng nguyên lần, không nội suy
         const dpr = window.devicePixelRatio || 1, B = Math.round(240 * dpr);
-        if (cv.width !== B) { cv.width = B; cv.height = B; cv.style.width = "240px"; cv.style.height = "240px"; }
+        if (cv.width !== B) { cv.width = B; cv.height = B; }
         const sc = Math.max(1, Math.round(2 * dpr));
         ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.save(); ctx.imageSmoothingEnabled = false;
         ctx.translate(Math.round(B / 2), Math.round(((this.ride ? 186 : 176) / 240) * B)); ctx.scale(sc, sc);

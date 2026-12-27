@@ -250,7 +250,7 @@ export class DienThoai {
 <div class="dt-mo" data-a="hang"><i></i></div>
 <div class="dt-bdl"><div class="dt-bdl-dau"><span></span><em></em><b data-a="bdl">✕</b></div><div class="dt-bdl-cv"><canvas></canvas></div></div>
 <div class="dt-bang">
-  <div class="dt-dau"><span class="dt-bien"></span><span class="dt-nutda" data-a="gon"></span></div>
+  <div class="dt-dau"><span class="dt-bien"></span><span class="dt-dau-r"><span class="dt-nutbag" data-a="bag" style="display:none"></span><span class="dt-nutda" data-a="gon"></span></span></div>
   <div class="dt-luoi">${LUOI.map(([t, k], i) => `<div class="dt-o" data-a="l${i}"><div class="dt-khung">${ic(k, 36)}<b class="dt-so"></b></div><span>${t}</span></div>`).join("")}</div>
   <div class="dt-viec"></div>
 </div>
@@ -382,6 +382,12 @@ export class DienThoai {
       if (this.nvMo && this.H && this.H.nvBang) this.H.nvBang.classList.remove("gon");
       return;
     }
+    if (k === "bag") {
+      P.audio.ui("click");
+      const it = P.win.get("items");
+      if (it) { if (it.visible) it.hide(); else it.show(); if (GW) GW.refresh(true); }
+      return this.tick();
+    }
     if (k === "tumau") return this._moTuMau();
     if (k === "okhoa") { P.audio.ui("click"); return this.datOKhoa(!this.oKhoa, true); }
     if (k === "chat") { P.audio.ui("click"); this.chat = !this.chat; return this.tick(); }
@@ -426,15 +432,18 @@ export class DienThoai {
     // màn ngang: Giang hồ = trang Giang hồ (đang mở thì về cảnh)
     if (!i && this.ngang) { P.audio.ui("click"); this.gh = this.mode !== "luoi"; this.chat = false; if (GW) GW.closeAll(); return this.tick(); }
     if (!i) { P.audio.ui("click"); if (this.mode === "cs" || this.mode === "chat") { if (GW) GW.closeAll(); this.chat = false; this.gon = false; } else this.gon = !this.gon; return this.tick(); }
-    // chạm thẻ đang mở: đóng; thẻ khác: đổi sang (màn ngang — Trang bị nằm trong trang Hành trang: chạm Nhân vật lúc đó là đổi trang, không đóng)
+    // chạm thẻ đang mở: đóng; thẻ khác: đổi sang (nếu đang mở shop / rương / giao / sạp / chợ mà bấm Hành trang: bật/tắt túi kèm khung đó, không đóng shop)
     const TT = this.api.TT();
+    const CUA_TUI = new Set(["shop", "store", "itemex", "giao", "sap", "chotroi"]);
+    if (i === 3 && this.mode === "cs" && P.win.open().some((x) => CUA_TUI.has(x.key))) {
+      P.audio.ui("click");
+      const it = P.win.get("items");
+      if (it) { if (it.visible) it.hide(); else it.show(); if (GW) GW.refresh(true); }
+      return this.tick();
+    }
     if (this.mode === "cs" && this.sig.the === i) { P.audio.ui("click"); return GW && GW.closeAll(); }
     if (GW) GW.closeAll();
     this.gh = false;
-    // Hành trang: màn ngang = Trang bị + Túi tử mẫu + Hành trang cạnh nhau (mẫu 2 — kéo đồ thẳng vào ô trang bị; mở Túi tử mẫu trước -> bên trái như máy
-    // tính); màn dọc chỉ Hành trang (anh 03/11 lượt 18 — bản 30/10 mẫu A mở cả Túi tử mẫu), Túi tử mẫu mở bằng nút ở lề trái (_moTuMau)
-    if (i === 3 && this.ngang) { const s = P.win.get("status"); s.show(); s.it.BtnEquipPage.fn(); }
-    const tm = i === 3 && this.ngang && P.win.get("tumau"); if (tm) { tm.show(); if (GW) GW.refresh(true); }
     this.theMo = i; // thẻ đang mở trang (_dau — chạm cửa sổ khác trong trang không đổi thẻ sáng)
     if (nut) return this.nut(nut);
     P.audio.ui("click"); if (TT) TT.open();
@@ -636,7 +645,8 @@ export class DienThoai {
   // ---------- mỗi khung ----------
   // chỗ nhân vật (điểm màn hình từ đỉnh): như nhau ở mọi bảng — bảng đè lên cảnh, hình game không đổi (anh 29/10 "bấm Giang hồ thì hình game
   // không đổi", 30/10 "tất cả các tab cũng vậy"): nhân vật đứng ngay trên bảng Giang hồ, đầu + tên không bị che, ~giữa màn hình
-  _dayLuoi(H) { return Math.max(TREN + 150, H - TAB - this.luoiCao); }
+  _sat() { return Math.max(0, parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0); }
+  _dayLuoi(H) { return Math.max(TREN + this._sat() + 120, H - TAB - this.luoiCao); }
   _neoMuc(H) {
     const d = this._dayLuoi(H);
     return Math.max((TREN + d) / 2, Math.min((TREN + H - TAB) / 2, d - 80));
@@ -762,7 +772,16 @@ export class DienThoai {
       const t = `translate(${Math.round(x)}px,${Math.round(y)}px) scale(${k.toFixed(4)})`;
       if (w.el._dtTf !== t) { w.el._dtTf = t; w.el.style.transform = t; }
     };
-    const rieng = bang.length > 0 && RIENG.has(bang[0].key), tmNut = this.el.querySelector(".dt-tmnut");
+    const rieng = bang.length > 0 && RIENG.has(bang[0].key), tmNut = this.el.querySelector(".dt-tmnut"), bagNut = this.el.querySelector(".dt-nutbag");
+    const CUA_TUI = new Set(["shop", "store", "itemex", "giao", "sap", "chotroi"]);
+    const coShop = bang.some((w) => CUA_TUI.has(w.key)), moTui = bang.some((w) => w.key === "items");
+    if (bagNut) {
+      bagNut.style.display = coShop ? "" : "none";
+      if (coShop) {
+        bagNut.textContent = moTui ? "Ẩn Hành trang" : "+ Hành trang";
+        bagNut.classList.toggle("on", moTui);
+      }
+    }
     let tmHien = false;
     for (const w of Object.values(this.api.P.win.wins)) {
       const an = rieng && w !== bang[0] && bang.includes(w);
@@ -780,17 +799,18 @@ export class DienThoai {
       const y0 = this.day + 38, cao = H - TAB - 4 - y0, hai = rieng ? [bang[0]] : bang.slice(0, 2).sort((a, b) => this.thuTu.get(a) - this.thuTu.get(b)), co = (w) => [w.el.offsetWidth || 1, w.el.offsetHeight || 1];
       const tong = hai.reduce((t, w) => t + co(w)[0], 0) + (hai.length - 1) * 4, k = Math.min(1.3, (W - 8) / tong, cao / Math.max(...hai.map((w) => co(w)[1])));
       let x = (W - tong * k) / 2;
-      // chỉ mở Hành trang (túi tử mẫu chưa mở): nút Túi tử mẫu ở lề trái, ngang phần trên túi đồ
-      if (!rieng && hai.length === 1 && hai[0].key === "items") { tmHien = true; Object.assign(tmNut.style, { left: Math.max(2, Math.round(x - 54)) + "px", top: Math.round(y0 + 34) + "px" }); }
+      // chỉ mở Hành trang (túi tử mẫu chưa mở): nút Túi tử mẫu ở lề trái nếu đủ chỗ (tránh đè lên lưới túi 606px khi rộng full màn)
+      if (!rieng && hai.length === 1 && hai[0].key === "items" && x >= 58) { tmHien = true; Object.assign(tmNut.style, { left: Math.max(2, Math.round(x - 54)) + "px", top: Math.round(y0 + 34) + "px" }); }
       for (const w of hai) { dat(w, x, y0, k); x += (co(w)[0] + 4) * k; }
       if (!rieng) for (const w of bang.slice(2)) dat(w, (W - co(w)[0] * k) / 2, y0, k);
     }
     if (tmNut && tmNut.style.display !== (tmHien ? "block" : "none")) tmNut.style.display = tmHien ? "block" : "none";
+    const trenSafe = TREN + this._sat();
     for (const w of ws.filter((x) => GIUA.has(x.key))) {
       const cw = w.el.offsetWidth || 1, ch = w.el.offsetHeight || 1;
       if (this.ngang) { const k = Math.min(1.15, (W - 8) / cw, (H - 8) / ch); dat(w, (W - cw * k) / 2, (H - ch * k) / 2, k); continue; } // màn ngang: giữa màn
-      const k = Math.min(1.15, (W - 4) / cw, (H - TREN - TAB - 20) / ch);
-      dat(w, (W - cw * k) / 2, Math.max(TREN + 6, Math.min(H - TAB - ch * k - 6, (H - ch * k) / 2 - 30)), k);
+      const k = Math.min(1.15, (W - 4) / cw, Math.max(120, H - trenSafe - TAB - 14) / ch);
+      dat(w, (W - cw * k) / 2, Math.max(trenSafe + 6, Math.min(H - TAB - ch * k - 6, (H - ch * k) / 2 - 20)), k);
     }
   }
   // khung chat (anh 29/10: "thiếu nút, bố cục chưa đẹp"): thẻ lọc ở trên, tin ở giữa (vuốt để cuộn), hàng gõ chữ ở đáy — nút kênh nói, ô chữ,
@@ -843,7 +863,7 @@ export class DienThoai {
     }
     if (b.style.display === "none") return;
     // ngay dưới ô xem (và ô món đang mặc để so, nếu nằm dưới); không đủ chỗ thì sát trên dải thẻ
-    let y = TREN + 4;
+    let y = TREN + this._sat() + 4;
     if (!giu) for (const x of [t, G.itTip2]) if (x && x.style.display === "block") y = Math.max(y, x.getBoundingClientRect().bottom + 6);
     y = Math.round(Math.min(y, innerHeight - TAB - b.getBoundingClientRect().height - 6)); // cao đã phóng (game.css #dt-hanh scale)
     if (this.sig.hanhY !== y) { this.sig.hanhY = y; b.style.top = y + "px"; }

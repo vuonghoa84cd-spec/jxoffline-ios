@@ -228,7 +228,14 @@ export class ChoTroi {
     const nhan = (k, t, tip) => { const q = w.node(k).querySelector(".jw-t"); if (q) q.textContent = t; w.node(k).title = tip; };
     nhan("PrePaid", "Treo bán", "Mở hành trang ở chế độ Định giá: bấm món để đặt giá rồi bày lên sạp");
     nhan("ShoppingCart", "Sạp của tôi", "Xem sạp của mình: món đang bày, giá niêm yết");
-    w.on("PrePaid", () => { const t = this.W.get("items"); t.show(); this.batDinhGia(true); });
+    w.on("PrePaid", () => {
+      if (document.body.classList.contains("dt")) {
+        w.hide();
+        this.batDinhGia(true);
+        return;
+      }
+      const t = this.W.get("items"); t.show(); this.batDinhGia(true);
+    });
     w.on("ShoppingCart", () => this.moSapMinh());
     // ô tìm giữa nút Treo bán và Trước / Kế — nền tối viền như ô nhập của client
     const tim = document.createElement("input");
