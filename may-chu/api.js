@@ -1113,7 +1113,7 @@ async function xuLyApi(req, res, p) {
     // GM Tool thử nghiệm ACEV5 (điểm, phát đồ đủ loại, mở nhanh hoạt động)
     if (p === "/api/quan-tri/ace-test" && m === "POST") {
       if (!tk.admin) return loi(res, 403, "Chỉ tài khoản quản trị");
-      const h = body && body.viec === "danh-muc" ? null : oCua(tk, body);
+      const h = body && (body.viec === "danh-muc" || body.viec === "danh-bo") ? null : oCua(tk, body);
       const r = AGM.lam(tk, h, body);
       if (h) D.ghiTk(tk);
       return guiJson(res, 200, h ? { ...r, nv: nvCua(h), tui: tuiCua(h) } : r);

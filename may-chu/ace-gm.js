@@ -7,8 +7,14 @@ const TKM = require("./tong-kim");
 
 const CLAMP = (v, a, b) => Math.max(a, Math.min(b, v));
 const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().trim();
+const BAD_RING_PREFIX = /^\[(Định thời|Hạn Thời|Liên đấu|Hoàn Mỹ|Cực phẩm|Tinh Chế|Phỏng chế|Giờ Ngọ|Tống Kim|Hạn chế thời gian|Không hạn chế)/i;
+const KEEP_TAG_PREFIX = /^\[(Thiên Tứ|Tinh Xảo|Huyền Kim)\]/i;
+const cleanSetPart = (s) => String(s || "").replace(/^\[[^\]]+\]\s*/, "").replace(/^Đồ phổ Hoàng Kim\s*-\s*/i, "").trim();
+const idNumOf = (k) => Number(String(k || "").split(":").pop()) || 0;
+const GR_ORDER = { hkmp: 0, hk: 1, tuyetdinh: 2, bachkim: 3 };
 
 let ALL_CACHE = null;
+let SUITE_CACHE = null;
 function allIndex() {
   if (ALL_CACHE) return ALL_CACHE;
   const list = [];
@@ -18,6 +24,112 @@ function allIndex() {
   }
   ALL_CACHE = list;
   return ALL_CACHE;
+}
+
+function deriveSetName(list) {
+  if (!list.length) return "";
+  if (list.length === 1) return list[0].n;
+  const hasDoPho = list.every((x) => /^Đồ phổ Hoàng Kim\s*-\s*/i.test(String(x.n || "")));
+  const core0 = list.filter((x) => !/^\[(Trấn Bang|Hạn chế thời gian)/i.test(String(x.n || "")));
+  const src = core0.length >= 2 ? core0 : list;
+  const tagM = KEEP_TAG_PREFIX.exec(String(src[0].n || ""));
+  const tagPrefix = tagM && src.every((x) => String(x.n || "").startsWith(tagM[0])) ? tagM[0] + " " : "";
+  const toks = src.map((x) => cleanSetPart(x.n).replace(/\s*-\s*/g, " ").split(/\s+/).filter(Boolean));
+  const common = [];
+  for (let i = 0; i < (toks[0] || []).length; i++) {
+    const w = toks[0][i];
+    if (toks.every((t) => t[i] && t[i].toLowerCase() === w.toLowerCase())) common.push(w);
+    else break;
+  }
+  const baseName = common.length >= 2 ? common.join(" ") : common.length === 1 ? common[0] : (toks[0] || []).slice(0, 3).join(" ");
+  const dpPrefix = hasDoPho && list[0].gr === "bachkim" ? "[Bạch Kim] " : "";
+  return (dpPrefix + tagPrefix + baseName).trim() || String(list[0].n || "");
+}
+
+function suiteIndex() {
+  if (SUITE_CACHE) return SUITE_CACHE;
+  const suites = (DO.NOI.ACE_ITEMS && DO.NOI.ACE_ITEMS.suites) || {};
+  const bySuite = new Map();
+  for (const x of DO.NOI.BY.values()) {
+    if (!x || !x.suiteKey) continue;
+    let arr = bySuite.get(x.suiteKey);
+    if (!arr) { arr = []; bySuite.set(x.suiteKey, arr); }
+    arr.push(x);
+  }
+  const out = [];
+  for (const [sk, su] of Object.entries(suites)) {
+    const list = ((su && su.items) || []).map((o) => DO.NOI.BY.get(o.k)).filter((x) => x && x.t != null);
+    // Recover missing 2nd ring (t === 3) for 2-ring sets such as Vô Trần, An Bang, Vân Lộc..Đằng Long
+    const rings = list.filter((x) => x.t === 3);
+    if (rings.length === 1) {
+      const r0 = rings[0];
+      const r0Clean = cleanSetPart(r0.n).toLowerCase();
+      const baseIsBad = BAD_RING_PREFIX.test(String(r0.n || ""));
+      const r0Id = idNumOf(r0.k);
+      const cands = (bySuite.get(sk) || []).filter((x) =>
+        x.t === 3 && x.k !== r0.k && x.gr === r0.gr &&
+        (baseIsBad || !BAD_RING_PREFIX.test(String(x.n || ""))) &&
+        cleanSetPart(x.n).toLowerCase() !== r0Clean
+      );
+      if (cands.length) {
+        cands.sort((a, b) => Math.abs(idNumOf(a.k) - r0Id) - Math.abs(idNumOf(b.k) - r0Id));
+        list.push(cands[0]);
+      }
+    }
+    if (list.length < 2) continue;
+    const gr = list[0].gr || "hk";
+    const loaiBo = gr === "bachkim" ? "bk" : "hk";
+    const facs = [...new Set(list.map((x) => x.f).filter((f) => f != null && f >= 0))].sort((a, b) => a - b);
+    const chung = facs.length === 0;
+    const lvs = list.map((x) => x.lv || 1);
+    const lvMin = Math.min(...lvs), lvMax = Math.max(...lvs);
+    const ten = deriveSetName(list);
+    const icItem = list.find((x) => x.t === 0 || x.t === 1) || list.find((x) => x.t === 2) || list[0];
+    const fn = fold(ten + " " + sk + " " + list.map((x) => x.n).join(" "));
+    out.push({ sk, ten, gr, loaiBo, facs, chung, lvMin, lvMax, n: list.length, ic: (icItem && icItem.ic) || "", items: list, fn, sid: idNumOf(sk) });
+  }
+  out.sort((a, b) =>
+    (a.loaiBo === b.loaiBo ? 0 : a.loaiBo === "hk" ? -1 : 1) ||
+    ((GR_ORDER[a.gr] ?? 9) - (GR_ORDER[b.gr] ?? 9)) ||
+    (a.lvMin - b.lvMin) ||
+    (a.sid - b.sid) ||
+    String(a.ten).localeCompare(String(b.ten), "vi")
+  );
+  SUITE_CACHE = out;
+  return SUITE_CACHE;
+}
+
+function catDoVaoKho(h, it, preferRuong = false) {
+  h.bag = h.bag || [];
+  h.ruong = h.ruong || [];
+  const RW = DO.NOI.RUONG_W || 6, RH = DO.NOI.RUONG_H || 10;
+  const thuRuong = () => {
+    if (DO.NOI.vaoO(h.ruong, it, null, null, RW, RH)) return "ruong";
+    const mo = h.ruongMo | 0;
+    if (mo > 0) {
+      h.ruongPhu = h.ruongPhu || [];
+      for (let r = 0; r < mo; r++) {
+        const R = (h.ruongPhu[r] = h.ruongPhu[r] || []);
+        if (DO.NOI.vaoO(R, it, null, null, RW, RH)) return "ruong";
+      }
+    }
+    return null;
+  };
+  const thuTui = () => (DO.NOI.vaoTui(h, it) ? "tui" : null);
+  return preferRuong ? (thuRuong() || thuTui()) : (thuTui() || thuRuong());
+}
+
+function taoMonAce(h, x, b = {}) {
+  const baseS = (b.he != null && b.he !== "" && +b.he >= 0 && +b.he <= 4)
+    ? (+b.he | 0)
+    : (x.s >= 0 && x.s <= 4 ? x.s : Math.floor(Math.random() * 5));
+  const baseD = Array.isArray(x.magic)
+    ? x.magic.map((m) => {
+        const val = b.maxOpt === false ? Math.floor((m[2] + m[3]) / 2) : m[1];
+        return m[5] > 0 ? [m[0], val, m[5]] : [m[0], val];
+      })
+    : [];
+  return { u: ++h.uN, k: x.k, s: baseS, d: baseD.map((r) => [...r]), m: x.lv || 1 };
 }
 
 function damBaoAce(h) {
@@ -257,20 +369,29 @@ function phatDo(h, b) {
 
   // Trang bị ACEV5 (HK thường, HKMP, Bạch Kim, Tuyệt Đỉnh, Ấn, Phi Phong, Trang Sức, Mặt Nạ, Ngựa MEL)
   if (x.ace) {
-    const baseS = (b.he != null && b.he !== "" && +b.he >= 0 && +b.he <= 4)
-      ? (+b.he | 0)
-      : (x.s >= 0 && x.s <= 4 ? x.s : null);
-    // Lấy đúng toàn bộ dòng thuộc tính từ ace-items.json (giữ cả p3 = SkillId cho allskill_v để hiện đúng tên kỹ năng & cộng cấp thật!)
-    const baseD = Array.isArray(x.magic)
-      ? x.magic.map((m) => {
-          const val = b.maxOpt === false ? Math.floor((m[2] + m[3]) / 2) : m[1];
-          return m[5] > 0 ? [m[0], val, m[5]] : [m[0], val];
-        })
-      : [];
+    if (b.mac && x.t != null && DO.SLOT_OF[x.t]) {
+      h.equip = h.equip || {};
+      const own = DO.SLOT_OF[x.t];
+      let slot = own;
+      if (own === "Ring1") {
+        if (!h.equip.Ring1) slot = "Ring1";
+        else if (!h.equip.Ring2) slot = "Ring2";
+        else slot = h._ringLast === "Ring1" ? "Ring2" : "Ring1";
+      }
+      const old = h.equip[slot];
+      if (old && !catDoVaoKho(h, old, false)) return { ok: 0, msg: "Hành trang và rương đều đầy, không thể thay món đang mặc!" };
+      const it = taoMonAce(h, x, b);
+      delete it.x; delete it.y;
+      h.equip[slot] = it;
+      if (own === "Ring1") h._ringLast = slot;
+      DO.chuan(h);
+      try { require("./p5.js").tinhCs(h); } catch {}
+      return { ok: 1, msg: `Đã mặc luôn: ${x.n} (bỏ qua ĐK)` };
+    }
+    const baseD = Array.isArray(x.magic) ? x.magic : [];
     let added = 0;
     for (let i = 0; i < n; i++) {
-      const s = baseS != null ? baseS : Math.floor(Math.random() * 5);
-      const it = { u: ++h.uN, k: x.k, s, d: baseD.map((r) => [...r]), m: x.lv || 1 };
+      const it = taoMonAce(h, x, b);
       if (!DO.NOI.vaoTui(h, it)) break;
       added++;
     }
@@ -298,6 +419,26 @@ function phatDo(h, b) {
         .slice(0, 6)
         .map(([dk, dv]) => [dk, Math.round(+dv)])
     : null;
+  if (b.mac && x.t != null && DO.SLOT_OF[x.t]) {
+    h.equip = h.equip || {};
+    const own = DO.SLOT_OF[x.t];
+    let slot = own;
+    if (own === "Ring1") {
+      if (!h.equip.Ring1) slot = "Ring1";
+      else if (!h.equip.Ring2) slot = "Ring2";
+      else slot = h._ringLast === "Ring1" ? "Ring2" : "Ring1";
+    }
+    const old = h.equip[slot];
+    if (old && !catDoVaoKho(h, old, false)) return { ok: 0, msg: "Hành trang và rương đều đầy, không thể thay món đang mặc!" };
+    const s = pickS();
+    const d = customD ? customD.map((r) => [...r]) : (dong > 0 ? DO.NOI.gieoDong(x.t, DO.NOI.capDo(x.k), s, dong) : []);
+    const it = { u: ++h.uN, k: x.k, s, d, m: x.lv || 1, ...(isTim ? { tim: 1 } : {}) };
+    h.equip[slot] = it;
+    if (own === "Ring1") h._ringLast = slot;
+    DO.chuan(h);
+    try { require("./p5.js").tinhCs(h); } catch {}
+    return { ok: 1, msg: `Đã mặc luôn: ${x.n} (bỏ qua ĐK)` };
+  }
   let added = 0;
   let lastDCount = customD ? customD.length : dong;
   for (let i = 0; i < n; i++) {
@@ -386,11 +527,133 @@ function tayTuyNhanh(h, b) {
   return { ok: 1, tay, msg: "Tẩy Tủy nhanh thành công: " + kq.join(" · ") };
 }
 
+// 6. Danh sách bộ đồ Hoàng Kim / HKMP / Bạch Kim theo môn phái
+function danhBo(b) {
+  const fac = b && b.fac !== "" && b.fac != null ? Number(b.fac) : -1;
+  const loaiBo = String((b && b.loaiBo) || "");
+  const chung = b && (b.chung === 0 || b.chung === "0" || b.chung === false) ? 0 : 1;
+  const qf = fold((b && b.q) || "");
+  const words = qf ? qf.split(/\s+/).filter(Boolean) : [];
+  const page = Math.max(0, (b && b.page) | 0);
+  const per = 30;
+
+  let list = suiteIndex().filter((s) => {
+    if (loaiBo && s.loaiBo !== loaiBo) return false;
+    if (fac >= 0 && !s.facs.includes(fac) && !(chung && s.chung)) return false;
+    if (words.length && !words.every((w) => s.fn.includes(w))) return false;
+    return true;
+  });
+
+  if (fac >= 0) {
+    list = list.slice().sort((a, b) =>
+      (a.chung === b.chung ? 0 : a.chung ? 1 : -1) ||
+      (a.loaiBo === b.loaiBo ? 0 : a.loaiBo === "hk" ? -1 : 1) ||
+      ((GR_ORDER[a.gr] ?? 9) - (GR_ORDER[b.gr] ?? 9)) ||
+      (a.lvMin - b.lvMin) ||
+      (a.sid - b.sid)
+    );
+  }
+
+  const total = list.length;
+  const ds = list.slice(page * per, (page + 1) * per).map((s) => ({
+    sk: s.sk,
+    ten: s.ten,
+    gr: s.gr,
+    loaiBo: s.loaiBo,
+    facs: s.facs,
+    chung: s.chung,
+    lvMin: s.lvMin,
+    lvMax: s.lvMax,
+    n: s.n,
+    ic: s.ic,
+    items: s.items.map((x) => ({ k: x.k, n: x.n, t: x.t, lv: x.lv || 1, ic: x.ic || "" })),
+  }));
+  return { ok: 1, total, page, per, ds };
+}
+
+// 7. Nhận cả bộ vào rương / vào túi / mặc luôn (bỏ qua điều kiện)
+function phatBo(h, b) {
+  const sk = String((b && b.sk) || "");
+  const S = suiteIndex().find((s) => s.sk === sk);
+  if (!S) return { ok: 0, msg: `Không tìm thấy bộ đồ ${sk}` };
+  const dich = String((b && b.dich) || "ruong");
+  h.bag = h.bag || [];
+  h.ruong = h.ruong || [];
+  h.equip = h.equip || {};
+  h.uN = h.uN | 0;
+
+  if (dich === "mac") {
+    let ringIdx = 0, mac = 0, inKho = 0, fail = 0;
+    for (const x of S.items) {
+      const own = DO.SLOT_OF[x.t];
+      const it = taoMonAce(h, x, b);
+      if (!own) {
+        if (catDoVaoKho(h, it, false)) inKho++; else fail++;
+        continue;
+      }
+      const slot = own === "Ring1" ? (ringIdx++ === 0 ? "Ring1" : "Ring2") : own;
+      const old = h.equip[slot];
+      if (old && !catDoVaoKho(h, old, false)) { fail++; continue; }
+      delete it.x; delete it.y;
+      h.equip[slot] = it;
+      mac++;
+    }
+    DO.chuan(h);
+    try { require("./p5.js").tinhCs(h); } catch {}
+    const parts = [`Đã mặc bộ ${S.ten}: ${mac}/${S.items.length} món (bỏ qua ĐK)`];
+    if (inKho) parts.push(`${inKho} món cất vào túi/rương`);
+    if (fail) parts.push(`${fail} món không mặc được (túi + rương đầy)`);
+    return { ok: mac > 0 ? 1 : 0, msg: parts.join(" · ") };
+  }
+
+  if (dich === "tui") {
+    let added = 0;
+    for (const x of S.items) {
+      if (DO.NOI.vaoTui(h, taoMonAce(h, x, b))) added++;
+    }
+    DO.chuan(h);
+    return {
+      ok: added > 0 ? 1 : 0,
+      msg: added < S.items.length
+        ? `Đã nhận ${added}/${S.items.length} món bộ ${S.ten} vào hành trang (hành trang đã đầy)`
+        : `Đã nhận đủ bộ ${S.ten} (${added} món) vào hành trang`,
+    };
+  }
+
+  // Mặc định: vào rương (tràn sang rương phụ -> hành trang)
+  let inRuong = 0, inTui = 0, fail = 0;
+  for (const x of S.items) {
+    const res = catDoVaoKho(h, taoMonAce(h, x, b), true);
+    if (res === "ruong") inRuong++;
+    else if (res === "tui") inTui++;
+    else fail++;
+  }
+  DO.chuan(h);
+  const parts = [];
+  if (inRuong) parts.push(`${inRuong} món vào rương`);
+  if (inTui) parts.push(`${inTui} món vào hành trang`);
+  if (fail) parts.push(`${fail} món không đủ chỗ`);
+  return {
+    ok: (inRuong + inTui) > 0 ? 1 : 0,
+    msg: `Bộ ${S.ten} (${S.items.length} món): ${parts.join(", ") || "hết chỗ trống"}`,
+  };
+}
+
+// 8. Bật / tắt chế độ GM mặc trang bị bỏ qua điều kiện
+function boDk(h, b) {
+  const ace = damBaoAce(h);
+  ace.gmBoDk = b && b.on ? 1 : 0;
+  return { ok: 1, msg: ace.gmBoDk ? "Đã bật: Mặc trang bị bỏ qua điều kiện (GM)" : "Đã tắt: Mặc trang bị bỏ qua điều kiện" };
+}
+
 function lam(tk, h, b) {
   const viec = String((b && b.viec) || "");
   if (viec === "them-diem") return themDiem(h, b);
   if (viec === "danh-muc") return danhMuc(b);
+  if (viec === "danh-bo") return danhBo(b);
   if (viec === "phat-do") return phatDo(h, b);
+  if (viec === "phat-bo") return phatBo(h, b);
+  if (viec === "bo-dk") return boDk(h, b);
   if (viec === "mo-nhanh") return moNhanh(tk, b);
   if (viec === "tay-tuy") return tayTuyNhanh(h, b);
   return { ok: 0, msg: "Không rõ lệnh ace-test." };

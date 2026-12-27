@@ -35,11 +35,13 @@ const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d
 const fmt = (n) => Math.round(n).toLocaleString("vi-VN");
 const HE = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
 const ACE_NHOM = [
-  ["all", "Tất cả"], ["xanh", "Đồ Xanh"], ["tim", "Đồ Tím"], ["hk", "HK Thường"], ["hkmp", "HK Môn Phái"],
+  ["all", "Tất cả"], ["bo", "Bộ Đồ (HK/BK)"], ["xanh", "Đồ Xanh"], ["tim", "Đồ Tím"], ["hk", "HK Thường"], ["hkmp", "HK Môn Phái"],
   ["bachkim", "Bạch Kim MP"], ["tuyetdinh", "Tuyệt Đỉnh"], ["an", "Ấn"], ["phiphong", "Phi Phong"],
   ["trangsuc", "Trang Sức"], ["matna", "Mặt Nạ"], ["ngua", "Ngựa"], ["thuocmel", "Thuốc & Buff"],
   ["vp", "Vật phẩm"],
 ];
+const ACE_SLOT_TEN = { 0: "Vũ khí", 1: "Vũ khí", 2: "Áo", 3: "Nhẫn", 4: "Dây chuyền", 5: "Giày", 6: "Đai lưng", 7: "Mũ", 8: "Hộ uyển", 9: "Ngọc bội", 10: "Ngựa", 11: "Mặt nạ", 12: "Phi phong", 13: "Ấn", 14: "Trang sức" };
+const ACE_FAC_TEN = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn"];
 const ACE_LOAI = [
   ["", "Mọi loại"],
   ["0", "Vũ khí cận chiến"], ["1", "Vũ khí tầm xa"], ["2", "Áo"], ["3", "Nhẫn"],
@@ -81,7 +83,7 @@ export class DevTool {
     this.tkb = { bot: 20, tri: 3, cap: "", hs: "0.4", moi: false }; // thẻ Tống Kim — bãi thử bot + PK (anh 05/11 — may-chu/tong-kim.js, src/game/tongkim.js)
     this.ld = { che: 1, ben: 0, doiThu: 1, dongDoi: 0, cap: "", chuanBi: 10, thiDau: 180 }; // thẻ Lôi đài — trận thử với bot (anh 16/11 — may-chu/loi-dai.js thu, src/game/loidai.js)
     this.dn = { phut: 0.5, dua: 6, bot: 30, them: 20, dc: 978 }; // thẻ Đua ngựa — lượt thử (anh 16/11 — may-chu/dua-ngua.js thu, src/game/duangua.js)
-    this.ace = { nhom: "all", loai: "", q: "", fac: -1, page: 0, dong: 6, he: "", qty: 1, ds: [], total: 0, loaded: false };
+    this.ace = { nhom: "all", loai: "", q: "", fac: -1, page: 0, dong: 6, he: "", qty: 1, loaiBo: "", boChung: 1, boOpen: {}, ds: [], total: 0, loaded: false };
     this.live = null;
   }
 
@@ -248,23 +250,44 @@ export class DevTool {
   }
 
   tabItem() {
-    const A = this.ace;
+    const A = this.ace, h = this.api.hero() || {}, boDkOn = !!(h.ace && h.ace.gmBoDk);
+    const dkChk = `<label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;color:#ffd54a;white-space:nowrap;" title="Cho phép GM mặc mọi trang bị kể cả chưa đủ cấp / trùng sinh / phái / giới / điểm"><input type="checkbox" data-in="aceBoDk"${boDkOn ? " checked" : ""}>Mặc bỏ qua ĐK</label>`;
+    const controls = A.nhom === "bo"
+      ? `<div class="r" style="flex-wrap:wrap;gap:4px;">
+          <input data-in="aceQ" value="${esc(A.q)}" placeholder="Tên bộ hoặc tên món (vd: vo gian, vo tran, dinh quoc)..." style="flex:1;min-width:130px;">
+          <select data-in="aceLoaiBo">
+            <option value=""${A.loaiBo === "" ? " selected" : ""}>Tất cả bộ (HK + BK)</option>
+            <option value="hk"${A.loaiBo === "hk" ? " selected" : ""}>Hoàng Kim (HK / HKMP)</option>
+            <option value="bk"${A.loaiBo === "bk" ? " selected" : ""}>Bạch Kim</option>
+          </select>
+          <select data-in="aceFac">${ACE_PHAI.map(([id, n]) => `<option value="${id}"${A.fac === id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+          <button data-act="aceMyFac" title="Lọc theo phái của nhân vật đang chơi">Phái đang chơi</button>
+          <select data-in="aceHe" title="Ngũ hành">
+            <option value="">Hệ gốc</option>
+            ${HE.map((n, i) => `<option value="${i}"${A.he === String(i) ? " selected" : ""}>${n}</option>`).join("")}
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;white-space:nowrap;"><input type="checkbox" data-in="aceBoChung"${A.boChung ? " checked" : ""}>Gồm bộ chung mọi phái</label>
+          ${dkChk}
+          <button data-act="aceSearch">Tìm</button>
+        </div>`
+      : `<div class="r" style="flex-wrap:wrap;gap:4px;">
+          <input data-in="aceQ" value="${esc(A.q)}" placeholder="Nhập tên hoặc mã vật phẩm (không dấu cũng được)..." style="flex:1;min-width:120px;">
+          <select data-in="aceLoai">${ACE_LOAI.map(([id, n]) => `<option value="${id}"${A.loai === id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+          <select data-in="aceFac">${ACE_PHAI.map(([id, n]) => `<option value="${id}"${A.fac === id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+          <input data-in="aceDong" type="number" min="0" max="6" value="${A.dong}" title="Số dòng (Xanh/Tím)" style="width:44px;">
+          <select data-in="aceHe" title="Ngũ hành">
+            <option value="">Hệ tự động</option>
+            ${HE.map((n, i) => `<option value="${i}"${A.he === String(i) ? " selected" : ""}>${n}</option>`).join("")}
+          </select>
+          <input data-in="aceQty" type="number" min="1" max="9999" value="${A.qty}" title="Số lượng mặc định (1–9999)" style="width:54px;">
+          ${dkChk}
+          <button data-act="aceSearch">Tìm</button>
+        </div>`;
     return `
       <div class="r" style="flex-wrap:wrap;gap:4px;">${ACE_NHOM.map(([k, lb]) => `<button data-act="aceNhom" data-k="${k}" class="${A.nhom === k ? "on" : ""}">${esc(lb)}</button>`).join("")}</div>
-      <div class="r" style="flex-wrap:wrap;gap:4px;">
-        <input data-in="aceQ" value="${esc(A.q)}" placeholder="Nhập tên hoặc mã vật phẩm (không dấu cũng được)..." style="flex:1;min-width:120px;">
-        <select data-in="aceLoai">${ACE_LOAI.map(([id, n]) => `<option value="${id}"${A.loai === id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
-        <select data-in="aceFac">${ACE_PHAI.map(([id, n]) => `<option value="${id}"${A.fac === id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
-        <input data-in="aceDong" type="number" min="0" max="6" value="${A.dong}" title="Số dòng (Xanh/Tím)" style="width:44px;">
-        <select data-in="aceHe" title="Ngũ hành">
-          <option value="">Hệ tự động</option>
-          ${HE.map((n, i) => `<option value="${i}"${A.he === String(i) ? " selected" : ""}>${n}</option>`).join("")}
-        </select>
-        <input data-in="aceQty" type="number" min="1" max="9999" value="${A.qty}" title="Số lượng mặc định (1–9999)" style="width:54px;">
-        <button data-act="aceSearch">Tìm</button>
-      </div>
+      ${controls}
       <div class="r" data-live="acePageInfo" style="font-size:11px;color:#b8a782;">Đang tải danh mục…</div>
-      <div class="dv-list" data-list="aceItems" style="max-height:340px;"></div>
+      <div class="dv-list" data-list="aceItems" style="max-height:360px;"></div>
       <div class="dv-dong" data-ace-dong></div>`;
   }
 
@@ -488,6 +511,11 @@ export class DevTool {
       }
     }
     else if (k === "aceLoai") { this.ace.loai = t.value; this.ace.page = 0; this.aceLoadList(); }
+    else if (k === "aceLoaiBo") { this.ace.loaiBo = t.value; this.ace.page = 0; this.aceLoadList(); }
+    else if (k === "aceBoChung" && changed) { this.ace.boChung = t.checked ? 1 : 0; this.ace.page = 0; this.aceLoadList(); }
+    else if (k === "aceBoDk" && changed) {
+      if (this.api.aceTest) this.api.aceTest("bo-dk", { on: t.checked ? 1 : 0 }).then(() => { if (this.api.refreshWin) this.api.refreshWin(); }).catch((e) => this.api.msg(e.message || "Lỗi"));
+    }
     else if (k === "aceFac") { this.ace.fac = Number(t.value ?? -1); this.ace.page = 0; this.aceLoadList(); }
     else if (k === "aceDong") this.ace.dong = Math.max(0, Math.min(6, +t.value || 0));
     else if (k === "aceHe") this.ace.he = t.value;
@@ -714,6 +742,30 @@ export class DevTool {
         return api.aceTest("tay-tuy", { loai }).then(() => { fixPoints(h); if (api.refresh) api.refresh(); this.refreshLive(); }).catch((e) => api.msg(e.message || "Lỗi tẩy tủy"));
       }
       case "aceNhom": this.ace.nhom = t.dataset.k || "all"; this.ace.page = 0; this.render(); return this.aceLoadList();
+      case "aceMyFac": {
+        if (h.fac == null) return api.msg("Nhân vật chưa vào môn phái");
+        this.ace.fac = Number(h.fac);
+        this.ace.page = 0;
+        this.render();
+        return this.aceLoadList();
+      }
+      case "aceBoToggle": {
+        const sk = t.dataset.sk || "";
+        if (!sk) return;
+        this.ace.boOpen = this.ace.boOpen || {};
+        this.ace.boOpen[sk] = !this.ace.boOpen[sk];
+        return this.fillAceItems();
+      }
+      case "aceGiveSet": {
+        if (!api.aceTest) return;
+        const sk = t.dataset.sk || "", dich = t.dataset.dich || "ruong";
+        return api.aceTest("phat-bo", { sk, dich, he: this.ace.he }).then(() => this.refreshLive()).catch((e) => api.msg(e.message || "Lỗi phát bộ"));
+      }
+      case "aceEquip": {
+        if (!api.aceTest) return;
+        const A = this.ace;
+        return api.aceTest("phat-do", { k: t.dataset.k, nhom: A.nhom, dong: A.dong, he: A.he, n: 1, mac: 1 }).then(() => this.refreshLive()).catch((e) => api.msg(e.message || "Lỗi mặc đồ"));
+      }
       case "aceSearch": this.ace.page = 0; return this.aceLoadList();
       case "acePage": this.ace.page = Math.max(0, Number(t.dataset.p) || 0); return this.aceLoadList();
       case "aceQuick": {
@@ -736,7 +788,9 @@ export class DevTool {
     const A = this.ace;
     this._aceLastQ = A.q;
     try {
-      const r = await this.api.aceTest("danh-muc", { nhom: A.nhom, loai: A.loai, q: A.q, fac: A.fac, page: A.page });
+      const r = A.nhom === "bo"
+        ? await this.api.aceTest("danh-bo", { fac: A.fac, loaiBo: A.loaiBo, chung: A.boChung, q: A.q, page: A.page })
+        : await this.api.aceTest("danh-muc", { nhom: A.nhom, loai: A.loai, q: A.q, fac: A.fac, page: A.page });
       if (r && r.ok) { A.ds = r.ds || []; A.total = r.total || 0; A.loaded = true; }
       this.fillAceItems();
     } catch (e) { this.api.msg("Kho đồ: " + (e.message || "lỗi")); }
@@ -745,11 +799,43 @@ export class DevTool {
     const box = this.el && this.el.querySelector('[data-list="aceItems"]');
     const info = this.el && this.el.querySelector('[data-live="acePageInfo"]');
     if (!box) return;
-    const A = this.ace, maxPage = Math.max(0, Math.ceil(A.total / 40) - 1);
+    const A = this.ace, per = A.nhom === "bo" ? 30 : 40, maxPage = Math.max(0, Math.ceil(A.total / per) - 1);
     if (info) {
-      info.innerHTML = `Tìm thấy <b>${fmt(A.total)}</b> món · Trang ${A.page + 1}/${maxPage + 1}` +
+      info.innerHTML = `Tìm thấy <b>${fmt(A.total)}</b> ${A.nhom === "bo" ? "bộ" : "món"} · Trang ${A.page + 1}/${maxPage + 1}` +
         (A.page > 0 ? ` <button data-act="acePage" data-p="${A.page - 1}">◀</button>` : "") +
         (A.page < maxPage ? ` <button data-act="acePage" data-p="${A.page + 1}">▶</button>` : "");
+    }
+    if (A.nhom === "bo") {
+      const grNhan = (g) => (g === "hkmp" ? "HKMP" : g === "hk" ? "Hoàng Kim" : g === "tuyetdinh" ? "Tuyệt Đỉnh" : "Bạch Kim");
+      box.innerHTML = A.ds.map((s) => {
+        if (!s || !s.sk) return "";
+        const icUrl = s.ic && !s.ic.startsWith("spr:") ? `assets/web/icon/${esc(s.ic)}` : "";
+        const col = s.gr === "tuyetdinh" ? "#ff5a36" : s.gr === "bachkim" ? "#99f6ff" : "#ffd54a";
+        const phaiTxt = s.chung ? "Chung mọi phái" : (s.facs || []).map((f) => ACE_FAC_TEN[f] || `Phái ${f}`).join(", ");
+        const lvTxt = s.lvMin === s.lvMax ? `Lv.${s.lvMin}` : `Lv.${s.lvMin}–${s.lvMax}`;
+        const open = !!(A.boOpen && A.boOpen[s.sk]);
+        const piecesHtml = open
+          ? `<div style="padding:4px 6px 6px 34px;border-top:1px dashed #3d311e;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 8px;font-size:11px;color:#e7dac0;">${(s.items || []).map((it) => `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(it.n)}"><span style="color:#9c8d71;">[${esc(ACE_SLOT_TEN[it.t] || "Đồ")}]</span> ${esc(it.n)}</div>`).join("")}</div>`
+          : "";
+        return `<div style="border-bottom:1px solid #2e2518;background:${open ? "#1f1911" : "transparent"};">
+          <div class="dv-it" style="cursor:default;flex-wrap:wrap;gap:4px;border-bottom:none;">
+            ${icUrl ? `<img loading="lazy" src="${icUrl}" alt="">` : '<img alt="">'}
+            <div style="flex:1;min-width:140px;">
+              <span style="color:${col};font-weight:bold;">${esc(s.ten)}</span>
+              <small>${esc(grNhan(s.gr))} · ${esc(phaiTxt)} · <b>${s.n} món</b> · ${lvTxt}</small>
+            </div>
+            <div style="display:flex;gap:3px;flex-wrap:wrap;flex-shrink:0;">
+              <button data-act="aceBoToggle" data-sk="${esc(s.sk)}"${open ? ' class="on"' : ""}>${open ? "Ẩn món" : "Xem món"}</button>
+              <button data-act="aceGiveSet" data-sk="${esc(s.sk)}" data-dich="ruong" style="background:#26384d;border-color:#5a89bd;color:#d6eaff;">Vào rương</button>
+              <button data-act="aceGiveSet" data-sk="${esc(s.sk)}" data-dich="mac" style="background:#4a3316;border-color:#d4a64a;color:#ffe6a3;">Mặc luôn</button>
+              <button data-act="aceGiveSet" data-sk="${esc(s.sk)}" data-dich="tui">Vào túi</button>
+            </div>
+          </div>
+          ${piecesHtml}
+        </div>`;
+      }).join("") || '<div class="dv-note">Không có bộ đồ nào khớp bộ lọc.</div>';
+      this.veDong("[data-ace-dong]", null, true);
+      return;
     }
     box.innerHTML = A.ds.map((it) => {
       const icUrl = it.ic && !it.ic.startsWith("spr:") ? `assets/web/icon/${esc(it.ic)}` : "";
@@ -757,7 +843,8 @@ export class DevTool {
         : /^(hkmp|hk|an|phiphong|trangsuc|matna|ngua)$/.test(it.gr) ? "#ffd54a"
         : A.nhom === "tim" ? "#d88cff" : "#8fb8ff";
       const canCustom = (A.nhom === "tim" || A.nhom === "xanh" || (A.nhom === "all" && it.gr === "xanh" && !it.k.startsWith("ace:"))) && it.t >= 0 && it.t <= 10;
-      return `<div class="dv-it" style="cursor:default;">${icUrl ? `<img loading="lazy" src="${icUrl}" alt="">` : '<img alt="">'}<div style="flex:1;min-width:0"><span style="color:${col}">${esc(it.n)}</span><small>${esc(it.k)} · Lv.${it.lv}${it.mc ? ` · ${it.mc} dòng` : ""}</small></div><input class="dv-row-qty" type="number" min="1" max="9999" value="${A.qty}" title="Số lượng (1–9999)" style="width:56px;flex-shrink:0;">${canCustom ? `<button data-act="aceDongMo" data-k="${esc(it.k)}"${this.aceDong && this.aceDong.k === it.k ? ' class="on"' : ""}>Tạo dòng…</button>` : ""}<button data-act="aceGive" data-k="${esc(it.k)}">Nhận</button></div>`;
+      const canEquip = it.t != null && it.t >= 0 && it.t <= 15;
+      return `<div class="dv-it" style="cursor:default;">${icUrl ? `<img loading="lazy" src="${icUrl}" alt="">` : '<img alt="">'}<div style="flex:1;min-width:0"><span style="color:${col}">${esc(it.n)}</span><small>${esc(it.k)} · Lv.${it.lv}${it.mc ? ` · ${it.mc} dòng` : ""}</small></div><input class="dv-row-qty" type="number" min="1" max="9999" value="${A.qty}" title="Số lượng (1–9999)" style="width:56px;flex-shrink:0;">${canCustom ? `<button data-act="aceDongMo" data-k="${esc(it.k)}"${this.aceDong && this.aceDong.k === it.k ? ' class="on"' : ""}>Tạo dòng…</button>` : ""}${canEquip ? `<button data-act="aceEquip" data-k="${esc(it.k)}" title="Mặc trực tiếp bỏ qua ĐK" style="flex-shrink:0;">Mặc</button>` : ""}<button data-act="aceGive" data-k="${esc(it.k)}">Nhận</button></div>`;
     }).join("") || '<div class="dv-note">Không có món nào khớp bộ lọc.</div>';
     this.veDong("[data-ace-dong]", this.aceDong, true);
   }

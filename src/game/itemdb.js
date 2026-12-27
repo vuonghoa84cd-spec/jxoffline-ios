@@ -419,6 +419,7 @@ export function giaSua(it, L = { gia: 50, dong: 16 }) {
 // thân pháp: cả dòng xanh của đồ đang mặc (diemCo). Không xét ngũ hành / môn phái (anh 04/11 bỏ giới hạn — mang đồ thoải mái hơn)
 export function canWear(hero, it) {
   if (isPotion(it)) return true;
+  if (hero && hero.ace && hero.ace.gmBoDk) return true;
   const g = ItemDB.base(it.k);
   if ((hero.lvl || 1) < (g.lv || 1) || (g.reborn && ((hero.ace && hero.ace.trungSinh) | 0) < (g.reborn | 0))) return false;
   if (g.sex && g.sex !== hero.sex) return false;
