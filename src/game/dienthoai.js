@@ -71,7 +71,7 @@ const KHUNG = [30, 60, 120, 0], KHUNG_MD = 120; // mặc định 120 FPS mở kh
 const GIUA = new Set(["hoi", "info2", "msgsel", "describe", "soluong", "nhapchu", "datmk", "doimk", "banphim", "money", "trade", "thuong", "loginprize", "giupdohinh", "xephang", "btgkq",
   "dinhgia", "loirao", "tienDo", "bhTao", "bhBoNhiem", "bhDanhHieu", "ldkq", "dnkq", "kham"]); // kham: khung Khảm Nạm Thủy Tinh nhỏ gọn 180x290 — hiện giữa màn hình thay vì ép cạnh Hành trang 606px
 // cửa sổ hiện một mình trong bảng dưới (che cửa sổ đang mở): chọn chân dung — anh 29/10: trước xếp cạnh khung Nhân vật, cả 2 co nhỏ
-const RIENG = new Set(["portrait"]);
+const RIENG = new Set(["portrait", "other", "soido"]);
 const HE = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"], HE_MAU = ["#f3d35b", "#6fd46a", "#5fb8ff", "#ff6a3a", "#c8965a"];
 const BTN = (f, n = 3) => ({ src: A + "ui/hud/btn/" + f + ".png", n }); // nút client: dải n khung (thường / nhấn / rê chuột)
 const IMG = (p) => ({ src: A + p, n: 1 });

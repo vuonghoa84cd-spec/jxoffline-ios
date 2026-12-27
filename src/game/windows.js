@@ -484,6 +484,10 @@ export class GameWindows {
     box.classList.add("jw-list");
     box.innerHTML = rows.map((r) => `<div class="jw-row" style="margin-bottom:${gap}px;color:rgb(${L.msgColor || [255, 255, 255]})"><span>${esc(r.n)}</span><b data-id="${r.id}">-</b></div>`).join("");
     box.onwheel = (e) => { e.preventDefault(); box.scrollTop += Math.sign(e.deltaY) * 18; };
+    const t1 = w.node("txtAttribListTitle1"), t2 = w.node("txtAttribListTitle2");
+    if (t1) Object.assign(t1.style, { left: "12px", width: "170px", textAlign: "left", whiteSpace: "nowrap" });
+    if (t2) Object.assign(t2.style, { left: "auto", right: "12px", width: "122px", textAlign: "right", whiteSpace: "nowrap" });
+    Object.assign(box.style, { left: "7px", width: "300px", boxSizing: "border-box" });
     box.title = "Thuộc tính khác (tính trực tiếp từ Trang bị + Kinh Mạch + Bùa)";
     w.hideItem("AttribListScroll_Btn", true);
   }
@@ -492,6 +496,7 @@ export class GameWindows {
     const w = this.W.get("other"), box = w && w.node("AttribList");
     if (!box) return;
     const B = equipStats(h, !h.rideOff);
+    const O = (B && B.other) || {};
     const st = (world && world.player) || {};
     const valOf = (id) => {
       switch (+id) {
@@ -505,7 +510,7 @@ export class GameWindows {
         case 248: return st.manaRegenPct ?? B.manaRegenPct ?? O[248] ?? 0; // hiệu suất hồi NL %
         case 263: return st.ignoreDef ?? B.ignoreDef ?? 0;         // bỏ qua PT vật lý %
         case 264: return st.boQuaDoc ?? B.boQuaDoc ?? 0;           // bỏ qua phòng độc %
-        case 270: return O[270] || 0;                              // bỏ qua hóa giải %
+        case 270: return st.antiBlock ?? B.antiBlock ?? O[270] ?? 0; // bỏ qua hóa giải %
         case 271: return st.critResist ?? B.critResist ?? O[271] ?? 0; // kháng trọng kích %
         default: return O[+id] || 0;
       }

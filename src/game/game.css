@@ -2591,8 +2591,8 @@ body.dt .poster .pt-goi { font-size: 11px; }
   .jnt-prev-ctrl { flex: 1; min-width: 140px; flex-wrap: wrap; }
   .jnt-xu { width: 100%; text-align: left; font-size: 12px; }
   .xnt-phai { flex: 1 1 auto; min-height: 0; overflow: hidden; }
-  .xnt-lop { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
-  .xnt-lop button { flex: none; white-space: nowrap; }
+  .xnt-lop { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 4px; overflow: visible; padding: 0; }
+  .xnt-lop button { flex: 0 0 auto; white-space: nowrap; padding: 3px 6px; font-size: 11.5px; line-height: 15px; }
   .jnt-list-wrap { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
   .xnt-ds { grid-template-columns: 1fr; min-height: 0; }
   .jnt-list { grid-template-columns: 1fr; }
@@ -2727,6 +2727,14 @@ body.dt .poster .pt-goi { font-size: 11px; }
   .sk12-win { overflow-y: auto; }
   .sk12-body { overflow: visible; }
   .sk12-recipes { max-height: 220px; }
+}
+body.dt:not(.dt-ngang) #jx-nt-modal,
+body.dt:not(.dt-ngang) #xoyo-nt-modal,
+body.dt:not(.dt-ngang) #jx-sk12-modal,
+body.dt:not(.dt-ngang) #bh-modal,
+body.dt:not(.dt-ngang) .xo-root.xo-port {
+  padding-top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 8px);
+  padding-bottom: calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 62px);
 }
 
 /* ---------- iPad (HUD PC 1:1 + cụm nút cảm ứng tắt/bật — src/game/ipad.js) ---------- */
