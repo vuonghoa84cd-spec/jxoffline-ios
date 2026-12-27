@@ -190,7 +190,8 @@ const CHIEU_SACH = new Set(SK.factions.flatMap((f) => Object.values(f.books || {
 //     Skill120Rate). Ủy thác không luyện
 // h.luyen = { mã: độ luyện đã có ở cấp đang có } (máy chủ giữ — api.js GIU); cấp ở h.skills[mã], máy chủ quyết (api.js luuNv lấy bản máy chủ)
 const LK = (() => { try { return doc("assets/data/luyen-ky-nang.json").ky || {}; } catch { return {}; } })();
-const LUYEN = new Set([...CHIEU_SACH].filter((id) => (SK.skills[id] || {}).exp === 1 && LK[id]));
+const KHONG_LUYEN = new Set([712]); // Bế Nguyệt Phất Trần (Nga My 120): tăng bằng điểm, lấy cấp theo chiêu hỗ trợ nhỏ
+const LUYEN = new Set([...CHIEU_SACH].filter((id) => !KHONG_LUYEN.has(+id) && (SK.skills[id] || {}).exp === 1 && LK[id]));
 const laLuyen = (id) => LUYEN.has(+id);
 // chiêu sách (90 / 120 / 150) của từng phái — api.js luuNv bỏ chiêu sách không thuộc phái đang ở (anh 10/11)
 const SACH_PHAI = new Map(SK.factions.map((f) => [f.id, new Set(Object.values(f.books || {}).flat().map(Number))]));
@@ -257,6 +258,8 @@ for (const f of SK.factions || []) {
     if (SK.skills[id]) SK.skills[id].req = 10;
   }
 }
+MOC.set(712, 10);
+if (SK.skills[712]) { SK.skills[712].req = 10; SK.skills[712].exp = 0; }
 // Tự mở toàn bộ kỹ năng 9x (cấp ≥ 10), 120 (cấp ≥ 120) và 150 (cấp ≥ 150) của môn phái ở cấp 1 (luyện quái lên % cấp bình thường)
 function moChieu9x(h) {
   if (!h || h.fac == null) return false;
@@ -897,6 +900,16 @@ function chuan(h) {
   if (h.duaNgua) { delete h.duaNgua; evCleared = true; }
   if (h.dnCho) { delete h.dnCho; evCleared = true; }
   if (h.buff && h.buff.nen) { delete h.buff.nen; evCleared = true; }
+  // Bế Nguyệt Phất Trần (712) không còn là chiêu luyện: xóa tiến độ luyện cũ, kẹp lại cấp nếu vượt quá điểm kỹ năng (không làm mất chiêu khác)
+  if (h.luyen && (712 in h.luyen || "712" in h.luyen)) { delete h.luyen[712]; evCleared = true; }
+  if (h.skills && (h.skills[712] | 0) > 0) {
+    const du = diemDaDung(h) - ((h.lvl || 1) - 1 + Math.max(h.mt | 0, h.kyNangThem | 0));
+    if (du > 0) {
+      const floor = Math.max(1, (h.skMin || {})[712] | 0);
+      h.skills[712] = Math.max(floor, (h.skills[712] | 0) - du);
+      evCleared = true;
+    }
+  }
   const truoc = JSON.stringify([h.bag, h.equip, h.looks, h.uN, h.ruong, h.tienRuong, h.ruongPhu, h.books, h.sachV, h.tuiTM, h.chongV]);
   h.uN = h.uN | 0;
   const seen = new Set(), t0 = Date.now(), moKhoa = []; // moKhoa: tên món khóa có hạn vừa hết giờ (KBH_TAM)

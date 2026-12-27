@@ -483,7 +483,11 @@ export function mergeB(a, b) {
 export function auraGhep(a, alv, sk) {
   const ap = a && alv > 0 && a.lv && a.lv.skill_appendskill; if (!ap) return [];
   const rows = [ap, ...(a.lvGhep || [])].map((g) => g[Math.min(alv, g.length) - 1]).filter((v) => v && v[0] > 0);
-  return rows.map(([id]) => [id, (sk[id] | 0) > 0 ? Math.min((alv + (sk[id] | 0)) >> 1, alv) : 0]).filter(([, lv]) => lv > 0);
+  return rows.map(([id, maxCap]) => {
+    const sub = sk[id] | 0;
+    const cap = maxCap > 0 ? maxCap : alv;
+    return [id, sub > 0 ? Math.min(cap, sub) : 0];
+  }).filter(([, lv]) => lv > 0);
 }
 // chiêu bị động đã học (đúng vũ khí) + bùa đang có + vòng sáng đang bật (kèm các vòng sáng ghép — auraGhep) -> B. Thuộc tính điều khiển
 // chiêu (skill_*, missle_*, addskilldamage…) không phải chỉ số.

@@ -54,11 +54,12 @@ export const LUYEN = new Set();
 // có chiêu hỗ trợ"). Bản 01/11 (anh "côn lôn mới cấp 10 mà mở skill của mấy cấp sau rồi") lấy cấp = mốc T nên mỗi nhóm trễ 1 mốc; lỗi thật lúc đó là
 // Huyền Thiên Vô Cực (nhóm 70 nhưng y/c 1 trong skills.txt) — nay mốc 60 như cả nhóm. Máy chủ cùng luật: may-chu/do.js mocCua
 export const MOC = new Map();
+const KHONG_LUYEN = new Set([712]); // Bế Nguyệt Phất Trần (Nga My 120): tăng bằng điểm, lấy cấp theo chiêu hỗ trợ nhỏ
 export const mocCua = (t) => (+t === 90 ? 10 : +t >= 20 ? +t - 10 : +t);
 export function datLuyen(db, factions) {
   LUYEN.clear(); MOC.clear();
   for (const f of factions || []) {
-    for (const id of Object.values(f.books || {}).flat()) if (db[id] && db[id].exp === 1) LUYEN.add(+id);
+    for (const id of Object.values(f.books || {}).flat()) if (!KHONG_LUYEN.has(+id) && db[id] && db[id].exp === 1) LUYEN.add(+id);
     for (const [t, ids] of Object.entries(f.tiers || {})) for (const id of ids) MOC.set(+id, mocCua(t));
     for (const id of (f.books && f.books[90]) || []) {
       MOC.set(+id, 10);
@@ -67,6 +68,8 @@ export function datLuyen(db, factions) {
     for (const id of (f.books && f.books[120]) || []) MOC.set(+id, 120);
     for (const id of (f.books && f.books[150]) || []) MOC.set(+id, 150);
   }
+  MOC.set(712, 10);
+  if (db[712]) { db[712].req = 10; db[712].exp = 0; }
 }
 
 // điểm đã cộng + chưa cộng (nhân vật tạo trước M2 / tăng cấp bằng công cụ thử: bù đủ 5 điểm mỗi cấp đã qua)

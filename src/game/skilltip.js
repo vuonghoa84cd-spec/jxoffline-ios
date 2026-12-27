@@ -119,7 +119,16 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
       // chiêu ghép (Nga My 120 Bế Nguyệt Phất Trần: 5 dòng "Gồm kỹ năng" — gói giữ dòng 2 trở đi ở lvGhep). Câu client "đẳng cấp cao nhất: cấp
       // #d3" mà số thứ 3 của script luôn 0 -> in "cấp 0"; engine chạy chiêu ghép ở min((cấp chiêu + cấp đã học) / 2, cấp chiêu) -> cao nhất =
       // cấp chiêu này (L)
-      if (k === "skill_appendskill") { for (const v of [p, ...(sk.lvGhep || []).map((g) => g[L - 1])]) if (!zero(v)) dst.push(fill(T.magic[k], [v[0], v[1], L])); return; }
+      if (k === "skill_appendskill") {
+        for (const v of [p, ...(sk.lvGhep || []).map((g) => g[L - 1])]) {
+          if (zero(v)) continue;
+          const cap = v[1] > 0 ? v[1] : L;
+          const sub = opt.heroSkills ? (opt.heroSkills[v[0]] | 0) : null;
+          const run = sub != null ? Math.min(cap, sub) : null;
+          dst.push(fill(T.magic[k], [v[0], v[1], cap]) + (sub != null ? (run > 0 ? ` (đang lấy cấp ${run})` : " (chưa học)") : ""));
+        }
+        return;
+      }
       if (T.magic[k]) dst.push(fill(T.magic[k], p));
     };
     if (!layer) for (const k of G1) if (keys.includes(k)) one(k, g1);
@@ -187,7 +196,7 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
   }
   // "Mức độ luyện" theo cột IsExpSkill (ảnh game thật 24/10: 1370 có dòng này dù không có skill_skillexp_v). Chiêu luyện (anh 29/10 — opt.luyen =
   // { exp, can }): như engine KSkill 当前熟练度 = độ luyện đã có / độ luyện cần ở cấp đang có; chiêu khác 0%
-  if ((s.exp ?? !!(s.lv && s.lv.skill_skillexp_v)) && lv > 0) {
+  if (id !== 712 && (s.exp ?? !!(s.lv && s.lv.skill_skillexp_v)) && lv > 0) {
     const maxLv = s.max || 20, lvGoc = opt.lvGoc ?? lv;
     let pct = 0;
     if (opt.luyen) {

@@ -895,6 +895,11 @@ export class DienThoai {
     const H = this.H;
     this._chu(".dt-bd span", H.mm.querySelector(".jx-mm-name").textContent);
     this._chu(".dt-bd em", H.mm.querySelector(".jx-mm-pos").textContent);
+    const bdEl = this.el.querySelector(".dt-bd");
+    if (bdEl) {
+      const wBd = Math.max(168, Math.min(220, Math.round(bdEl.offsetWidth || 0)));
+      if (wBd && this.sig.bdw !== wBd) { this.sig.bdw = wBd; document.body.style.setProperty("--dt-bdw", wBd + "px"); }
+    }
     // FPS + độ trễ tới máy chủ dưới thanh nhân vật (anh 30/10 lần 2 "thêm text tốc độ mạng và fps của game dưới thanh nhân vật để người chơi theo
     // dõi"): mỗi nửa giây; ô riêng cùng 1 hàng dưới chân dung (anh 31/10 "tách thành 2 cái khác nhau đặt ngay" — ảnh mũi tên chỗ dưới ô cấp —
     // rồi "vẫn tách nhưng nằm chung hàng ngang", thêm số người trực tuyến: Net.online của nhịp gửi máy chủ, như "Trực tuyến:" của máy tính);
