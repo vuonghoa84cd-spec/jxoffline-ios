@@ -239,7 +239,8 @@ export function itemTipHtml(T, it, hero, opt = {}) {
     line("");
     line(span(`Trang bị bộ (${nMac}/${su.items.length} món)`, "#ffd54a"));
     for (const mi of su.items) {
-      line(span(`  ${mi.n}`, mac.has(mi.k) || macT.has(mi.t) ? "#4eff4e" : "#888888"));
+      const worn = mi.t === 3 ? mac.has(mi.k) : (mac.has(mi.k) || macT.has(mi.t));
+      line(span(`  ${mi.n}`, worn ? "#4eff4e" : "#888888"));
     }
     line(
       span(`Kích ẩn: `, "#cbb892") +

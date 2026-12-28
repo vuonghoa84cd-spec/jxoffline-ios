@@ -501,13 +501,13 @@ function coKichToanThan(h) {
     if (x.gr === "tuyetdinh") return true;
     if (x.suiteKey) {
       if (!bySuite.has(x.suiteKey)) bySuite.set(x.suiteKey, new Set());
-      bySuite.get(x.suiteKey).add(x.t);
+      bySuite.get(x.suiteKey).add(e.k);
     }
   }
-  for (const [sk, setT] of bySuite.entries()) {
+  for (const [sk, setK] of bySuite.entries()) {
     const su = ACE_ITEMS.suites && ACE_ITEMS.suites[sk];
     const act = (su && su.act) || 5;
-    if (setT.size >= act) return true;
+    if (setK.size >= act) return true;
   }
   return false;
 }
@@ -522,13 +522,13 @@ function soKich(h, slot, it, toanThan = null) {
     const su = ACE_ITEMS.suites && ACE_ITEMS.suites[x.suiteKey];
     const act = (su && su.act) || 5;
     const m2 = act >= 6 ? 4 : Math.min(3, act);
-    const macT = new Set();
+    const macK = new Set();
     for (const e of Object.values(h.equip || {})) {
       if (!e || !e.k || e.ben === 0) continue;
       const ex = BY.get(e.k);
-      if (ex && ex.suiteKey === x.suiteKey) macT.add(ex.t);
+      if (ex && ex.suiteKey === x.suiteKey) macK.add(e.k);
     }
-    const n = macT.size;
+    const n = macK.size;
     if (n >= act) return 3;
     if (n >= m2) return 2;
     if (n >= 2) return 1;

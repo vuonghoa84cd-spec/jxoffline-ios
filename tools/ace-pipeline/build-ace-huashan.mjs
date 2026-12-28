@@ -402,11 +402,11 @@ const HS_META = {
   1354: { n: "Hi Di Kiếm Pháp", prop: "Hỗ trợ bị động", desc: "Kiếm pháp thượng thừa Hoa Sơn, tăng mạnh ngoại công vật lý." },
   1355: { n: "Thiên Thân Đảo Huyền", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 50 Kiếm Tông Hoa Sơn, gọi 4 đạo kiếm ảnh xoay quanh tấn công mục tiêu." },
   1358: { n: "Huyễn Nhãn Vân Yên", prop: "Hỗ trợ bị động", desc: "Trấn phái tâm pháp Hoa Sơn, tăng băng sát ngoại/nội công, sinh lực tối đa và tốc độ di chuyển." },
-  1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng liên hoàn 3 đợt kiếm khí tam sắc (lam – lục – ngọc), mỗi đợt 6 đạo kiếm xuyên thấu diện rộng." },
-  1363: { n: "Thái Nhạc Tam Thanh Phong", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 90 Kiếm Tông Hoa Sơn, phóng tam tiên kiếm khí băng sát + chí mạng. Từ cấp 11 kích hoạt tầng 2 Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm: khi bị công kích có tỉ lệ tự động phản kích bằng Thái Nhạc Tam Thanh Phong kèm tăng sát thương vật lý và chí mạng." },
+  1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng liên hoàn 3 đợt kiếm khí tam sắc (lam – lục – ngọc), mỗi đợt 3 đạo kiếm sát nhau nối đuôi liên hoàn." },
+  1363: { n: "Thái Nhạc Tam Thanh Phong", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 90 Kiếm Tông Hoa Sơn, phóng tam tiên kiếm khí băng sát + chí mạng. Từ cấp 11 kích hoạt tầng 2 Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm: khi đánh Thái Nhạc Tam Thanh Phong hoặc bị công kích có tỉ lệ phóng 5 đạo kiếm xuyên thấu liên hoàn kèm tăng sát thương vật lý và chí mạng." },
   1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm", prop: "Tầng 2 — Tự động phản kích", desc: "Tầng 2 Thái Nhạc Tam Thanh Phong." },
   1365: { n: "Tử Hà Kiếm Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tự động hộ thể hồi phục sinh lực khi nguy cấp." },
-  1368: { n: "Độc Cô Cửu Kiếm", prop: "Công kích ngoại công", desc: "Tuyệt học cấp 150 Kiếm Tông Hoa Sơn, 9 đường kiếm ý gây sát thương chí tử cực đại. Từ cấp 11 kích hoạt tầng 2 Cửu Kiếm Hợp Nhất: khi xuất chiêu tấn công có tỉ lệ tự động tung thêm Độc Cô Cửu Kiếm kèm tăng tốc độ đánh và chí tử." },
+  1368: { n: "Độc Cô Cửu Kiếm", prop: "Công kích ngoại công", desc: "Tuyệt học cấp 150 Kiếm Tông Hoa Sơn, 9 đường kiếm ý gây sát thương chí tử cực đại. Từ cấp 11 kích hoạt tầng 2 Cửu Kiếm Hợp Nhất: khi đánh Độc Cô Cửu Kiếm có tỉ lệ triệu hồi 9 kiếm hội tụ đâm xuyên tâm mục tiêu bùng nổ kiếm khí kèm tăng tốc độ đánh và chí tử." },
   1369: { n: "Cửu Kiếm Hợp Nhất", prop: "Tầng 2 — Tự động xuất chiêu", desc: "Tầng 2 Độc Cô Cửu Kiếm." },
   1370: { n: "Hạo Nhiên Chi Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tăng tỷ lệ hóa giải sát thương (đỡ đòn) khi chiến đấu." },
   // Khí Tông (Nội công — Kiếm)
@@ -642,6 +642,31 @@ if (vc.mi[414]) { vc.mi[414].colVanish = 0; vc.mi[414].life = 32; vc.mi[414].dmg
 for (const mid of [415, 416, 417]) {
   if (vc.mi[mid]) { vc.mi[mid].colVanish = 0; vc.mi[mid].dmgInt = 10; vc.mi[mid].range = 0; vc.mi[mid].colR = 1; }
 }
+// Dedicated piercing tier-2 missiles (colVanish: 0 so procs always render & strike cleanly)
+if (vc.mi[418]) {
+  vc.mi[430] = {
+    ...structuredClone(vc.mi[418]),
+    n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm",
+    move: 1,
+    colVanish: 0,
+    range: 1,
+    dmgR: 2,
+    dmgInt: 8,
+    life: 22,
+    speed: 32,
+  };
+  vc.mi[431] = {
+    ...structuredClone(vc.mi[418]),
+    n: "Cửu Kiếm Hợp Nhất",
+    move: 1,
+    colVanish: 0,
+    range: 1,
+    dmgR: 2,
+    dmgInt: 12,
+    life: 12,
+    speed: 20,
+  };
+}
 if (vc.mi[421]) { vc.mi[421].life = 54; vc.mi[421].dmgInt = 9; vc.mi[421].dmgR = 5; vc.mi[421].colR = 5; vc.mi[421].range = 1; vc.mi[421].colVanish = 0; } // Long Huyền: 3s AoE
 if (vc.mi[423]) { vc.mi[423].life = 54; vc.mi[423].dmgInt = 9; vc.mi[423].dmgR = 5; vc.mi[423].colR = 5; vc.mi[423].range = 1; vc.mi[423].colVanish = 0; } // Ma Vân: 3s AoE
 for (const mid of [420, 422, 424]) {
@@ -736,12 +761,18 @@ for (const id of ALL_HS_IDS) {
     delete lv.skill_showevent;
     delete lv.skill_startevent;
     delete lv.skill_eventskilllevel;
-    lv.autoreplyskill = Array.from({ length: evalMax }, (_, idx) => {
+    lv.physicsenhance_p = evalAttrLevels([[[1, 40], [15, 160], [20, 420], [26, 580], [32, 620]]], evalMax);
+    lv.colddamage_v = evalAttrLevels([[[1, 15], [20, 55], [26, 80], [32, 100]], [[1, 0], [2, 0]], [[1, 15], [20, 55], [26, 80], [32, 100]]], evalMax);
+    lv.seriesdamage_p = evalAttrLevels([[[1, 10], [20, 50], [26, 60]]], evalMax);
+    lv.deadlystrike_p = evalAttrLevels([[[1, 5], [20, 15], [26, 20]]], evalMax);
+    const mkProc1364 = Array.from({ length: evalMax }, (_, idx) => {
       const L = idx + 1;
-      const cd = L >= 26 ? 72 : 90;
+      const cd = L >= 26 ? 45 : 54;
       const rate = Math.min(40, L <= 20 ? 10 + L : 30 + Math.floor(((L - 20) * 5) / 6));
-      return [1363 * 256 + L, -1, cd * 256 + rate];
+      return [1364 * 256 + L, -1, cd * 256 + rate];
     });
+    lv.autoattackskill = mkProc1364;
+    lv.autoreplyskill = mkProc1364;
     lv.addphysicsdamage_p = evalAttrLevels([[[1, 15], [20, 55], [26, 70]], [[1, 180], [26, 180]]], evalMax);
     lv.deadlystrikeenhance_p = evalAttrLevels([[[1, 5], [20, 15], [26, 20]], [[1, 180], [26, 180]]], evalMax);
   }
@@ -758,11 +789,15 @@ for (const id of ALL_HS_IDS) {
     delete lv.skill_showevent;
     delete lv.skill_startevent;
     delete lv.skill_eventskilllevel;
+    lv.physicsenhance_p = evalAttrLevels([[[1, 20], [15, 90], [20, 140], [26, 260], [32, 320]]], evalMax);
+    lv.colddamage_v = evalAttrLevels([[[1, 20], [20, 95], [26, 170], [32, 210]], [[1, 0], [2, 0]], [[1, 20], [20, 95], [26, 170], [32, 210]]], evalMax);
+    lv.seriesdamage_p = evalAttrLevels([[[1, 15], [20, 70], [26, 85]]], evalMax);
+    lv.deadlystrike_p = evalAttrLevels([[[1, 12], [20, 45], [26, 60], [32, 70]]], evalMax);
     lv.autoattackskill = Array.from({ length: evalMax }, (_, idx) => {
       const L = idx + 1;
-      const cd = L >= 26 ? 72 : 90;
+      const cd = L >= 26 ? 45 : 54;
       const rate = Math.min(40, L <= 20 ? 10 + L : 30 + Math.floor(((L - 20) * 5) / 6));
-      return [1368 * 256 + L, -1, cd * 256 + rate];
+      return [1369 * 256 + L, -1, cd * 256 + rate];
     });
     lv.attackspeed_v = evalAttrLevels([[[1, 6], [20, 22], [26, 28]], [[1, 180], [26, 180]]], evalMax);
     lv.fatallystrike_p = evalAttrLevels([[[1, 5], [20, 18], [26, 24]], [[1, 180], [26, 180]]], evalMax);
@@ -818,7 +853,7 @@ for (const id of ALL_HS_IDS) {
   let vanId = num("VanishedSkillId", 0);
   let childId = num("ChildSkillId", 0);
   const series = id === 1358 || style === 3 ? -1 : 2;
-  const radius = Math.max(0, num("AttackRadius", style === 0 ? 400 : 0));
+  let radius = Math.max(0, num("AttackRadius", style === 0 ? 400 : 0));
   let numMis = Math.max(0, num("ChildSkillNum", style === 0 ? 1 : 0));
   let form = num("MisslesForm", style === 3 ? 7 : 1);
   let p1 = num("Param1", 0), p2 = num("Param2", 0);
@@ -828,25 +863,26 @@ for (const id of ALL_HS_IDS) {
   let evDelay = 0;
   let tpc = num("TimePerCast", 0);
   let lr = num("LRSkill", style === 3 ? 3 : 0);
+  let phys = num("IsPhysical", 0);
 
   // Per-skill clean routing, forms & event chains
   if (id === 1351) { startId = 0; p1 = 18; p2 = 0; }
   if (id === 1355) { startId = 0; form = 3; numMis = 4; p1 = 1; p2 = 36; }
-  if (id === 1360) { startId = 1361; form = 0; numMis = 6; p1 = 22; p2 = 0; gen = 5; genData = 2; evDelay = 5; childId = 415; }
-  if (id === 1361) { startId = 1362; form = 0; numMis = 6; p1 = 22; p2 = 0; gen = 5; genData = 2; wait = 3; evDelay = 5; childId = 416; }
-  if (id === 1362) { startId = 0; form = 0; numMis = 6; p1 = 22; p2 = 0; gen = 5; genData = 2; wait = 6; childId = 417; }
+  if (id === 1360) { startId = 1361; form = 0; numMis = 3; p1 = 16; p2 = 0; gen = 0; genData = 0; evDelay = 3; childId = 415; }
+  if (id === 1361) { startId = 1362; form = 0; numMis = 3; p1 = 16; p2 = 0; gen = 0; genData = 0; wait = 0; evDelay = 3; childId = 416; }
+  if (id === 1362) { startId = 0; form = 0; numMis = 3; p1 = 16; p2 = 0; gen = 0; genData = 0; wait = 0; childId = 417; }
   if (id === 1363) { startId = 1364; }
-  if (id === 1364) { startId = 0; lr = 2; }
+  if (id === 1364) { style = 0; startId = 0; childId = 430; form = 2; numMis = 5; p1 = 10; p2 = 0; gen = 2; genData = 2; lr = 0; radius = 480; phys = 1; }
   if (id === 1366) { childId = 0; startId = 0; }
   if (id === 1368) { startId = 1369; }
-  if (id === 1369) { startId = 0; lr = 2; }
+  if (id === 1369) { style = 0; startId = 0; childId = 431; form = 3; numMis = 9; p1 = 1; p2 = 110; gen = 0; genData = 0; lr = 0; radius = 480; phys = 1; }
   if (id === 1370) { lr = 3; }
   if (id === 1376) { startId = 0; vanId = 1412; form = 6; numMis = 1; childId = 421; }
   if (id === 1380) { startId = 0; vanId = 1413; form = 6; numMis = 1; childId = 423; tpc = 18; }
   if (id === 1384) { startId = 0; vanId = 1413; form = 6; numMis = 1; childId = 425; tpc = 18; }
   if ([1411, 1412, 1413].includes(id)) { form = 6; numMis = 1; }
 
-  const isSelfBuff = [1364, 1366, 1369].includes(id);
+  const isSelfBuff = [1366].includes(id);
   const tgt = {
     only: num("TargetOnly", 0),
     enemy: isSelfBuff ? 0 : (style === 0 ? 1 : num("TargetEnemy", 0)),
@@ -867,7 +903,7 @@ for (const id of ALL_HS_IDS) {
     eqt,
     horse: num("HorseLimit", 0),
     melee: num("IsMelee", 0),
-    phys: num("IsPhysical", 0),
+    phys,
     aura: 0,
     radius,
     anim: num("CharAnimId", style === 3 ? 14 : 10),
@@ -899,7 +935,7 @@ for (const id of ALL_HS_IDS) {
   if (colId && HS_META[colId]) ev.collide = colId;
   if (vanId && HS_META[vanId]) ev.vanish = vanId;
   let mis = 0, kid = 0;
-  if (style === 0 && childId) { mis = childId; compileMissile(mis, false); }
+  if (style === 0 && childId) { mis = childId; if (mis !== 430 && mis !== 431) compileMissile(mis, false); }
   else if (childId && style !== 3 && !isSelfBuff) { kid = childId; }
   const pre = ensureSpr(str("PreCastSpr"));
   vc.sk[id] = {
@@ -929,7 +965,7 @@ for (const id of ALL_HS_IDS) {
     doHurt: num("DoHurt", 0),
     p: [p1, p2],
     tgt,
-    phys: num("IsPhysical", 0),
+    phys,
     series,
     pre: pre || null,
     snd: [null, null],

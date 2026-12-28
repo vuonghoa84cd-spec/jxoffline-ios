@@ -777,8 +777,11 @@ export function installVoCong(World) {
       // đọc thành "cấp 1" nên bẫy Đường Môn, Thiên La Địa Võng, Tứ Tượng Đồng Quy… nổ theo ở cấp 1 (anh báo bẫy độc sai sát thương 26/10)
       const s = this.skDef(id), A = lvAttrs(s, lv), evLv = (A.skill_eventskilllevel && A.skill_eventskilllevel[0]) || lv, st = this.evOf(id, lv, "start");
       if (st) {
-        if (k.evDelay > 0) this.later(k.evDelay * TICK, () => this.fire(st, evLv, { ...sub, x: goc.x, y: goc.y }));
-        else this.fire(st, evLv, sub);
+        const es = this.skDef(st), eA = es ? lvAttrs(es, evLv) : null;
+        if (!eA || (!eA.autoattackskill && !eA.autoreplyskill)) {
+          if (k.evDelay > 0) this.later(k.evDelay * TICK, () => this.fire(st, evLv, { ...sub, x: goc.x, y: goc.y }));
+          else this.fire(st, evLv, sub);
+        }
       }
     },
     // chiêu sự kiện (start / collide / vanish) của chiêu id ở cấp lv: engine KSkill::LoadSkillLevelData — dòng skill_<loại>event của dữ
@@ -1117,11 +1120,12 @@ export function installVoCong(World) {
       if (LUYEN.has(+m.src.root) && this.luyenDem && !(e.dummy && !e.coc)) this.luyenDem.set(+m.src.root, (this.luyenDem.get(+m.src.root) || 0) + 1);
       if (!e.alive) return;
       // chiêu 120 tự phát khi đòn có độc / lửa (engine KNpc::ReceiveDamage autoattackskill — Ngũ Độc Hấp Tinh Yểm, Cái Bang Hỗn Thiên Khí Công)
-      // + Hoa Sơn 1368 (tầng 2: 1369 Cửu Kiếm Hợp Nhất): tự phát Độc Cô Cửu Kiếm trên mọi đòn đánh; bỏ qua đạn tự phát (isAuto) để tránh lặp vô hạn
+      // + tầng 2 theo đúng chiêu gốc (srcRoot — vd Hoa Sơn 1363 → 1364, 1368 → 1369); bỏ qua đạn tự phát (isAuto) để tránh lặp vô hạn
       if (!m.src.isAuto) {
+        const root = +m.src.root || 0;
         const hasElem = !!(A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0);
-        if (hasElem) this.trigAuto("autoattackskill", e);
-        else if (this.skLv(1368) > 0 || p.buffs.has(1369)) this.trigAuto("autoattackskill", e, this.skLv(1368) > 0 ? 1368 : 1369);
+        if (hasElem) this.trigAuto("autoattackskill", e, 0, root);
+        else if (root && this.skLv(root) > 0 && this.evOf(root, this.skLv(root), "start")) this.trigAuto("autoattackskill", e, root, root);
       }
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
       this.p5TrangThai(e);
@@ -1211,7 +1215,7 @@ export function installVoCong(World) {
     // Dòng autoattackskill / autoreplyskill / autorescueskill của chiêu đã học (bị động, hoặc bùa đang bật) = [(mã << 8) + cấp, −1, (vòng hồi
     // << 8) + tỉ lệ %]: đủ tỉ lệ và hết hồi thì tự ra chiêu mã đó. Engine (KNpc::ReceiveDamage): autoreply khi bị địch đánh, autoattack khi đòn
     // của mình có độc / lửa, autorescue khi sinh lực < 25 % (bản máy chủ này để trống lời gọi — làm theo mô tả của chiêu)
-    trigAuto(key, e, onlySid = 0) {
+    trigAuto(key, e, onlySid = 0, srcRoot = 0) {
       const p = this.player, cd = (p.trigCd = p.trigCd || {});
       for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) { // + cấp Báo Đáp Ân Sư (anh 16/11)
         if (onlySid && +sid !== onlySid) continue;
@@ -1228,7 +1232,9 @@ export function installVoCong(World) {
             }
           }
         }
-        // nhánh 2: tầng 2 tự phát trên chiêu chủ động đã học (vd Hoa Sơn 1363 → 1364 phản kích, 1368 → 1369 tự xuất chiêu từ cấp 11+)
+        // nhánh 2: tầng 2 tự phát trên chiêu chủ động đã học (vd Hoa Sơn 1363 → 1364 phản kích/xuất chiêu, 1368 → 1369 tự xuất chiêu từ cấp 11+)
+        // autoattackskill chỉ được kích từ ĐÚNG chiêu gốc (srcRoot) — tránh chiêu khác (1360, 1363...) nổ nhầm tầng 2 của 1368
+        if (key === "autoattackskill" && +sid !== +srcRoot) continue;
         const st = this.evOf(+sid, lv, "start");
         if (!st) continue;
         const es = this.skDef(st); if (!es) continue;
@@ -1240,6 +1246,9 @@ export function installVoCong(World) {
         const id = (ea[0] >> 8) & 0xffff, tl = (ea[0] & 0xff) || evLv;
         this.buffOn(st, evLv);
         this.text(p, es.n, +st === 1369 ? "#ffd54a" : "#7fe7ff");
+        const ek = this.P.vc && this.P.vc.sk(st);
+        if (ek && ek.pre) this.vfxAt(ek.pre, null, p, 0);
+        if (+st === 1369 && e) this.later(5 * TICK, () => this.vfxAt("37abec4d33", { n: 27, interval: 1 }, e, 18));
         this.trigCast(id, tl, e, true);
       }
     },

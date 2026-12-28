@@ -301,7 +301,7 @@ export function demBo(hero, suiteKey) {
     const x = ItemDB.item(it.k);
     if (x && x.suiteKey === suiteKey) { mac.add(it.k); macT.add(x.t); }
   }
-  return { n: macT.size, mac, macT };
+  return { n: mac.size, mac, macT };
 }
 
 const ALWAYS_ACTIVE_SLOTS = new Set(["Horse", "Mask", "Mantle", "Signet", "Shipin"]);
@@ -334,14 +334,14 @@ export function coKichToanThan(hero) {
     if (x.gr === "tuyetdinh") { val = true; break; }
     if (x.suiteKey) {
       if (!bySuite.has(x.suiteKey)) bySuite.set(x.suiteKey, new Set());
-      bySuite.get(x.suiteKey).add(x.t);
+      bySuite.get(x.suiteKey).add(it.k);
     }
   }
   if (!val) {
-    for (const [sk, setT] of bySuite.entries()) {
+    for (const [sk, setK] of bySuite.entries()) {
       const su = ItemDB.ace && ItemDB.ace.suites && ItemDB.ace.suites[sk];
       const act = (su && su.act) || 5;
-      if (setT.size >= act) { val = true; break; }
+      if (setK.size >= act) { val = true; break; }
     }
   }
   _kichCache.set(hero, { sig, val });

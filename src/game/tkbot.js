@@ -1131,11 +1131,12 @@ export function installTkBot(World) {
       if (!a && !r.miss && !r.none && r.v > 0 && !this.tkAnToan(e, e.tkPhe) && !this.tkAnToan(this.player, this.tk.phe)) this.hutChieu(s, A, e.tkq ? r.v : nhanHs({ ...r }, this.tk).v);
       if (r.miss || !e.alive) return;
       // chiêu 120 tự phát khi đòn của mình có độc / lửa (Ngũ Độc Hấp Tinh Yểm… — anh 12/11: trong Tống Kim trước không bao giờ phát; như misHit đánh quái)
-      // + Hoa Sơn 1368 tầng 2 (1369 Cửu Kiếm Hợp Nhất); bỏ qua đạn tự phát (isAuto) để tránh lặp vô hạn
+      // + tầng 2 theo đúng chiêu gốc (srcRoot — vd Hoa Sơn 1363 → 1364, 1368 → 1369); bỏ qua đạn tự phát (isAuto) để tránh lặp vô hạn
       if (!a && !m.src.isAuto) {
+        const root = +m.src.root || 0;
         const hasElem = !!(A.poisondamage_v || A.firedamage_v || ((s.phys ? this.player.elem : this.player.elemMagic) || {}).fire > 0);
-        if (hasElem) this.trigAuto("autoattackskill", e);
-        else if (this.skLv(1368) > 0) this.trigAuto("autoattackskill", e, 1368);
+        if (hasElem) this.trigAuto("autoattackskill", e, 0, root);
+        else if (root && this.skLv(root) > 0 && this.evOf(root, this.skLv(root), "start")) this.trigAuto("autoattackskill", e, root, root);
       }
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
       if (r.cold > 0) tinh(() => this.slowMob(e, this.quaiVC ? this.khungCham(A) : null));
@@ -1297,11 +1298,12 @@ export function installTkBot(World) {
       if (!co && A.poison2decmana_p) { hien("hienMatNoi", Math.max(1, A.poison2decmana_p[1] || 54) * TICK); this.text(e, String(s.n || "Hấp Tinh Yểm").split("_")[0].trim(), "#c58cff"); }
       if (T.danhNguoi) T.danhNguoi(e.tkn, { v, crit: r.crit }, "", Object.keys(st).length ? st : null);
       // chiêu 120 tự phát khi đòn có độc / lửa (Hấp Tinh Yểm — trước không bao giờ phát lên người trong Tống Kim)
-      // + Hoa Sơn 1368 tầng 2 (1369 Cửu Kiếm Hợp Nhất); bỏ qua đạn tự phát (isAuto) để tránh lặp vô hạn
+      // + tầng 2 theo đúng chiêu gốc (srcRoot — vd Hoa Sơn 1363 → 1364, 1368 → 1369); bỏ qua đạn tự phát (isAuto) để tránh lặp vô hạn
       if (co && !m.src.isAuto) {
+        const root = +m.src.root || 0;
         const hasElem = !!(A.poisondamage_v || A.firedamage_v || ((s.phys ? this.player.elem : this.player.elemMagic) || {}).fire > 0);
-        if (hasElem) this.trigAuto("autoattackskill", e);
-        else if (this.skLv(1368) > 0) this.trigAuto("autoattackskill", e, 1368);
+        if (hasElem) this.trigAuto("autoattackskill", e, 0, root);
+        else if (root && this.skLv(root) > 0 && this.evOf(root, this.skLv(root), "start")) this.trigAuto("autoattackskill", e, root, root);
       }
       return v;
     },

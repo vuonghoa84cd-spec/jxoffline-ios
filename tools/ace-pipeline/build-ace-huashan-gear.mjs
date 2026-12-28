@@ -518,8 +518,8 @@ for (const [sid, r0, rN, , xhHelm, xhArmor, xhWpn] of CANONICAL_SUITES) {
   }
 
   // Write full 10/10 suite lists (both Thượng Giới & Hạ Giới rings included!)
-  ace.suites[gSuiteKey] = { id: sid, act: 10, items: gSuiteItems };
-  ace.suites[pSuiteKey] = { id: sid, act: 10, items: pSuiteItems };
+  ace.suites[gSuiteKey] = { id: sid, act: 7, items: gSuiteItems };
+  ace.suites[pSuiteKey] = { id: sid, act: 7, items: pSuiteItems };
 }
 
 ace.catalog.hkmp = [...hkmpSet];
