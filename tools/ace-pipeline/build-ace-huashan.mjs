@@ -403,11 +403,11 @@ const HS_META = {
   1355: { n: "Thiên Thân Đảo Huyền", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 50 Kiếm Tông Hoa Sơn, gọi 4 đạo kiếm ảnh xoay quanh tấn công mục tiêu." },
   1358: { n: "Huyễn Nhãn Vân Yên", prop: "Hỗ trợ bị động", desc: "Trấn phái tâm pháp Hoa Sơn, tăng băng sát ngoại/nội công, sinh lực tối đa và tốc độ di chuyển." },
   1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng liên hoàn 3 đợt kiếm khí tam sắc (lam – lục – ngọc), mỗi đợt 6 đạo kiếm xuyên thấu diện rộng." },
-  1363: { n: "Thái Nhạc Tam Thanh Phong", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 90 Kiếm Tông Hoa Sơn, liên hoàn tam tiên kiếm khí sát thương băng + chí mạng cực mạnh." },
-  1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm", prop: "Hỗ trợ chủ động", desc: "Tâm pháp cấp 90 Kiếm Tông Hoa Sơn (nội bộ)." },
+  1363: { n: "Thái Nhạc Tam Thanh Phong", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 90 Kiếm Tông Hoa Sơn, phóng tam tiên kiếm khí băng sát + chí mạng. Từ cấp 11 kích hoạt tầng 2 Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm: khi bị công kích có tỉ lệ tự động phản kích bằng Thái Nhạc Tam Thanh Phong kèm tăng sát thương vật lý và chí mạng." },
+  1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm", prop: "Tầng 2 — Tự động phản kích", desc: "Tầng 2 Thái Nhạc Tam Thanh Phong." },
   1365: { n: "Tử Hà Kiếm Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tự động hộ thể hồi phục sinh lực khi nguy cấp." },
-  1368: { n: "Độc Cô Cửu Kiếm", prop: "Công kích ngoại công", desc: "Tuyệt học cấp 150 Kiếm Tông Hoa Sơn, 9 đường kiếm ý hợp nhất (Cửu Kiếm Hợp Nhất), gây sát thương chí tử cực đại." },
-  1369: { n: "Cửu Kiếm Hợp Nhất", prop: "Hỗ trợ chủ động", desc: "Tâm pháp cấp 150 Kiếm Tông Hoa Sơn (nội bộ)." },
+  1368: { n: "Độc Cô Cửu Kiếm", prop: "Công kích ngoại công", desc: "Tuyệt học cấp 150 Kiếm Tông Hoa Sơn, 9 đường kiếm ý gây sát thương chí tử cực đại. Từ cấp 11 kích hoạt tầng 2 Cửu Kiếm Hợp Nhất: khi xuất chiêu tấn công có tỉ lệ tự động tung thêm Độc Cô Cửu Kiếm kèm tăng tốc độ đánh và chí tử." },
+  1369: { n: "Cửu Kiếm Hợp Nhất", prop: "Tầng 2 — Tự động xuất chiêu", desc: "Tầng 2 Độc Cô Cửu Kiếm." },
   1370: { n: "Hạo Nhiên Chi Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tăng tỷ lệ hóa giải sát thương (đỡ đòn) khi chiến đấu." },
   // Khí Tông (Nội công — Kiếm)
   1372: { n: "Thanh Vân Tống Sảng", prop: "Công kích nội công", desc: "Chiêu thức nhập môn Khí Tông Hoa Sơn, phóng kiếm khí băng hàn nội công." },
@@ -725,33 +725,47 @@ for (const id of ALL_HS_IDS) {
   }
   if (id === 1363) {
     lv.skill_cost_v = evalAttrLevels([[[1, 30], [20, 55], [26, 62]]], evalMax);
+    lv.skill_eventskilllevel = Array.from({ length: evalMax }, (_, i) => [i + 1, 0, 0]);
+    lv.skill_startevent = Array.from({ length: evalMax }, (_, i) => [i + 1 >= 11 ? 1 : 0, 0, 1364]);
+    lv.skill_showevent = Array.from({ length: evalMax }, (_, i) => [i + 1 >= 11 ? 1 : 0, 0, 0]);
   }
   if (id === 1364) {
     delete lv.manareplenish_v;
     delete lv.manareplenish_p;
-    lv.autoreplyskill = evalAttrLevels([
-      [[1, 1363 * 256 + 1], [20, 1363 * 256 + 20], [26, 1363 * 256 + 26]],
-      [[1, 10800], [26, 10800]],
-      [[1, 8 * 18 * 256 + 10], [20, 8 * 18 * 256 + 30], [26, 8 * 18 * 256 + 35]],
-    ], evalMax);
-    lv.addphysicsdamage_p = evalAttrLevels([[[1, 15], [20, 55], [26, 70]], [[1, 10800], [26, 10800]]], evalMax);
-    lv.deadlystrikeenhance_p = evalAttrLevels([[[1, 5], [20, 15], [26, 20]], [[1, 10800], [26, 10800]]], evalMax);
-    lv.skill_cost_v = evalAttrLevels([[[1, 25], [20, 50], [26, 60]]], evalMax);
+    delete lv.skill_cost_v;
+    delete lv.skill_showevent;
+    delete lv.skill_startevent;
+    delete lv.skill_eventskilllevel;
+    lv.autoreplyskill = Array.from({ length: evalMax }, (_, idx) => {
+      const L = idx + 1;
+      const cd = L >= 26 ? 72 : 90;
+      const rate = Math.min(40, L <= 20 ? 10 + L : 30 + Math.floor(((L - 20) * 5) / 6));
+      return [1363 * 256 + L, -1, cd * 256 + rate];
+    });
+    lv.addphysicsdamage_p = evalAttrLevels([[[1, 15], [20, 55], [26, 70]], [[1, 180], [26, 180]]], evalMax);
+    lv.deadlystrikeenhance_p = evalAttrLevels([[[1, 5], [20, 15], [26, 20]], [[1, 180], [26, 180]]], evalMax);
   }
   if (id === 1368) {
     lv.skill_cost_v = evalAttrLevels([[[1, 40], [20, 65], [26, 78]]], evalMax);
+    lv.skill_eventskilllevel = Array.from({ length: evalMax }, (_, i) => [i + 1, 0, 0]);
+    lv.skill_startevent = Array.from({ length: evalMax }, (_, i) => [i + 1 >= 11 ? 1 : 0, 0, 1369]);
+    lv.skill_showevent = Array.from({ length: evalMax }, (_, i) => [i + 1 >= 11 ? 1 : 0, 0, 0]);
   }
   if (id === 1369) {
     delete lv.manareplenish_v;
     delete lv.manareplenish_p;
-    lv.autoattackskill = evalAttrLevels([
-      [[1, 1368 * 256 + 1], [20, 1368 * 256 + 20], [26, 1368 * 256 + 26]],
-      [[1, 10800], [26, 10800]],
-      [[1, 8 * 18 * 256 + 10], [20, 8 * 18 * 256 + 30], [26, 8 * 18 * 256 + 35]],
-    ], evalMax);
-    lv.attackspeed_v = evalAttrLevels([[[1, 6], [20, 22], [26, 28]], [[1, 10800], [26, 10800]]], evalMax);
-    lv.fatallystrike_p = evalAttrLevels([[[1, 5], [20, 18], [26, 24]], [[1, 10800], [26, 10800]]], evalMax);
-    lv.skill_cost_v = evalAttrLevels([[[1, 35], [20, 70], [26, 82]]], evalMax);
+    delete lv.skill_cost_v;
+    delete lv.skill_showevent;
+    delete lv.skill_startevent;
+    delete lv.skill_eventskilllevel;
+    lv.autoattackskill = Array.from({ length: evalMax }, (_, idx) => {
+      const L = idx + 1;
+      const cd = L >= 26 ? 72 : 90;
+      const rate = Math.min(40, L <= 20 ? 10 + L : 30 + Math.floor(((L - 20) * 5) / 6));
+      return [1368 * 256 + L, -1, cd * 256 + rate];
+    });
+    lv.attackspeed_v = evalAttrLevels([[[1, 6], [20, 22], [26, 28]], [[1, 180], [26, 180]]], evalMax);
+    lv.fatallystrike_p = evalAttrLevels([[[1, 5], [20, 18], [26, 24]], [[1, 180], [26, 180]]], evalMax);
   }
   if (id === 1370) {
     lv.addblockrate = evalAttrLevels([[[1, 6], [20, 30], [26, 36]], [[1, -1], [26, -1]], [[1, 0], [26, 0]]], evalMax);
@@ -821,8 +835,10 @@ for (const id of ALL_HS_IDS) {
   if (id === 1360) { startId = 1361; form = 0; numMis = 6; p1 = 22; p2 = 0; gen = 5; genData = 2; evDelay = 5; childId = 415; }
   if (id === 1361) { startId = 1362; form = 0; numMis = 6; p1 = 22; p2 = 0; gen = 5; genData = 2; wait = 3; evDelay = 5; childId = 416; }
   if (id === 1362) { startId = 0; form = 0; numMis = 6; p1 = 22; p2 = 0; gen = 5; genData = 2; wait = 6; childId = 417; }
+  if (id === 1363) { startId = 1364; }
   if (id === 1364) { startId = 0; lr = 2; }
   if (id === 1366) { childId = 0; startId = 0; }
+  if (id === 1368) { startId = 1369; }
   if (id === 1369) { startId = 0; lr = 2; }
   if (id === 1370) { lr = 3; }
   if (id === 1376) { startId = 0; vanId = 1412; form = 6; numMis = 1; childId = 421; }
