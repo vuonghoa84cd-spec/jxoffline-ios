@@ -57,13 +57,13 @@ const GOC = {
 };
 const tron = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = v && typeof v === "object" && !Array.isArray(v) && a[k] && typeof a[k] === "object" && !Array.isArray(a[k]) ? tron(a[k], v) : v; return o; };
 const C = () => tron(tron(GOC, (N.CFG.p5 && N.CFG.p5.lenhBai) || {}), N.CFG.lenhBai || {}); // F10 → Cấu hình → lenhBai (đọc lúc dùng); p5.lenhBai cũ vẫn nhận
-const PHAI = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn"];
+const PHAI = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn"];
 const VT = { 0: "Vũ khí", 1: "Ám khí", 2: "Áo", 3: "Nhẫn", 4: "Dây chuyền", 5: "Giày", 6: "Đai lưng", 7: "Mũ", 8: "Hộ uyển", 9: "Ngọc bội" };
 
 const bo = (i) => { const b = DS[i | 0]; if (!b) loi("Bộ không rõ"); return b; };
 const dem = (h, ks) => ks.reduce((a, k) => a + HQ().demVat(h, k), 0);
 const ten = (k) => String((N.BY.get(k) || {}).n || k).trim();
-const phaiCua = (h) => (h && h.fac != null && h.fac !== "" && Number.isInteger(+h.fac) && +h.fac >= 0 && +h.fac <= 9 ? +h.fac : null);
+const phaiCua = (h) => (h && h.fac != null && h.fac !== "" && Number.isInteger(+h.fac) && +h.fac >= 0 && +h.fac <= 10 ? +h.fac : null);
 // các món của bộ i theo phái f, nhóm theo hệ (suiteKey)
 function heCua(i, f) {
   const m = new Map();

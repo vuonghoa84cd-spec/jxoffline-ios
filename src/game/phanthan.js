@@ -16,7 +16,7 @@ const tenGoi = ([g, p]) => `${g % 24 === 0 ? (g === 24 ? "Cả ngày (24 giờ)"
 const gio = (s) => { s = Math.max(0, Math.floor(s / 60)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const NUT = [["thue", "Thuê", 58], ["goi", "Gọi ra", 78], ["cat", "Cất đi", 98], ["catHet", "Cất hết", 118], ["moi", "Làm mới", 138]];
 // phái viết tắt + hệ ngũ hành (Kim, Mộc, Thủy, Hỏa, Thổ) — đầu dòng 2 danh sách (dauDong)
-const PHAI_NGAN = { "Thiếu Lâm": ["TL", 0], "Thiên Vương": ["TV", 0], "Đường Môn": ["ĐM", 1], "Ngũ Độc": ["NĐ", 1], "Nga My": ["NM", 2], "Thúy Yên": ["TY", 2], "Thiên Nhẫn": ["TN", 3], "Cái Bang": ["CB", 3], "Võ Đang": ["VĐ", 4], "Côn Lôn": ["CL", 4] };
+const PHAI_NGAN = { "Thiếu Lâm": ["TL", 0], "Thiên Vương": ["TV", 0], "Đường Môn": ["ĐM", 1], "Ngũ Độc": ["NĐ", 1], "Nga My": ["NM", 2], "Thúy Yên": ["TY", 2], "Thiên Nhẫn": ["TN", 3], "Cái Bang": ["CB", 3], "Võ Đang": ["VĐ", 4], "Côn Lôn": ["CL", 4], "Hoa Sơn": ["HS", 2] };
 const MAU_HE = ["#ffd94e", "#7fe06a", "#6ec8ff", "#ff8f66", "#e0b77c"];
 
 export class PhanThan {

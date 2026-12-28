@@ -32,10 +32,10 @@ const LOAI = [
 const PHAI = [
   [-1, "Tất cả môn phái"],
   [0, "Thiếu Lâm"], [1, "Thiên Vương"], [2, "Đường Môn"], [3, "Ngũ Độc"], [4, "Nga My"],
-  [5, "Thúy Yên"], [6, "Cái Bang"], [7, "Thiên Nhẫn"], [8, "Võ Đang"], [9, "Côn Lôn"],
+  [5, "Thúy Yên"], [6, "Cái Bang"], [7, "Thiên Nhẫn"], [8, "Võ Đang"], [9, "Côn Lôn"], [10, "Hoa Sơn"],
 ];
 const SLOT_TEN = { 0: "Vũ khí", 1: "Vũ khí", 2: "Áo", 3: "Nhẫn", 4: "Dây chuyền", 5: "Giày", 6: "Đai lưng", 7: "Mũ", 8: "Hộ uyển", 9: "Ngọc bội", 10: "Ngựa", 11: "Mặt nạ", 12: "Phi phong", 13: "Ấn", 14: "Trang sức" };
-const FAC_TEN = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn"];
+const FAC_TEN = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn"];
 
 export const AceGM = {
   el: null,

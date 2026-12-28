@@ -5773,7 +5773,7 @@ function loadSlot(i) { const h = Net.me && Net.me.nv[i]; return h && h.v === 1 &
 function fixLooks(h) {
   // phái không còn trong gói võ công (anh chốt 24/10 bỏ Hoa Sơn / Võ Hồn / Tiêu Dao) -> về Vô Môn Phái, trả điểm kỹ năng (saveCleanup báo);
   // chiêu không còn trong phái (kỹ năng 180) -> bỏ, trả điểm (rules.fixPoints tính lại điểm còn = (cấp − 1) − tổng điểm đã cộng)
-  const LOST = { 10: "Hoa Sơn", 11: "Võ Hồn", 12: "Tiêu Dao" };
+  const LOST = { 11: "Võ Hồn", 12: "Tiêu Dao" };
   const f = h.fac != null && P.factions ? P.factions.find((x) => x.id === h.fac) : null;
   if (h.fac != null && P.factions && !f) { h.lostFac = LOST[h.fac] || `mã ${h.fac}`; h.fac = null; h.facKey = null; delete h.camp; delete h.rank; h.skills = {}; h.books = []; h.skPts = null; }
   else if (f) {
@@ -5925,7 +5925,7 @@ const _aceBridgeTimer = setInterval(() => {
 }, 600);
 
 // Hội thoại & chức năng 1:1 ACEV5 cho toàn bộ 49 NPC Hội Quán Võ Lâm (Map 1010)
-const PHAI_HQ = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn"]; // = hero.fac 0..9 (nangcapan.lua TB_SECTS)
+const PHAI_HQ = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn"]; // = hero.fac 0..10 (nangcapan.lua TB_SECTS)
 function hoiQuanNpc(n) {
   if (!NPCD || !hero) return;
   const sc = String(n.script || "");

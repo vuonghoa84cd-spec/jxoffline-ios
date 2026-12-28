@@ -150,7 +150,7 @@ export class NpcDialog {
     const dp = this.api.doiPhaiCase && this.api.doiPhaiCase(key); if (dp) return dp;
     const h = this.api.hero(), mine = h.fac == null ? null : this.facKey(h.fac);
     if (mine === key) return n.cases.member;
-    if (mine) return n.cases.other[mine];
+    if (mine) return n.cases.other[mine] || n.cases.otherSeries;
     if (h.series !== this.series(key)) return n.cases.otherSeries;
     return h.lvl >= 10 ? n.cases.eligible : n.cases.low;
   }

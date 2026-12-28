@@ -16,6 +16,7 @@ const PHAI = [
   { id: 7, key: "tianren",   ten: "Thiên Nhẫn", he: 3, gioi: null },
   { id: 8, key: "wudang",    ten: "Võ Đang",    he: 4, gioi: null },
   { id: 9, key: "kunlun",    ten: "Côn Lôn",    he: 4, gioi: null },
+  { id: 10, key: "huashan",  ten: "Hoa Sơn",    he: 2, gioi: null },
 ];
 const HE_TEN = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
 

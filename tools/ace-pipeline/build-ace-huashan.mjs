@@ -1,0 +1,971 @@
+// Trích xuất & biên dịch 1:1 môn phái Hoa Sơn (id: 10, key: "huashan", Hệ Thủy series: 2)
+// từ D:/PROJECT/ACE_WEB/CLIEN_ACEV5/data/_slistcache.pak & *.pak + script/skill/huashan.lua
+// Cập nhật:
+//   - assets/web/skill/skills.json   (faction 10 + 47 skills/sub-skills)
+//   - assets/web/skill/tip.json      (names + desc cho 20 chiêu học được)
+//   - assets/web/vocong/vocong.json  (sk + mi + spr)
+//   - assets/web/vocong/spr/*.spr    (sprite đạn & hiệu ứng chiêu gốc)
+//   - assets/web/icon/skill/hs_*.png (PNG decode từ .spr gốc)
+//   - assets/web/icon/skill-icons.json
+//   - assets/data/luyen-ky-nang.json (90x/120x/150x exp curves)
+//   - assets/data/ky-tran-cac.json   (sách 90x + 150x Hoa Sơn)
+//   - assets/data/npcdialog.json     (npcs.huashan + other.huashan trên 10 phái cũ)
+//   - assets/data/npc-them.json      (Hoa Sơn Đệ Tử tại Ba Lăng huyện — dlg: "huashan")
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import zlib from "node:zlib";
+
+const CLIENT_ROOT = "D:/PROJECT/ACE_WEB/CLIEN_ACEV5";
+const NODE_ROOT = "D:/PROJECT/JXOFFLINE";
+const SK_JSON = path.join(NODE_ROOT, "assets/web/skill/skills.json");
+const TIP_JSON = path.join(NODE_ROOT, "assets/web/skill/tip.json");
+const VC_JSON = path.join(NODE_ROOT, "assets/web/vocong/vocong.json");
+const VC_SPR_DIR = path.join(NODE_ROOT, "assets/web/vocong/spr");
+const ICON_JSON = path.join(NODE_ROOT, "assets/web/icon/skill-icons.json");
+const ICON_DIR = path.join(NODE_ROOT, "assets/web/icon/skill");
+const LKN_JSON = path.join(NODE_ROOT, "assets/data/luyen-ky-nang.json");
+const KTC_JSON = path.join(NODE_ROOT, "assets/data/ky-tran-cac.json");
+const DLG_JSON = path.join(NODE_ROOT, "assets/data/npcdialog.json");
+const NPCTHEM_JSON = path.join(NODE_ROOT, "assets/data/npc-them.json");
+
+fs.mkdirSync(VC_SPR_DIR, { recursive: true });
+fs.mkdirSync(ICON_DIR, { recursive: true });
+
+// ---- 1. Tái dùng PAK / UCL reader chuẩn build-ace-skill150.mjs ----
+function gFileName2IdBytes(buf) {
+  let id = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const c = buf[i] > 127 ? buf[i] - 256 : buf[i];
+    id = (id + (i + 1) * c) % 0x8000000b;
+    if (id < 0) id += 0x8000000b;
+    id = Math.imul(id, 0xffffffef) >>> 0;
+  }
+  return (id ^ 0x12345678) >>> 0;
+}
+function gFileName2Id(p) {
+  const buf = Buffer.from(p, "latin1");
+  for (let i = 0; i < buf.length; i++) {
+    if (buf[i] >= 0x81) { i++; continue; }
+    if (buf[i] >= 0x41 && buf[i] <= 0x5a) buf[i] += 32;
+  }
+  return gFileName2IdBytes(buf);
+}
+function uclDecompress(src, dstLen, is2D = false) {
+  const dst = Buffer.alloc(dstLen);
+  let ilen = 0, olen = 0, bb = 0, bc = 0, lastMOff = 1, guard = 0, maxGuard = dstLen * 8 + 1024;
+  const getBit = () => {
+    if (bc === 0) { if (ilen >= src.length) return -1; bb = src[ilen++]; bc = 8; }
+    bc--; return (bb >>> bc) & 1;
+  };
+  while (ilen < src.length && olen < dstLen && ++guard < maxGuard) {
+    let bit;
+    while ((bit = getBit()) === 1) {
+      if (ilen >= src.length || olen >= dstLen) return dst;
+      dst[olen++] = src[ilen++];
+    }
+    if (bit < 0) break;
+    let mOff = 1;
+    if (!is2D) {
+      let loops = 0;
+      for (;;) {
+        const b1 = getBit(); if (b1 < 0 || ++loops > 32) return dst;
+        mOff = mOff * 2 + b1;
+        const b2 = getBit(); if (b2 < 0 || b2 === 1) break;
+      }
+      if (mOff === 2) mOff = lastMOff;
+      else {
+        if (ilen >= src.length) break;
+        mOff = (mOff - 3) * 256 + src[ilen++] + 1;
+        if (mOff === 0xffffffff || mOff <= 0) break;
+        lastMOff = mOff;
+      }
+      const ml1 = getBit(), ml2 = getBit();
+      if (ml1 < 0 || ml2 < 0) break;
+      let mLen = ml1 * 2 + ml2;
+      if (mLen === 0) {
+        mLen++; let l2 = 0;
+        do { const b1 = getBit(); if (b1 < 0 || ++l2 > 32) return dst; mLen = mLen * 2 + b1; } while (getBit() === 0);
+        mLen += 2;
+      }
+      mLen += (mOff > 0xd00 ? 1 : 0);
+      for (let i = 0; i <= mLen && olen < dstLen; i++) { dst[olen] = olen >= mOff ? dst[olen - mOff] : 0; olen++; }
+    } else {
+      let loops = 0;
+      for (;;) {
+        const b1 = getBit(); if (b1 < 0 || ++loops > 32) return dst;
+        mOff = mOff * 2 + b1;
+        const b2 = getBit(); if (b2 < 0 || b2 === 1) break;
+        const b3 = getBit(); if (b3 < 0) return dst;
+        mOff = (mOff - 1) * 2 + b3;
+      }
+      let mLen;
+      if (mOff === 2) { mOff = lastMOff; mLen = getBit(); if (mLen < 0) break; }
+      else {
+        if (ilen >= src.length) break;
+        mOff = (mOff - 3) * 256 + src[ilen++];
+        if (mOff === 0xffffffff || mOff <= 0) break;
+        mLen = (mOff ^ 0xffffffff) & 1;
+        mOff = (mOff >>> 1) + 1;
+        lastMOff = mOff;
+      }
+      const ml2 = getBit(); if (ml2 < 0) break;
+      mLen = mLen * 2 + ml2;
+      if (mLen === 0) {
+        mLen++; let l2 = 0;
+        do { const b1 = getBit(); if (b1 < 0 || ++l2 > 32) return dst; mLen = mLen * 2 + b1; } while (getBit() === 0);
+        mLen += 2;
+      }
+      mLen += (mOff > 0x500 ? 1 : 0);
+      for (let i = 0; i <= mLen && olen < dstLen; i++) { dst[olen] = olen >= mOff ? dst[olen - mOff] : 0; olen++; }
+    }
+  }
+  return dst;
+}
+function loadPaks() {
+  const seen = new Set(), order = [];
+  const ini = fs.readFileSync(path.join(CLIENT_ROOT, "package.ini"), "latin1");
+  for (const line of ini.split(/\r?\n/)) {
+    const m = /^\d+=(.+\.pak)\s*$/i.exec(line.trim());
+    if (m && !seen.has(m[1].toLowerCase())) { seen.add(m[1].toLowerCase()); order.push(m[1]); }
+  }
+  const dataDir = path.join(CLIENT_ROOT, "data");
+  for (const f of fs.readdirSync(dataDir)) {
+    if (/\.pak$/i.test(f) && !seen.has(f.toLowerCase())) { seen.add(f.toLowerCase()); order.push(f); }
+  }
+  const paks = [];
+  for (const name of order) {
+    const full = path.join(dataDir, name);
+    if (!fs.existsSync(full)) continue;
+    const fd = fs.openSync(full, "r");
+    const hdr = Buffer.alloc(32);
+    fs.readSync(fd, hdr, 0, 32, 0);
+    if (hdr.toString("ascii", 0, 4) !== "PACK") { fs.closeSync(fd); continue; }
+    const count = hdr.readUInt32LE(4), indexOff = hdr.readUInt32LE(8);
+    const idxBuf = Buffer.alloc(count * 16);
+    fs.readSync(fd, idxBuf, 0, count * 16, indexOff);
+    const map = new Map();
+    for (let i = 0; i < count; i++) {
+      const o = i * 16;
+      map.set(idxBuf.readUInt32LE(o), { off: idxBuf.readUInt32LE(o + 4), size: idxBuf.readUInt32LE(o + 8), csize: idxBuf.readUInt32LE(o + 12) });
+    }
+    paks.push({ name, fd, map });
+  }
+  return paks;
+}
+function readPakEntry(pk, e) {
+  const method = (e.csize >>> 24) & 0xff, rawLen = e.csize & 0x00ffffff;
+  if (rawLen === 0 || e.size === 0 || e.size > 16 * 1024 * 1024) return null;
+  const buf = Buffer.alloc(rawLen);
+  fs.readSync(pk.fd, buf, 0, rawLen, e.off);
+  if (method === 0) return buf;
+  if (method === 1 || method === 0x10 || method === 0x20 || method === 0x21) return uclDecompress(buf, e.size, false);
+  if (method === 2 || method === 0x22) return uclDecompress(buf, e.size, true);
+  return null;
+}
+function readClientSpr(paks, rawPath) {
+  if (!rawPath || rawPath === "Special") return null;
+  const norm = rawPath.replace(/\\/g, "/").replace(/^\/+/, "");
+  const loose = path.join(CLIENT_ROOT, norm);
+  if (fs.existsSync(loose)) return fs.readFileSync(loose);
+  const cands = ["\\" + norm.replace(/\//g, "\\")];
+  if (!/^spr\//i.test(norm)) cands.push("\\spr\\" + norm.replace(/\//g, "\\"));
+  for (const c of cands) {
+    const id = gFileName2Id(c);
+    for (const pk of paks) {
+      const e = pk.map.get(id);
+      if (e) { const out = readPakEntry(pk, e); if (out && out.length >= 32 && out.toString("ascii", 0, 4) === "SPR\0") return out; }
+    }
+  }
+  return null;
+}
+
+// ---- 2. Minimal pure-Node SPR frame-0 -> PNG encoder (zero deps) ----
+const CRC_TAB = new Uint32Array(256);
+for (let n = 0; n < 256; n++) {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+  CRC_TAB[n] = c >>> 0;
+}
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) c = CRC_TAB[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function pngChunk(type, data) {
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+  const tb = Buffer.from(type, "ascii");
+  const body = Buffer.concat([tb, data]);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body), 0);
+  return Buffer.concat([len, body, crc]);
+}
+function encodePngRgba(w, h, rgba) {
+  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // RGBA
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) {
+    raw[y * (w * 4 + 1)] = 0; // filter none
+    rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
+  }
+  const idat = zlib.deflateSync(raw, { level: 6 });
+  return Buffer.concat([sig, pngChunk("IHDR", ihdr), pngChunk("IDAT", idat), pngChunk("IEND", Buffer.alloc(0))]);
+}
+function sprFrame0ToPng(buf) {
+  if (!buf || buf.length < 32 || buf.toString("ascii", 0, 4) !== "SPR\0") return null;
+  const W = buf.readUInt16LE(4), H = buf.readUInt16LE(6);
+  const frames = buf.readUInt16LE(12), colors = buf.readUInt16LE(14);
+  if (!W || !H || !frames) return null;
+  const palOff = 32, tabOff = 32 + colors * 3, data0 = tabOff + frames * 8;
+  const fOff = buf.readUInt32LE(tabOff), fLen = buf.readUInt32LE(tabOff + 4);
+  const fp = data0 + fOff, end = Math.min(buf.length, fp + fLen);
+  if (fp + 8 > end) return null;
+  const fw = buf.readUInt16LE(fp), fh = buf.readUInt16LE(fp + 2);
+  const fx = buf.readInt16LE(fp + 4), fy = buf.readInt16LE(fp + 6);
+  const outW = Math.max(1, W), outH = Math.max(1, H);
+  const rgba = Buffer.alloc(outW * outH * 4);
+  let p = fp + 8, px = 0, py = 0;
+  while (p + 2 <= end && py < fh) {
+    const cnt = buf[p++], alp = buf[p++];
+    if (alp === 0) {
+      px += cnt;
+      while (px >= fw && fw > 0) { px -= fw; py++; }
+      continue;
+    }
+    for (let j = 0; j < cnt && p < end; j++) {
+      const ci = buf[p++];
+      if (ci < colors && py < fh) {
+        const dx = fx + px, dy = fy + py;
+        if (dx >= 0 && dx < outW && dy >= 0 && dy < outH) {
+          const o = (dy * outW + dx) * 4;
+          rgba[o] = buf[palOff + ci * 3];
+          rgba[o + 1] = buf[palOff + ci * 3 + 1];
+          rgba[o + 2] = buf[palOff + ci * 3 + 2];
+          rgba[o + 3] = alp;
+        }
+      }
+      px++;
+      if (px >= fw) { px = 0; py++; }
+    }
+  }
+  return encodePngRgba(outW, outH, rgba);
+}
+
+// ---- 3. Minimal Lua SKILLS table evaluator for huashan.lua ----
+function SkillExpFunc(Exp0, a, Level, Time, Range) {
+  return Math.floor(Exp0 * Math.pow(a, Level - 1) * Time * Range / 2);
+}
+function Line(x, x1, y1, x2, y2) {
+  if (x2 === x1) return y2;
+  return (y2 - y1) * (x - x1) / (x2 - x1) + y1;
+}
+function Conic(x, x1, y1, x2, y2) {
+  if (x1 < 0 || x2 < 0) return 0;
+  if (x2 === x1) return y2;
+  return (y2 - y1) * (x * x - x1 * x1) / (x2 * x2 - x1 * x1) + y1;
+}
+function Extrac(x, x1, y1, x2, y2) {
+  if (x1 < 0 || x2 < 0) return 0;
+  if (x2 === x1) return y2;
+  return (y2 - y1) * (Math.sqrt(Math.max(0, x)) - Math.sqrt(x1)) / (Math.sqrt(x2) - Math.sqrt(x1)) + y1;
+}
+function Link(x, points) {
+  if (!Array.isArray(points) || !points.length) return 0;
+  if (points.length === 1) return points[0][1];
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    if (x === p[0]) return p[1];
+    if (x < p[0]) {
+      if (i === 0) return p[1];
+      const p0 = points[i - 1];
+      const fn = p[2] || p0[2] || Line;
+      return fn(x, p0[0], p0[1], p[0], p[1]);
+    }
+  }
+  const a = points[points.length - 2], b = points[points.length - 1];
+  const fn = b[2] || a[2] || Line;
+  return fn(x, a[0], a[1], b[0], b[1]);
+}
+function stripLuaComments(src) {
+  return src.split(/\r?\n/).map((line) => {
+    let inStr = null;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inStr) { if (ch === "\\") i++; else if (ch === inStr) inStr = null; }
+      else if (ch === '"' || ch === "'") inStr = ch;
+      else if (ch === "-" && line[i + 1] === "-") return line.slice(0, i);
+    }
+    return line;
+  }).join("\n");
+}
+function parseLuaSkills(luaSrc) {
+  const clean = stripLuaComments(luaSrc);
+  const start = clean.indexOf("SKILLS={");
+  if (start < 0) throw new Error("Cannot find SKILLS={ in huashan.lua");
+  // Find matching '}'
+  let depth = 0, end = -1, inStr = null;
+  for (let i = clean.indexOf("{", start); i < clean.length; i++) {
+    const ch = clean[i];
+    if (inStr) { if (ch === "\\") i++; else if (ch === inStr) inStr = null; }
+    else if (ch === '"' || ch === "'") inStr = ch;
+    else if (ch === "{") depth++;
+    else if (ch === "}") { depth--; if (depth === 0) { end = i; break; } }
+  }
+  const body = clean.slice(clean.indexOf("{", start), end + 1);
+  // Extract each top-level entry under SKILLS = { name = { ... } }
+  const out = {};
+  const re = /\n\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*\{/g;
+  // Walk braces manually at depth 1 inside body
+  let pos = 1;
+  while (pos < body.length) {
+    const m = /^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*\{/.exec(body.slice(pos));
+    if (!m) { pos++; continue; }
+    const skName = m[1];
+    const bStart = pos + m[0].length - 1;
+    let d = 0, bEnd = -1;
+    for (let i = bStart; i < body.length; i++) {
+      if (body[i] === "{") d++;
+      else if (body[i] === "}") { d--; if (d === 0) { bEnd = i; break; } }
+    }
+    if (bEnd < 0) break;
+    const skBlock = body.slice(bStart + 1, bEnd);
+    const attrs = {};
+    let ap = 0;
+    while (ap < skBlock.length) {
+      const am = /^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*/.exec(skBlock.slice(ap));
+      if (!am) { ap++; continue; }
+      const attrName = am[1];
+      const vStart = ap + am[0].length;
+      if (skBlock.slice(vStart).startsWith("function")) {
+        // Skip lua function block up to matching end (only used for skill_desc / dynamic expr)
+        const fnEnd = skBlock.indexOf("\n\t\tend", vStart);
+        ap = fnEnd >= 0 ? fnEnd + 6 : vStart + 8;
+        continue;
+      }
+      if (skBlock[vStart] === "{") {
+        let d2 = 0, vEnd = -1;
+        for (let i = vStart; i < skBlock.length; i++) {
+          if (skBlock[i] === "{") d2++;
+          else if (skBlock[i] === "}") { d2--; if (d2 === 0) { vEnd = i; break; } }
+        }
+        if (vEnd < 0) break;
+        const luaTbl = skBlock.slice(vStart, vEnd + 1);
+        // Convert Lua table literal into JS object/array expression
+        let jsExpr = luaTbl
+          .replace(/\[(\d+)\]\s*=/g, '"$1":')
+          .replace(/\{/g, "[")
+          .replace(/\}/g, "]");
+        // If object literal keys exist ("1":), wrap outer as object
+        if (/^\[(\s*"\d+":)/.test(jsExpr)) {
+          jsExpr = "{" + jsExpr.slice(1, -1) + "}";
+        }
+        try {
+          const val = new Function("SkillExpFunc", "Line", "Conic", "Extrac", "Link", "floor", "return (" + jsExpr + ");")(
+            SkillExpFunc, Line, Conic, Extrac, Link, Math.floor
+          );
+          attrs[attrName] = val;
+        } catch {
+          // ignore non-numeric lua sub-table (e.g. string comments)
+        }
+        ap = vEnd + 1;
+      } else {
+        ap = vStart + 1;
+      }
+    }
+    out[skName] = attrs;
+    pos = bEnd + 1;
+  }
+  return out;
+}
+function evalAttrLevels(val, maxLv) {
+  const arr = [];
+  const pTbl = Array.isArray(val) ? [val[0], val[1], val[2]] : [val && val["1"], val && val["2"], val && val["3"]];
+  for (let lv = 1; lv <= maxLv; lv++) {
+    const p1 = pTbl[0] && pTbl[0].length ? Math.floor(Link(lv, pTbl[0])) : 0;
+    const p2 = pTbl[1] && pTbl[1].length ? Math.floor(Link(lv, pTbl[1])) : 0;
+    const p3 = pTbl[2] && pTbl[2].length ? Math.floor(Link(lv, pTbl[2])) : 0;
+    arr.push([p1, p2, p3]);
+  }
+  return arr;
+}
+
+// ---- 4. Danh sách chuẩn 20 chiêu học được + tên tiếng Việt & mô tả ----
+const HS_META = {
+  // Kiếm Tông (Ngoại công — Kiếm)
+  1347: { n: "Bạch Hồng Quán Nhật", prop: "Công kích ngoại công", desc: "Chiêu thức nhập môn Kiếm Tông Hoa Sơn, đâm kiếm băng sát xuyên thấu mục tiêu phía trước." },
+  1349: { n: "Kiếm Tông Tổng Quyết", prop: "Hỗ trợ bị động", desc: "Tâm pháp căn bản Kiếm Tông Hoa Sơn, tăng sát thương vật lý và tốc độ đánh khi dùng kiếm." },
+  1350: { n: "Dưỡng Ngô Kiếm Pháp", prop: "Hỗ trợ bị động", desc: "Kiếm pháp tâm quyết Hoa Sơn, tăng tỷ lệ chí mạng." },
+  1351: { n: "Kim Nhạn Hoành Không", prop: "Công kích ngoại công", desc: "Chiêu thức cấp 30 Kiếm Tông Hoa Sơn, phóng 3 kiếm khí băng hàn liên hoàn về phía mục tiêu." },
+  1354: { n: "Hi Di Kiếm Pháp", prop: "Hỗ trợ bị động", desc: "Kiếm pháp thượng thừa Hoa Sơn, tăng mạnh ngoại công vật lý." },
+  1355: { n: "Thiên Thân Đảo Huyền", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 50 Kiếm Tông Hoa Sơn, tấn công 4 đạo kiếm ảnh xoay quanh mục tiêu." },
+  1358: { n: "Huyễn Nhãn Vân Yên", prop: "Hỗ trợ bị động", desc: "Trấn phái tâm pháp Hoa Sơn, tăng băng sát, sinh lực tối đa và tốc độ di chuyển." },
+  1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng 6 đạo kiếm khí băng sát diện rộng." },
+  1363: { n: "Thái Nhạc Tam Thanh Phong", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 90 Kiếm Tông Hoa Sơn, liên hoàn tam tiên kiếm khí sát thương băng + chí mạng cực mạnh." },
+  1365: { n: "Tử Hà Kiếm Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tự động hộ thể hồi phục sinh lực khi nguy cấp." },
+  1368: { n: "Độc Cô Cửu Kiếm", prop: "Công kích ngoại công", desc: "Tuyệt học cấp 150 Kiếm Tông Hoa Sơn, 9 đường kiếm ý hợp nhất gây sát thương chí tử cực đại." },
+  // Khí Tông (Nội công — Kiếm)
+  1372: { n: "Thanh Vân Tống Sảng", prop: "Công kích nội công", desc: "Chiêu thức nhập môn Khí Tông Hoa Sơn, phóng kiếm khí băng hàn nội công." },
+  1374: { n: "Long Nhiễu Thân", prop: "Hỗ trợ bị động", desc: "Tâm pháp Khí Tông Hoa Sơn, tăng nội lực tối đa và tốc độ hồi phục nội lực." },
+  1375: { n: "Hải Nạp Bách Xuyên", prop: "Hỗ trợ bị động", desc: "Khí công Hoa Sơn, chuyển hóa một phần sát thương nhận vào thành nội lực." },
+  1376: { n: "Long Huyền Kiếm Khí", prop: "Công kích nội công", desc: "Chiêu thức cấp 30 Khí Tông Hoa Sơn, ngưng tụ kiếm khí xoay quanh gây băng sát nội công." },
+  1378: { n: "Khí Chấn Sơn Hà", prop: "Hỗ trợ bị động", desc: "Tâm pháp Khí Tông, phản hồi sát thương cận chiến và tầm xa thành nội lực." },
+  1379: { n: "Khí Quán Trường Hồng", prop: "Hỗ trợ bị động", desc: "Nội công cao cấp Hoa Sơn, tăng mạnh uy lực chiêu thức theo nội lực." },
+  1380: { n: "Ma Vân Kiếm Khí", prop: "Công kích nội công", desc: "Tuyệt kỹ cấp 60 Khí Tông Hoa Sơn, phát động mây kiếm băng sát diện rộng." },
+  1382: { n: "Phách Thạch Phá Ngọc", prop: "Công kích nội công", desc: "Tuyệt kỹ cấp 90 Khí Tông Hoa Sơn, 3 đạo khí kình nội công xuyên phá mục tiêu." },
+  1384: { n: "Thần Quang Toàn Nhiễu", prop: "Công kích nội công", desc: "Tuyệt học cấp 150 Khí Tông Hoa Sơn, bùng nổ thần quang kiếm khí toàn diện phạm vi lớn." },
+  // Sub-skills
+  1348: { n: "Vân Chương Hà Úy" },
+  1352: { n: "Hữu Phượng Lai Nghi" },
+  1353: { n: "Kim Nhạn Hoành Không 2" },
+  1356: { n: "Thiên Thân Đảo Huyền 2" },
+  1357: { n: "Cao Sơn Lưu Thủy" },
+  1359: { n: "Huyễn Nhãn Vân Yên 2" },
+  1361: { n: "Thương Tùng Nghênh Khách 2" },
+  1362: { n: "Thương Tùng Nghênh Khách 3" },
+  1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm" },
+  1366: { n: "Lạc Nhạn Kinh Hồng" },
+  1367: { n: "Tử Hà Kiếm Khí 3" },
+  1369: { n: "Cửu Kiếm Hợp Nhất" },
+  1370: { n: "Hạo Nhiên Chi Khí" },
+  1371: { n: "Hạo Nhiên Chi Khí 2" },
+  1373: { n: "Thanh Phong Chiếm Vị" },
+  1377: { n: "Long Huyền Kiếm Khí 2" },
+  1381: { n: "Kiếm Khí Vô Cấp" },
+  1383: { n: "Phách Thạch Phá Ngọc 2" },
+  1385: { n: "Thần Quang Toàn Nhiễu 2" },
+  1410: { n: "Thương Tùng Nghênh Khách 4" },
+  1411: { n: "Vô Cực Kiếm Khí Bạo" },
+  1412: { n: "Long Huyền Kiếm Khí Bạo" },
+  1413: { n: "Ma Vân Kiếm Khí Bạo" },
+  1414: { n: "Bạch Vân Xuất Tụ" },
+  1419: { n: "Thất Sát Khí Trường 2" },
+  1420: { n: "Kiếm Pháp - Thái Nhạc Tam Thanh Phong" },
+  1421: { n: "Kiếm Pháp - Độc Cô Cửu Kiếm" },
+};
+const LEARNABLE_IDS = [1347, 1349, 1350, 1372, 1374, 1375, 1351, 1376, 1354, 1378, 1355, 1379, 1358, 1360, 1380, 1363, 1382, 1365, 1368, 1384];
+const ALL_HS_IDS = Object.keys(HS_META).map(Number).sort((a, b) => a - b);
+const TIERS = {
+  "10": [1347, 1349, 1350, 1372, 1374],
+  "20": [1375],
+  "30": [1351, 1376],
+  "40": [1354, 1378],
+  "50": [1355, 1379],
+  "60": [1358, 1360, 1380],
+};
+const BOOKS = {
+  "90": [1363, 1382],
+  "120": [1365],
+  "150": [1368, 1384],
+};
+
+// ---- 5. Đọc dữ liệu nguồn từ _slistcache.pak ----
+const paks = loadPaks();
+const pkSl = paks.find((p) => p.name.toLowerCase() === "_slistcache.pak");
+if (!pkSl) throw new Error("Missing _slistcache.pak in CLIEN_ACEV5/data");
+
+const skBuf = readPakEntry(pkSl, pkSl.map.get(gFileName2Id("\\settings\\skills.txt")));
+const miBuf = readPakEntry(pkSl, pkSl.map.get(gFileName2Id("\\settings\\missles.txt")));
+const luaBuf = readPakEntry(pkSl, pkSl.map.get(gFileName2Id("\\script\\skill\\huashan.lua")));
+const luaSrc = (luaBuf ? luaBuf.toString("latin1") : fs.readFileSync(path.join(CLIENT_ROOT, "script/skill/huashan.lua"), "latin1"));
+const luaSkills = parseLuaSkills(luaSrc);
+console.log("Parsed huashan.lua skills:", Object.keys(luaSkills).length);
+
+const skLines = skBuf.toString("latin1").split(/\r?\n/);
+const shdr = skLines[0].split("\t");
+const si = (n) => shdr.indexOf(n);
+const pcSk = new Map();
+for (let i = 1; i < skLines.length; i++) {
+  if (!skLines[i]) continue;
+  const c = skLines[i].split("\t");
+  const id = parseInt(c[si("SkillId")], 10);
+  if (id) pcSk.set(id, c);
+}
+
+const miLines = miBuf.toString("latin1").split(/\r?\n/);
+const mhdr = miLines[0].split("\t");
+const mi = (n) => mhdr.indexOf(n);
+const pcMi = new Map();
+for (let i = 1; i < miLines.length; i++) {
+  if (!miLines[i]) continue;
+  const c = miLines[i].split("\t");
+  const id = parseInt(c[mi("MissleId")], 10);
+  if (id) pcMi.set(id, c);
+}
+
+// ---- 6. Load target JSONs ----
+const skData = JSON.parse(fs.readFileSync(SK_JSON, "utf8"));
+const tipData = JSON.parse(fs.readFileSync(TIP_JSON, "utf8"));
+const vc = JSON.parse(fs.readFileSync(VC_JSON, "utf8"));
+const iconData = JSON.parse(fs.readFileSync(ICON_JSON, "utf8"));
+const lknData = JSON.parse(fs.readFileSync(LKN_JSON, "utf8"));
+const ktcData = JSON.parse(fs.readFileSync(KTC_JSON, "utf8"));
+const dlgData = JSON.parse(fs.readFileSync(DLG_JSON, "utf8"));
+const npcThem = JSON.parse(fs.readFileSync(NPCTHEM_JSON, "utf8"));
+
+const sprByPath = new Map();
+for (const [h, meta] of Object.entries(vc.spr || {})) {
+  if (meta && meta.from) sprByPath.set(meta.from.toLowerCase(), h);
+}
+
+function detectSprBlend(buf) {
+  const frames = buf.readUInt16LE(12), colors = buf.readUInt16LE(14);
+  const palOff = 32, tabOff = 32 + colors * 3, data0 = tabOff + frames * 8;
+  let aFull = 0, aSemi = 0, darkOpaque = 0, blackZero = 0;
+  const step = Math.max(1, Math.floor(frames / 6));
+  for (let fi = 0; fi < frames; fi += step) {
+    if (tabOff + fi * 8 + 8 > buf.length) break;
+    const fOff = buf.readUInt32LE(tabOff + fi * 8);
+    const fLen = buf.readUInt32LE(tabOff + fi * 8 + 4);
+    let p = data0 + fOff + 8, end = Math.min(buf.length, data0 + fOff + fLen);
+    while (p + 2 <= end) {
+      const cnt = buf[p++], alp = buf[p++];
+      if (alp === 0) continue;
+      if (alp === 255) aFull += cnt; else aSemi += cnt;
+      for (let j = 0; j < cnt && p < end; j++) {
+        const ci = buf[p++];
+        if (ci >= colors) continue;
+        const r = buf[palOff + ci * 3], g = buf[palOff + ci * 3 + 1], b = buf[palOff + ci * 3 + 2];
+        const mx = Math.max(r, g, b);
+        if (alp >= 200 && mx < 35) darkOpaque++;
+        if (alp >= 200 && mx < 10) blackZero++;
+      }
+    }
+  }
+  return (aFull > 0 && blackZero > 100 && darkOpaque / aFull > 0.12 && aSemi < aFull * 2.5) ? "add" : "alpha";
+}
+
+let sprAdded = 0, sprReused = 0, sprMissing = [];
+const sprNewFiles = [];
+function ensureSpr(rawPath) {
+  if (!rawPath || !rawPath.trim()) return null;
+  const normKey = rawPath.trim().toLowerCase();
+  if (sprByPath.has(normKey)) { sprReused++; return sprByPath.get(normKey); }
+  const buf = readClientSpr(paks, rawPath.trim());
+  if (!buf) { sprMissing.push(rawPath.trim()); return null; }
+  const hash = crypto.createHash("sha1").update(normKey).digest("hex").slice(0, 10);
+  const outFile = path.join(VC_SPR_DIR, hash + ".spr");
+  if (!fs.existsSync(outFile)) { fs.writeFileSync(outFile, buf); sprNewFiles.push(outFile); }
+  const w = buf.readUInt16LE(4), h = buf.readUInt16LE(6);
+  const cx = buf.readInt16LE(8), cy = buf.readInt16LE(10);
+  const n = buf.readUInt16LE(12), dirs = Math.max(1, buf.readUInt16LE(16));
+  const interval = buf.readUInt16LE(18) || 1;
+  const matteVal = detectSprBlend(buf) === "add" ? 1 : 0;
+  vc.spr[hash] = { from: rawPath.trim(), w, h, cx, cy, n, dirs, interval, blend: "alpha", ...(matteVal ? { matte: matteVal } : {}) };
+  sprByPath.set(normKey, hash);
+  sprAdded++;
+  return hash;
+}
+
+const parseAnimInfo = (str) => {
+  const clean = String(str || "").replace(/^["'\s]+|["'\s]+$/g, "");
+  const p = clean.split(",").map((x) => parseInt(x.trim(), 10) || 0);
+  return { n: p[0] || 0, dirs: Math.max(1, p[1] || 1), interval: Math.max(1, p[2] || 1) };
+};
+
+let miAdded = 0;
+function compileMissile(mid) {
+  if (!mid || vc.mi[mid]) return;
+  const c = pcMi.get(mid);
+  if (!c) return;
+  const num = (col, def = 0) => { const idx = mi(col); return idx >= 0 && c[idx] !== "" && c[idx] != null ? parseInt(c[idx], 10) || 0 : def; };
+  const str = (col) => { const idx = mi(col); return idx >= 0 ? (c[idx] || "").trim() : ""; };
+  const a = [null, null, null, null], b = [null, null, null, null];
+  for (let k = 1; k <= 4; k++) {
+    const fA = str("AnimFile" + k);
+    if (fA) {
+      const h = ensureSpr(fA);
+      if (h) {
+        const info = parseAnimInfo(str("AnimFileInfo" + k));
+        const sp = vc.spr[h];
+        const dirs = sp.dirs || info.dirs || 1;
+        const n = info.n >= dirs ? info.n : sp.n;
+        a[k - 1] = { spr: h, n, dirs, interval: info.interval || 1 };
+      }
+    }
+    const fB = str("AnimFileB" + k);
+    if (fB) {
+      const h = ensureSpr(fB);
+      if (h) {
+        const info = parseAnimInfo(str("AnimFileInfoB" + k));
+        const sp = vc.spr[h];
+        const dirs = sp.dirs || info.dirs || 1;
+        const n = info.n >= dirs ? info.n : sp.n;
+        b[k - 1] = { spr: h, n, dirs, interval: info.interval || 1 };
+      }
+    }
+  }
+  vc.mi[mid] = {
+    n: str("MissleName") || `Missle #${mid}`,
+    move: num("MoveKind", 1),
+    follow: num("FollowKind", 0),
+    colFollow: num("ColFollowTarget", 0),
+    h: num("MissleHeight", 10),
+    colR: Math.max(1, num("CollidRange", 1)),
+    range: num("IsRangeDmg", 0),
+    dmgR: Math.max(1, num("DmgRange", 1)),
+    dmgInt: num("DmgInterval", num("DamageInterval", 0)),
+    life: Math.max(1, num("LifeTime", 16)),
+    speed: num("Speed", 24),
+    zs: num("Zspeed", num("ZSpeed", 0)),
+    za: num("Zacc", num("ZAcc", 0)),
+    loop: num("LoopPlay", 0),
+    subLoop: num("SubLoop", 0),
+    subStart: num("SubStart", 0),
+    subStop: num("SubStop", 0),
+    destroy: num("AutoExplode", 0) ? 0 : 1,
+    colVanish: num("ColVanish", 1),
+    slow: 0,
+    friend: num("CanColFriend", 0),
+    explode: num("AutoExplode", 0),
+    miss: 0,
+    p: [num("Param1", 0), num("Param2", 0), num("Param3", 0)],
+    multi: num("MultiShow", 0),
+    a, b,
+    snd: [null, null, null, null],
+  };
+  miAdded++;
+}
+
+// ---- 7. Compile all Hoa Sơn skills -> skills.json, vocong.json, tip.json, icon PNGs ----
+const iconNewFiles = [];
+const scaleRange = (arr, k) => arr.map(([p1, p2, p3]) => [Math.round(p1 * k), p2, Math.round(p3 * k)]);
+let skCount = 0, iconsOk = 0;
+
+for (const id of ALL_HS_IDS) {
+  const c = pcSk.get(id);
+  if (!c) { console.warn("Missing skill row in _slistcache.pak:", id); continue; }
+  const num = (col, def = 0) => { const idx = si(col); return idx >= 0 && c[idx] !== "" && c[idx] != null ? parseInt(c[idx], 10) || 0 : def; };
+  const str = (col) => { const idx = si(col); return idx >= 0 ? (c[idx] || "").trim() : ""; };
+  const meta = HS_META[id];
+  const req = num("ReqLevel", 10);
+  const max = id === 1368 || id === 1384 ? 26 : id === 1358 ? 30 : Math.max(1, num("MaxLevel", 20));
+  const evalMax = max + 6;
+  let style = num("SkillStyle", 0);
+  let eqt = num("EqtLimit", -2);
+  let exp = num("IsExpSkill", 0);
+  if ([1363, 1382, 1365, 1368, 1384].includes(id)) exp = 1;
+  if (id === 1358) { style = 3; eqt = -2; } // Huyễn Nhãn Vân Yên: passive/buff clean in skillB
+
+  // Build lv map from LvlSetting1..20 / LvlData1..20 via huashan.lua
+  const lv = {};
+  for (let i = 1; i <= 20; i++) {
+    const attrKey = str("LvlSetting" + i);
+    let luaKey = str("LvlData" + i);
+    if (!attrKey || !luaKey) continue;
+    if (luaKey === "qingfeng_songshuang" && !luaSkills[luaKey]) luaKey = "wuji_jianqi1";
+    const tbl = luaSkills[luaKey];
+    if (!tbl || !tbl[attrKey]) continue;
+    lv[attrKey] = evalAttrLevels(tbl[attrKey], evalMax);
+  }
+
+  // Ensure Khí Tông active skills deal direct cold damage + seriesdamage_p immediately (without requiring manual candetonate)
+  const lx2 = luaSkills.longxuan2;
+  if (lx2 && lx2.colddamage_v) {
+    const lxCold = evalAttrLevels(lx2.colddamage_v, evalMax);
+    const lxSer = lx2.seriesdamage_p ? evalAttrLevels(lx2.seriesdamage_p, evalMax) : null;
+    if (id === 1372 && !lv.colddamage_v && luaSkills.wuji_jianqi1 && luaSkills.wuji_jianqi1.colddamage_v) {
+      lv.colddamage_v = evalAttrLevels(luaSkills.wuji_jianqi1.colddamage_v, evalMax);
+      if (!lv.seriesdamage_p) lv.seriesdamage_p = evalAttrLevels([[[1, 15], [20, 45]]], evalMax);
+    } else if (id === 1376 && !lv.colddamage_v) {
+      lv.colddamage_v = scaleRange(lxCold, 0.75);
+      if (lxSer && !lv.seriesdamage_p) lv.seriesdamage_p = lxSer;
+    } else if (id === 1380 && !lv.colddamage_v) {
+      lv.colddamage_v = scaleRange(lxCold, 1.0);
+      if (lxSer && !lv.seriesdamage_p) lv.seriesdamage_p = lxSer;
+    } else if (id === 1384 && !lv.colddamage_v) {
+      lv.colddamage_v = scaleRange(lxCold, 1.6);
+      lv.seriesdamage_p = evalAttrLevels([[[1, 30], [20, 80], [26, 95]]], evalMax);
+    }
+  }
+  // Ensure Kiếm Tông 1347/1351/1355/1360 have skill_cost_v if missing (moderate mana cost)
+  if (LEARNABLE_IDS.includes(id) && style === 0 && !lv.skill_cost_v) {
+    const baseMana = req >= 150 ? 45 : req >= 90 ? 35 : req >= 60 ? 25 : req >= 30 ? 18 : 12;
+    lv.skill_cost_v = evalAttrLevels([[[1, baseMana], [20, baseMana + 25]]], evalMax);
+  }
+
+  const startId = num("StartSkillId", 0);
+  const flyId = num("FlySkillId", 0);
+  const colId = num("CollidSkillId", 0);
+  const vanId = num("VanishedSkillId", 0);
+  const childId = num("ChildSkillId", 0);
+  const series = id === 1358 || style === 3 ? -1 : 2;
+  const radius = Math.max(0, num("AttackRadius", style === 0 ? 400 : 0));
+  const numMis = Math.max(0, num("ChildSkillNum", style === 0 ? 1 : 0));
+
+  skData.skills[id] = {
+    id,
+    n: meta.n,
+    prop: meta.prop || (style === 3 ? "Hỗ trợ bị động" : "Công kích nội công"),
+    desc: meta.desc || "",
+    series,
+    req,
+    max,
+    style,
+    attrib: id === 1358 ? 504 : num("Attrib", style === 3 ? 504 : 501),
+    eqt,
+    horse: num("HorseLimit", 0),
+    melee: num("IsMelee", 0),
+    phys: num("IsPhysical", 0),
+    aura: 0,
+    radius,
+    anim: num("CharAnimId", style === 3 ? 14 : 10),
+    wait: num("WaitTime", 0),
+    target: {
+      enemy: style === 0 ? 1 : num("TargetEnemy", 0),
+      ally: num("TargetAlly", 0),
+      self: style === 3 ? 0 : num("TargetSelf", 0),
+      only: num("TargetOnly", 0),
+    },
+    missileN: numMis,
+    missileLevel: num("ChildSkillLevel", -1),
+    base: num("BaseSkill", style === 0 ? 1 : 0),
+    exp,
+    cost: { type: num("SkillCostType", 0), v: num("CostValue", 0) },
+    state: num("StateSpecialId", 0),
+    sub: { child: childId, start: startId, fly: flyId, collide: colId, vanish: vanId },
+    script: "\\script\\skill\\huashan.lua",
+    lv,
+    lvKeys: Object.keys(lv),
+  };
+
+  if (LEARNABLE_IDS.includes(id)) {
+    tipData.names = tipData.names || {};
+    tipData.desc = tipData.desc || {};
+    tipData.names[id] = meta.n;
+    tipData.desc[id] = meta.desc || "";
+  }
+
+  // Compile vocong entry + missile + sprite
+  const ev = {};
+  if (startId && HS_META[startId]) ev.start = startId;
+  if (flyId && HS_META[flyId]) ev.fly = flyId;
+  if (colId && HS_META[colId]) ev.collide = colId;
+  if (vanId && HS_META[vanId]) ev.vanish = vanId;
+  let mis = 0, kid = 0;
+  if (style === 0 && childId) { mis = childId; compileMissile(mis); }
+  else if (childId && style !== 3) { kid = childId; }
+  const pre = ensureSpr(str("PreCastSpr"));
+  vc.sk[id] = {
+    n: meta.n,
+    style,
+    form: num("MisslesForm", style === 3 ? 7 : 1),
+    gen: num("MslsGenerate", 0),
+    genData: num("MslsGenerateData", 0),
+    ...(mis ? { mis } : {}),
+    ...(kid ? { kid } : {}),
+    num: Math.max(style === 0 ? 1 : 0, numMis),
+    kidLv: num("ChildSkillLevel", -1),
+    base: num("BaseSkill", style === 0 ? 1 : 0),
+    anim: num("CharAnimId", style === 3 ? 14 : 10),
+    melee: num("IsMelee", 0),
+    wait: num("WaitTime", 0),
+    tpc: num("TimePerCast", 0),
+    radius,
+    useAR: num("IsUseAR", 0),
+    byMis: num("ByMissle", style === 0 ? 1 : 0),
+    lr: num("LRSkill", style === 3 ? 3 : 0),
+    aura: 0,
+    shadow: num("MaxShadowNum", 0),
+    ev,
+    evLv: num("EventSkillLevel", 0),
+    doHurt: num("DoHurt", 0),
+    p: [num("Param1", 0), num("Param2", 0)],
+    tgt: {
+      only: num("TargetOnly", 0),
+      enemy: style === 0 ? 1 : num("TargetEnemy", 0),
+      ally: num("TargetAlly", 0),
+      self: style === 3 ? 0 : num("TargetSelf", 0),
+    },
+    phys: num("IsPhysical", 0),
+    series,
+    pre: pre || null,
+    snd: [null, null],
+    state: num("StateSpecialId", 0),
+  };
+
+  // Extract icon PNG from SkillIcon SPR
+  const iconSpr = str("SkillIcon");
+  if (iconSpr && LEARNABLE_IDS.includes(id)) {
+    const buf = readClientSpr(paks, iconSpr);
+    const png = sprFrame0ToPng(buf);
+    if (png) {
+      const fn = `hs_${id}.png`;
+      fs.writeFileSync(path.join(ICON_DIR, fn), png);
+      iconData.skills[String(id)] = `skill/${fn}`;
+      iconNewFiles.push(`assets/web/icon/skill/${fn}`);
+      iconsOk++;
+    } else {
+      console.warn("Missing icon PNG for skill", id, iconSpr);
+    }
+  }
+  skCount++;
+}
+
+// Upsert Hoa Sơn faction entry (id: 10)
+const hsFac = {
+  id: 10,
+  key: "huashan",
+  n: "Hoa Sơn phái",
+  series: 2,
+  skills: LEARNABLE_IDS,
+  camp: 3,
+  campVi: "trung lập",
+  tiers: TIERS,
+  books: BOOKS,
+};
+const fIdx = skData.factions.findIndex((f) => f.id === 10 || f.key === "huashan");
+if (fIdx >= 0) skData.factions[fIdx] = hsFac;
+else skData.factions.push(hsFac);
+
+// ---- 8. Luyện kỹ năng curves (90x / 120x / 150x) ----
+const curve90 = lknData.ky["328"] || lknData.ky["318"] || Object.values(lknData.ky)[0];
+const curve120 = lknData.ky["712"] || curve90.map((v) => Math.round(v * 2));
+const curve150 = lknData.ky["1061"] || curve90.map((v) => Math.round(v * 1.6));
+lknData.ky["1363"] = [...curve90];
+lknData.ky["1382"] = [...curve90];
+lknData.ky["1365"] = [...curve120];
+lknData.ky["1368"] = [...curve150];
+lknData.ky["1384"] = [...curve150];
+lknData.ten = lknData.ten || {};
+lknData.ten["1363"] = "Thái Nhạc Tam Thanh Phong";
+lknData.ten["1382"] = "Phách Thạch Phá Ngọc";
+lknData.ten["1365"] = "Tử Hà Kiếm Khí";
+lknData.ten["1368"] = "Độc Cô Cửu Kiếm";
+lknData.ten["1384"] = "Thần Quang Toàn Nhiễu";
+
+// ---- 9. Kỳ Trân Các: thêm sách 90x & 150x Hoa Sơn ----
+const hsBooks = [
+  ["ms:hs90k", { n: "Hoa Sơn Kiếm Tông Mật Tịch (90)", intro: "Bí kíp Kiếm Tông Hoa Sơn, lĩnh hội tuyệt kỹ <Thái Nhạc Tam Thanh Phong>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1363, lv: 1, phai: 10, cap: 80 } }, 25],
+  ["ms:hs90q", { n: "Hoa Sơn Khí Tông Mật Tịch (90)", intro: "Bí kíp Khí Tông Hoa Sơn, lĩnh hội tuyệt kỹ <Phách Thạch Phá Ngọc>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1382, lv: 1, phai: 10, cap: 80 } }, 25],
+  ["ms:hs150k", { n: "Độc Cô Cửu Kiếm Mật Tịch (150)", intro: "Tuyệt học 150 Kiếm Tông Hoa Sơn, lĩnh hội <Độc Cô Cửu Kiếm>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1368, lv: 1, phai: 10, cap: 150 } }, 50],
+  ["ms:hs150q", { n: "Thần Quang Toàn Nhiễu Mật Tịch (150)", intro: "Tuyệt học 150 Khí Tông Hoa Sơn, lĩnh hội <Thần Quang Toàn Nhiễu>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1384, lv: 1, phai: 10, cap: 150 } }, 50],
+];
+const biKipTab = ktcData.the && ktcData.the.find((t) => /bí kíp/i.test(t.n || ""));
+for (const [bk, bObj, gia] of hsBooks) {
+  ktcData.items[bk] = bObj;
+  if (biKipTab && !biKipTab.hang.some((x) => x.k === bk)) {
+    const trIdx = biKipTab.hang.findIndex((x) => x.trangMoi);
+    if (trIdx >= 0) biKipTab.hang.splice(trIdx, 0, { k: bk, gia });
+    else biKipTab.hang.push({ k: bk, gia });
+  }
+}
+
+// ---- 10. NPC Tiếp dẫn Hoa Sơn tại Ba Lăng huyện (map 53) ----
+const existingFacKeys = Object.keys(dlgData.npcs).filter((k) => k !== "huashan");
+const hsOther = {};
+const hsNodes = {
+  "eligible:default_talk": {
+    t: "talk",
+    text: ["Hoa Sơn phái ta nổi danh thiên hạ với Kiếm Tông tinh diệu và Khí Tông hùng hậu. Nay giang hồ loạn lạc, bản phái rộng cửa thu nạp đệ tử hệ Thủy tài đức."],
+    next: "eligible:enroll_select",
+  },
+  "eligible:enroll_select": {
+    t: "say",
+    text: ["Các hạ có muốn bái nhập Hoa Sơn phái của chúng ta không?"],
+    opts: [
+      ["Gia nhập Hoa Sơn phái", "eligible:go"],
+      ["Để ta suy nghĩ kỹ lại xem", ""],
+    ],
+  },
+  "eligible:go": {
+    t: "act",
+    acts: [
+      ["SetRevPos", 53, 19],
+      ["SetFaction", "huashan"],
+      ["SetCamp", 3],
+      ["SetCurCamp", 3],
+      ["SetRank", 31],
+      ["learn", 10],
+      ["Msg2Player", "Hoan nghênh bạn gia nhập Hoa Sơn phái! Học được Bạch Hồng Quán Nhật, Kiếm Tông Tổng Quyết, Dưỡng Ngô Kiếm Pháp, Thanh Vân Tống Sảng, Long Nhiễu Thân."],
+      ["AddNote", "gia nhập Hoa Sơn phái"],
+      ["Msg2Faction", "huashan", "{TEN} từ hôm nay gia nhập Hoa Sơn phái. Xin bái kiến các vị sư huynh sư tỷ!", "{TEN}"],
+    ],
+  },
+  "low:default_talk": {
+    t: "talk",
+    text: ["Các hạ tuy có tư chất hệ Thủy, nhưng hãy rèn luyện đạt cấp 10 rồi quay lại bái nhập Hoa Sơn phái."],
+    next: "",
+  },
+  "otherSeries:default_talk": {
+    t: "talk",
+    text: ["Hoa Sơn phái ta chỉ thu nạp đệ tử mang ngũ hành hệ Thủy. (Nếu muốn đổi sang Hoa Sơn phái, hãy dùng Tín vật môn phái tại Lãnh Ngạo Thần.)"],
+    next: "",
+  },
+  "member:default_talk": {
+    t: "say",
+    text: ["Đồng môn sư đệ / sư muội, kiếm ý hôm nay đã tinh tiến thêm chưa?"],
+    opts: [
+      ["Nhờ sư huynh chỉ điểm thêm", ""],
+      ["Cáo từ", ""],
+    ],
+  },
+};
+for (const fk of existingFacKeys) {
+  hsOther[fk] = `o_${fk}:default_talk`;
+  hsNodes[`o_${fk}:default_talk`] = {
+    t: "talk",
+    text: ["Thì ra là đồng đạo từ quý phái ghé thăm. Kiếm tông khí tông vốn đồng nguyên, hẹn ngày luận kiếm trên đỉnh Hoa Sơn!"],
+    next: "",
+  };
+  const nObj = dlgData.npcs[fk];
+  if (nObj && nObj.cases && nObj.cases.other) {
+    nObj.cases.other.huashan = "o_huashan:default_talk";
+    nObj.nodes["o_huashan:default_talk"] = {
+      t: "talk",
+      text: ["Các hạ là đệ tử Hoa Sơn phái! Nghe danh Độc Cô Cửu Kiếm đã lâu, hẹn ngày so tài cùng bản phái."],
+      next: "",
+    };
+  }
+}
+dlgData.npcs.huashan = {
+  fac: 10,
+  name: "Hoa Sơn Đệ Tử",
+  tpl: 171,
+  res: "enemy169",
+  kind: 3,
+  tplName: "Đệ tử Hoa Sơn phái",
+  cases: {
+    eligible: "eligible:default_talk",
+    low: "low:default_talk",
+    otherSeries: "otherSeries:default_talk",
+    member: "member:default_talk",
+    other: hsOther,
+  },
+  nodes: hsNodes,
+};
+
+npcThem.maps = npcThem.maps || {};
+npcThem.maps["53"] = (npcThem.maps["53"] || []).filter((n) => n && n.dlg !== "huashan");
+npcThem.maps["53"].push({
+  tpl: 171,
+  res: "enemy169",
+  name: "Hoa Sơn Đệ Tử",
+  x: 52280,
+  y: 102120,
+  dlg: "huashan",
+  kind: "talk",
+});
+
+// ---- 11. Write all JSONs ----
+fs.writeFileSync(SK_JSON, JSON.stringify(skData), "utf8");
+fs.writeFileSync(TIP_JSON, JSON.stringify(tipData), "utf8");
+fs.writeFileSync(VC_JSON, JSON.stringify(vc), "utf8");
+fs.writeFileSync(ICON_JSON, JSON.stringify(iconData), "utf8");
+fs.writeFileSync(LKN_JSON, JSON.stringify(lknData), "utf8");
+fs.writeFileSync(KTC_JSON, JSON.stringify(ktcData), "utf8");
+fs.writeFileSync(DLG_JSON, JSON.stringify(dlgData), "utf8");
+fs.writeFileSync(NPCTHEM_JSON, JSON.stringify(npcThem), "utf8");
+
+for (const p of paks) fs.closeSync(p.fd);
+
+console.log("Hoa Sơn extraction complete!");
+console.log(`  Skills compiled: ${skCount} (learnable: ${LEARNABLE_IDS.length})`);
+console.log(`  Missiles added: ${miAdded}`);
+console.log(`  Missile SPRs added: ${sprAdded} (reused: ${sprReused}, missing: ${sprMissing.length})`);
+if (sprMissing.length) console.log("  Missing SPRs:", sprMissing);
+console.log(`  Icons PNG generated: ${iconsOk}/${LEARNABLE_IDS.length}`);
+console.log("  New vocong spr files:", sprNewFiles.map((p) => path.relative(NODE_ROOT, p).replace(/\\/g, "/")));
+console.log("  New icon files:", iconNewFiles.length);
