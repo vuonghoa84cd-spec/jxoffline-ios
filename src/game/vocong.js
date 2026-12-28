@@ -437,6 +437,10 @@ export function addAttrs(B, attrs, hoan = false) {
       case "poisonenhance_p": B.enh.poison = (B.enh.poison || 0) + x; break;
       case "meleedamagereturn_p": B.thornsPct += x; break;
       case "rangedamagereturn_p": B.rangeReturnPct += x; break;
+      case "damage2addmana_p": B.dmg2mana = (B.dmg2mana || 0) + x; break;
+      case "meleedamagereturnmana_p": B.thornsPct += x; B.dmg2mana = (B.dmg2mana || 0) + Math.round(x / 2); break;
+      case "rangedamagereturnmana_p": B.rangeReturnPct += x; B.dmg2mana = (B.dmg2mana || 0) + Math.round(x / 2); break;
+      case "manatoskill_enhance": case "skill_enhance": B.skillPct = (B.skillPct || 0) + x; break;
       // Thiếu Lâm Đại Thừa Như Lai Chú (anh 10/11): phản độc (engine "Phan don doc sat" — World.phanDoc), phản bùa (KMissle m_ReturnSkill — tkbot.js tkPhanBua)
       case "poisondamagereturn_p": B.poisonRetPct += x; break;
       case "returnskill_p": B.phanBua += x; break;
@@ -464,6 +468,7 @@ export function addAttrs(B, attrs, hoan = false) {
 export const emptyB = () => ({ str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0, stamina: 0, res: {}, resAll: 0, resMax: {}, wdmg: null, dmgAdd: 0, dmgPct: 0,
   elem: {}, elemMagic: {}, hoanElem: {}, hoanMagic: {}, enh: {}, atkSpeed: 0, castSpeed: 0, moveSpeed: 0, ar: 0, arPct: 0, def: 0, lifeRegen: 0, manaRegen: 0, lifeSteal: 0, manaSteal: 0,
   thorns: 0, thornsPct: 0, rangeReturnPct: 0, poisonRetPct: 0, phanBua: 0, lifeRegenPct: 0, luck: 0, ignoreDef: 0, crit: 0, lifePct: 0, manaPct: 0, manaShield: 0, noiHoThan: 0, sorb: 0, vsSeries: {}, fromSeries: {},
+  skillPct: 0, dmg2mana: 0,
   feEnhance: 0, feResist: 0, antiSorb: 0, blockRate: 0, antiBlock: 0, critResist: 0, critFx: 0, reduceCd: 0, expPct: 0, manaRegenPct: 0, tgDoc: 0, tgCham: 0, boQua: { phys: 0, poison: 0, cold: 0, fire: 0, light: 0 },
   tgph: 0, tglc: 0, tgc: 0, tgtd: 0, boQuaDoc: 0 });
 export function mergeB(a, b) {
@@ -1109,7 +1114,10 @@ export function installVoCong(World) {
       if (LUYEN.has(+m.src.root) && this.luyenDem && !(e.dummy && !e.coc)) this.luyenDem.set(+m.src.root, (this.luyenDem.get(+m.src.root) || 0) + 1);
       if (!e.alive) return;
       // chiêu 120 tự phát khi đòn có độc / lửa (engine KNpc::ReceiveDamage autoattackskill — Ngũ Độc Hấp Tinh Yểm, Cái Bang Hỗn Thiên Khí Công)
-      if (A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0) this.trigAuto("autoattackskill", e);
+      // + Hoa Sơn 1369 Cửu Kiếm Hợp Nhất: tự phát Độc Cô Cửu Kiếm trên mọi đòn đánh khi bùa đang bật
+      const hasElem = !!(A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0);
+      if (hasElem) this.trigAuto("autoattackskill", e);
+      else if (p.buffs.has(1369)) this.trigAuto("autoattackskill", e, 1369);
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
       this.p5TrangThai(e);
       if (r.cold > 0) this.slowMob(e, this.quaiVC ? this.khungCham(A) : null);
@@ -1198,9 +1206,10 @@ export function installVoCong(World) {
     // Dòng autoattackskill / autoreplyskill / autorescueskill của chiêu đã học (bị động, hoặc bùa đang bật) = [(mã << 8) + cấp, −1, (vòng hồi
     // << 8) + tỉ lệ %]: đủ tỉ lệ và hết hồi thì tự ra chiêu mã đó. Engine (KNpc::ReceiveDamage): autoreply khi bị địch đánh, autoattack khi đòn
     // của mình có độc / lửa, autorescue khi sinh lực < 25 % (bản máy chủ này để trống lời gọi — làm theo mô tả của chiêu)
-    trigAuto(key, e) {
+    trigAuto(key, e, onlySid = 0) {
       const p = this.player, cd = (p.trigCd = p.trigCd || {});
       for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) { // + cấp Báo Đáp Ân Sư (anh 16/11)
+        if (onlySid && +sid !== onlySid) continue;
         const s = this.skDef(sid); if (!s || !(lv > 0)) continue;
         // autodeathskill (Thiên Nhẫn Ma Âm Phệ Phách — dòng không hết hạn, có từ lần ra chiêu đầu): chết thì tự phát chiêu Hoảng loạn (anh 10/11 soát chiêu 120)
         if (key === "autodeathskill" ? !(p.cd && p.cd[sid]) : s.style !== 3 && !p.buffs.has(+sid)) continue;
@@ -1345,14 +1354,16 @@ export function installVoCong(World) {
       const kmAmp = 1 + (p.feEnhance || 0) / 10000 + (p.antiSorb || 0) / 2000;
       v *= (1 + sup / 100) * (1 + (p.skillPct || 0) / 100) * kmAmp * this.serK(s, A, src, e) * this.noiK(s) * this.kyK(s, src);
       const crit = Math.random() * 100 < Math.max(0, ((A.deadlystrike_p && A.deadlystrike_p[0]) || 0) + (p.crit || 0) - ((e && e.critResist) || 0));
+      const fatal = !!(A.fatallystrike_p && A.fatallystrike_p[0] > 0 && Math.random() * 100 < A.fatallystrike_p[0]);
       if (crit) v *= 2 + (p.critFx || 0) / 100; // critFx: hiệu quả trọng kích (Kinh mạch mở rộng — itemdb.js)
+      if (fatal) v *= 1.5; // Chí tử (Độc Cô Cửu Kiếm): +50% sát thương bùng nổ
       if (!v) return { v: 0, none: true }; // chỉ có độc: không hiện số (bản đầu hiện "1"), độc gắn sau ở misHit
       let blocked = false;
       if (e && e.blockRate > 0) {
         const blk = Math.max(0, Math.min(60, e.blockRate - (p.antiBlock || 0)));
         if (blk > 0 && Math.random() * 100 < blk) { v = Math.max(1, Math.floor(v * 0.5)); blocked = true; }
       }
-      return { v: Math.max(1, Math.floor(v)), crit, ...(blocked ? { blocked } : {}), cold, hurt: k.doHurt || 0 };
+      return { v: Math.max(1, Math.floor(v)), crit: crit || fatal, ...(blocked ? { blocked } : {}), cold, hurt: k.doHurt || 0 };
     },
     // Phần 5 (13/12): dòng gây choáng / gây thụ thương của đồ (Văn Cương, Tinh Thần Thạch, Thiên Cang Phù, Danh Hiệp…) — mỗi đòn trúng quái thử
     // tỉ lệ (tối đa 50 %): choáng 9 khung, thụ thương = khựng 6 khung (đứng yên như engine DoHurt); "kéo dài thời gian" cộng % số khung. Boss

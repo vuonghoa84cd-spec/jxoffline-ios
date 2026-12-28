@@ -396,16 +396,19 @@ function evalAttrLevels(val, maxLv) {
 const HS_META = {
   // Kiếm Tông (Ngoại công — Kiếm)
   1347: { n: "Bạch Hồng Quán Nhật", prop: "Công kích ngoại công", desc: "Chiêu thức nhập môn Kiếm Tông Hoa Sơn, đâm kiếm băng sát xuyên thấu mục tiêu phía trước." },
-  1349: { n: "Kiếm Tông Tổng Quyết", prop: "Hỗ trợ bị động", desc: "Tâm pháp căn bản Kiếm Tông Hoa Sơn, tăng sát thương vật lý và tốc độ đánh khi dùng kiếm." },
-  1350: { n: "Dưỡng Ngô Kiếm Pháp", prop: "Hỗ trợ bị động", desc: "Kiếm pháp tâm quyết Hoa Sơn, tăng tỷ lệ chí mạng." },
-  1351: { n: "Kim Nhạn Hoành Không", prop: "Công kích ngoại công", desc: "Chiêu thức cấp 30 Kiếm Tông Hoa Sơn, phóng 3 kiếm khí băng hàn liên hoàn về phía mục tiêu." },
+  1349: { n: "Kiếm Tông Tổng Quyết", prop: "Hỗ trợ bị động", desc: "Tâm pháp căn bản Kiếm Tông Hoa Sơn, tăng sát thương vật lý, tốc độ đánh và sinh lực tối đa." },
+  1350: { n: "Dưỡng Ngô Kiếm Pháp", prop: "Hỗ trợ bị động", desc: "Kiếm pháp tâm quyết cấp 20 Hoa Sơn, tăng mạnh tỷ lệ chí mạng." },
+  1351: { n: "Kim Nhạn Hoành Không", prop: "Công kích ngoại công", desc: "Chiêu thức cấp 30 Kiếm Tông Hoa Sơn, phóng 3 kiếm khí băng hàn xuyên thấu mục tiêu." },
   1354: { n: "Hi Di Kiếm Pháp", prop: "Hỗ trợ bị động", desc: "Kiếm pháp thượng thừa Hoa Sơn, tăng mạnh ngoại công vật lý." },
-  1355: { n: "Thiên Thân Đảo Huyền", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 50 Kiếm Tông Hoa Sơn, tấn công 4 đạo kiếm ảnh xoay quanh mục tiêu." },
-  1358: { n: "Huyễn Nhãn Vân Yên", prop: "Hỗ trợ bị động", desc: "Trấn phái tâm pháp Hoa Sơn, tăng băng sát, sinh lực tối đa và tốc độ di chuyển." },
-  1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng 6 đạo kiếm khí băng sát diện rộng." },
+  1355: { n: "Thiên Thân Đảo Huyền", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 50 Kiếm Tông Hoa Sơn, gọi 4 đạo kiếm ảnh xoay quanh tấn công mục tiêu." },
+  1358: { n: "Huyễn Nhãn Vân Yên", prop: "Hỗ trợ bị động", desc: "Trấn phái tâm pháp Hoa Sơn, tăng băng sát ngoại/nội công, sinh lực tối đa và tốc độ di chuyển." },
+  1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng liên hoàn 3 đợt kiếm khí tam sắc diện rộng." },
   1363: { n: "Thái Nhạc Tam Thanh Phong", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 90 Kiếm Tông Hoa Sơn, liên hoàn tam tiên kiếm khí sát thương băng + chí mạng cực mạnh." },
+  1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm", prop: "Hỗ trợ chủ động", desc: "Tâm pháp cấp 90 Kiếm Tông Hoa Sơn, tăng sát thương vật lý, chí mạng và khi bị tấn công có tỉ lệ tự động phát động Thái Nhạc Tam Thanh Phong." },
   1365: { n: "Tử Hà Kiếm Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tự động hộ thể hồi phục sinh lực khi nguy cấp." },
   1368: { n: "Độc Cô Cửu Kiếm", prop: "Công kích ngoại công", desc: "Tuyệt học cấp 150 Kiếm Tông Hoa Sơn, 9 đường kiếm ý hợp nhất gây sát thương chí tử cực đại." },
+  1369: { n: "Cửu Kiếm Hợp Nhất", prop: "Hỗ trợ chủ động", desc: "Tâm pháp cấp 150 Kiếm Tông Hoa Sơn, tăng tốc độ đánh, chí tử và khi xuất chiêu có tỉ lệ tự động phát động Độc Cô Cửu Kiếm." },
+  1370: { n: "Hạo Nhiên Chi Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tăng tỷ lệ hóa giải sát thương (đỡ đòn) khi chiến đấu." },
   // Khí Tông (Nội công — Kiếm)
   1372: { n: "Thanh Vân Tống Sảng", prop: "Công kích nội công", desc: "Chiêu thức nhập môn Khí Tông Hoa Sơn, phóng kiếm khí băng hàn nội công." },
   1374: { n: "Long Nhiễu Thân", prop: "Hỗ trợ bị động", desc: "Tâm pháp Khí Tông Hoa Sơn, tăng nội lực tối đa và tốc độ hồi phục nội lực." },
@@ -425,11 +428,8 @@ const HS_META = {
   1359: { n: "Huyễn Nhãn Vân Yên 2" },
   1361: { n: "Thương Tùng Nghênh Khách 2" },
   1362: { n: "Thương Tùng Nghênh Khách 3" },
-  1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm" },
   1366: { n: "Lạc Nhạn Kinh Hồng" },
   1367: { n: "Tử Hà Kiếm Khí 3" },
-  1369: { n: "Cửu Kiếm Hợp Nhất" },
-  1370: { n: "Hạo Nhiên Chi Khí" },
   1371: { n: "Hạo Nhiên Chi Khí 2" },
   1373: { n: "Thanh Phong Chiếm Vị" },
   1377: { n: "Long Huyền Kiếm Khí 2" },
@@ -445,31 +445,34 @@ const HS_META = {
   1420: { n: "Kiếm Pháp - Thái Nhạc Tam Thanh Phong" },
   1421: { n: "Kiếm Pháp - Độc Cô Cửu Kiếm" },
 };
-const LEARNABLE_IDS = [1347, 1349, 1350, 1372, 1374, 1375, 1351, 1376, 1354, 1378, 1355, 1379, 1358, 1360, 1380, 1363, 1382, 1365, 1368, 1384];
+const LEARNABLE_IDS = [1347, 1349, 1372, 1374, 1350, 1375, 1351, 1376, 1354, 1378, 1355, 1379, 1358, 1360, 1380, 1363, 1364, 1382, 1365, 1370, 1368, 1369, 1384];
 const ALL_HS_IDS = Object.keys(HS_META).map(Number).sort((a, b) => a - b);
 const TIERS = {
-  "10": [1347, 1349, 1350, 1372, 1374],
-  "20": [1375],
+  "10": [1347, 1349, 1372, 1374],
+  "20": [1350, 1375],
   "30": [1351, 1376],
   "40": [1354, 1378],
   "50": [1355, 1379],
   "60": [1358, 1360, 1380],
 };
 const BOOKS = {
-  "90": [1363, 1382],
-  "120": [1365],
-  "150": [1368, 1384],
+  "90": [1363, 1364, 1382],
+  "120": [1365, 1370],
+  "150": [1368, 1369, 1384],
 };
 
-// ---- 5. Đọc dữ liệu nguồn từ _slistcache.pak ----
+// ---- 5. Đọc dữ liệu nguồn từ _slistcache.pak (ưu tiên loose script/skill/huashan.lua đã chỉnh chuẩn) ----
 const paks = loadPaks();
 const pkSl = paks.find((p) => p.name.toLowerCase() === "_slistcache.pak");
 if (!pkSl) throw new Error("Missing _slistcache.pak in CLIEN_ACEV5/data");
 
 const skBuf = readPakEntry(pkSl, pkSl.map.get(gFileName2Id("\\settings\\skills.txt")));
 const miBuf = readPakEntry(pkSl, pkSl.map.get(gFileName2Id("\\settings\\missles.txt")));
+const looseLuaPath = path.join(CLIENT_ROOT, "script/skill/huashan.lua");
 const luaBuf = readPakEntry(pkSl, pkSl.map.get(gFileName2Id("\\script\\skill\\huashan.lua")));
-const luaSrc = (luaBuf ? luaBuf.toString("latin1") : fs.readFileSync(path.join(CLIENT_ROOT, "script/skill/huashan.lua"), "latin1"));
+const luaSrc = fs.existsSync(looseLuaPath)
+  ? fs.readFileSync(looseLuaPath, "latin1")
+  : luaBuf.toString("latin1");
 const luaSkills = parseLuaSkills(luaSrc);
 console.log("Parsed huashan.lua skills:", Object.keys(luaSkills).length);
 
@@ -566,8 +569,9 @@ const parseAnimInfo = (str) => {
 };
 
 let miAdded = 0;
-function compileMissile(mid) {
-  if (!mid || vc.mi[mid]) return;
+function compileMissile(mid, force = false) {
+  if (!mid) return;
+  if (!force && vc.mi[mid]) return;
   const c = pcMi.get(mid);
   if (!c) return;
   const num = (col, def = 0) => { const idx = mi(col); return idx >= 0 && c[idx] !== "" && c[idx] != null ? parseInt(c[idx], 10) || 0 : def; };
@@ -630,6 +634,34 @@ function compileMissile(mid) {
 }
 
 // ---- 7. Compile all Hoa Sơn skills -> skills.json, vocong.json, tip.json, icon PNGs ----
+// Force-compile core Hoa Sơn missiles 412..429 (including 423 Ma Vân Kiếm Khí!)
+for (let mid = 412; mid <= 429; mid++) compileMissile(mid, true);
+// Per-missile fixes for clean visuals & official combat feel
+if (vc.mi[413]) { vc.mi[413].colVanish = 0; vc.mi[413].dmgInt = 6; } // Kim Nhạn Hoành Không: xuyên mượt
+if (vc.mi[414]) { vc.mi[414].colVanish = 0; vc.mi[414].life = 32; vc.mi[414].dmgInt = 8; vc.mi[414].dmgR = 2; vc.mi[414].colR = 2; vc.mi[414].range = 1; } // Thiên Thân Đảo Huyền: 4 kiếm ảnh xoay quanh
+for (const mid of [415, 416, 417]) {
+  if (vc.mi[mid]) { vc.mi[mid].colVanish = 0; vc.mi[mid].dmgInt = 10; vc.mi[mid].range = 0; vc.mi[mid].colR = 1; }
+}
+if (vc.mi[421]) { vc.mi[421].life = 54; vc.mi[421].dmgInt = 9; vc.mi[421].dmgR = 5; vc.mi[421].colR = 5; vc.mi[421].range = 1; vc.mi[421].colVanish = 0; } // Long Huyền: 3s AoE
+if (vc.mi[423]) { vc.mi[423].life = 54; vc.mi[423].dmgInt = 9; vc.mi[423].dmgR = 5; vc.mi[423].colR = 5; vc.mi[423].range = 1; vc.mi[423].colVanish = 0; } // Ma Vân: 3s AoE
+for (const mid of [420, 422, 424]) {
+  if (vc.mi[mid]) { vc.mi[mid].life = 28; vc.mi[mid].dmgInt = 14; vc.mi[mid].dmgR = 5; vc.mi[mid].colR = 5; vc.mi[mid].range = 1; vc.mi[mid].colVanish = 0; }
+}
+if (vc.mi[425]) {
+  // Thần Quang Toàn Nhiễu 150x: gắn sprite xoáy khí + bùng nổ thực từ 420 & 424 (gốc bị trống!)
+  vc.mi[425].move = 0;
+  vc.mi[425].speed = 0;
+  vc.mi[425].life = 36;
+  vc.mi[425].range = 1;
+  vc.mi[425].colR = 5;
+  vc.mi[425].dmgR = 5;
+  vc.mi[425].dmgInt = 9;
+  vc.mi[425].colVanish = 0;
+  vc.mi[425].explode = 1;
+  if (vc.mi[420] && vc.mi[420].a[1]) vc.mi[425].a[1] = { ...vc.mi[420].a[1] };
+  if (vc.mi[424] && vc.mi[424].a[1]) vc.mi[425].a[2] = { ...vc.mi[424].a[1] };
+}
+
 const iconNewFiles = [];
 const scaleRange = (arr, k) => arr.map(([p1, p2, p3]) => [Math.round(p1 * k), p2, Math.round(p3 * k)]);
 let skCount = 0, iconsOk = 0;
@@ -640,14 +672,20 @@ for (const id of ALL_HS_IDS) {
   const num = (col, def = 0) => { const idx = si(col); return idx >= 0 && c[idx] !== "" && c[idx] != null ? parseInt(c[idx], 10) || 0 : def; };
   const str = (col) => { const idx = si(col); return idx >= 0 ? (c[idx] || "").trim() : ""; };
   const meta = HS_META[id];
-  const req = num("ReqLevel", 10);
-  const max = id === 1368 || id === 1384 ? 26 : id === 1358 ? 30 : Math.max(1, num("MaxLevel", 20));
+  let req = num("ReqLevel", 10);
+  const max = [1368, 1369, 1384].includes(id) ? 26 : id === 1358 ? 30 : Math.max(1, num("MaxLevel", 20));
   const evalMax = max + 6;
   let style = num("SkillStyle", 0);
   let eqt = num("EqtLimit", -2);
   let exp = num("IsExpSkill", 0);
-  if ([1363, 1382, 1365, 1368, 1384].includes(id)) exp = 1;
-  if (id === 1358) { style = 3; eqt = -2; } // Huyễn Nhãn Vân Yên: passive/buff clean in skillB
+  if ([1363, 1364, 1382, 1365, 1370, 1368, 1369, 1384].includes(id)) exp = 1;
+  if (id === 1350) req = 20;
+  if (id === 1358) { style = 3; eqt = -2; } // Huyễn Nhãn Vân Yên: passive clean in skillB
+  if (id === 1364) { req = 90; style = 2; eqt = -2; }
+  if (id === 1365) { req = 120; style = 3; eqt = -2; }
+  if (id === 1366) { style = 2; eqt = -2; } // Lạc Nhạn Kinh Hồng: self-heal buff
+  if (id === 1369) { req = 150; style = 2; eqt = -2; }
+  if (id === 1370) { req = 120; style = 3; eqt = -2; }
 
   // Build lv map from LvlSetting1..20 / LvlData1..20 via huashan.lua
   const lv = {};
@@ -661,7 +699,84 @@ for (const id of ALL_HS_IDS) {
     lv[attrKey] = evalAttrLevels(tbl[attrKey], evalMax);
   }
 
-  // Ensure Khí Tông active skills deal direct cold damage + seriesdamage_p immediately (without requiring manual candetonate)
+  // Exact per-skill Lua fixes & balancing
+  if (id === 1349) {
+    // CRITICAL: strip negative mana regen (-10000 / -200) & duplicate attackspeed_yan_v
+    delete lv.manareplenish_v;
+    delete lv.manareplenish_p;
+    delete lv.attackspeed_yan_v;
+    if (luaSkills.jianzong_zongjue && luaSkills.jianzong_zongjue.lifemax_yan_p) {
+      lv.lifemax_yan_p = evalAttrLevels(luaSkills.jianzong_zongjue.lifemax_yan_p, evalMax);
+    } else if (!lv.lifemax_yan_p) {
+      lv.lifemax_yan_p = evalAttrLevels([[[1, 10], [25, 30], [36, 30]], [[1, -1], [2, -1]]], evalMax);
+    }
+  }
+  if (id === 1358 && luaSkills.huanyan_yunyan && luaSkills.huanyan_yunyan.addcolddamage_v) {
+    // Bổ sung addcolddamage_v cho Kiếm Tông ngoại công (có trong loose huashan.lua)
+    lv.addcolddamage_v = evalAttrLevels(luaSkills.huanyan_yunyan.addcolddamage_v, evalMax);
+    if (luaSkills.huanyan_yunyan.addcoldmagic_v) {
+      lv.addcoldmagic_v = evalAttrLevels(luaSkills.huanyan_yunyan.addcoldmagic_v, evalMax);
+    }
+  }
+  if ([1360, 1361, 1362].includes(id)) {
+    lv.physicsenhance_p = evalAttrLevels([[[1, 35], [20, 145], [26, 185], [32, 220]]], evalMax);
+    lv.colddamage_v = evalAttrLevels([[[1, 25], [20, 180], [26, 260]], [[1, 0], [2, 0]], [[1, 35], [20, 240], [26, 340]]], evalMax);
+    lv.seriesdamage_p = evalAttrLevels([[[1, 10], [20, 45], [26, 55]]], evalMax);
+  }
+  if (id === 1363) {
+    lv.skill_cost_v = evalAttrLevels([[[1, 30], [20, 55], [26, 62]]], evalMax);
+  }
+  if (id === 1364) {
+    delete lv.manareplenish_v;
+    delete lv.manareplenish_p;
+    lv.autoreplyskill = evalAttrLevels([
+      [[1, 1363 * 256 + 1], [20, 1363 * 256 + 20], [26, 1363 * 256 + 26]],
+      [[1, 10800], [26, 10800]],
+      [[1, 8 * 18 * 256 + 10], [20, 8 * 18 * 256 + 30], [26, 8 * 18 * 256 + 35]],
+    ], evalMax);
+    lv.addphysicsdamage_p = evalAttrLevels([[[1, 15], [20, 55], [26, 70]], [[1, 10800], [26, 10800]]], evalMax);
+    lv.deadlystrikeenhance_p = evalAttrLevels([[[1, 5], [20, 15], [26, 20]], [[1, 10800], [26, 10800]]], evalMax);
+    lv.skill_cost_v = evalAttrLevels([[[1, 25], [20, 50], [26, 60]]], evalMax);
+  }
+  if (id === 1368) {
+    lv.skill_cost_v = evalAttrLevels([[[1, 40], [20, 65], [26, 78]]], evalMax);
+  }
+  if (id === 1369) {
+    delete lv.manareplenish_v;
+    delete lv.manareplenish_p;
+    lv.autoattackskill = evalAttrLevels([
+      [[1, 1368 * 256 + 1], [20, 1368 * 256 + 20], [26, 1368 * 256 + 26]],
+      [[1, 10800], [26, 10800]],
+      [[1, 8 * 18 * 256 + 10], [20, 8 * 18 * 256 + 30], [26, 8 * 18 * 256 + 35]],
+    ], evalMax);
+    lv.attackspeed_v = evalAttrLevels([[[1, 6], [20, 22], [26, 28]], [[1, 10800], [26, 10800]]], evalMax);
+    lv.fatallystrike_p = evalAttrLevels([[[1, 5], [20, 18], [26, 24]], [[1, 10800], [26, 10800]]], evalMax);
+    lv.skill_cost_v = evalAttrLevels([[[1, 35], [20, 70], [26, 82]]], evalMax);
+  }
+  if (id === 1370) {
+    lv.addblockrate = evalAttrLevels([[[1, 6], [20, 30], [26, 36]], [[1, -1], [26, -1]], [[1, 0], [26, 0]]], evalMax);
+  }
+  if (id === 1376) {
+    lv.addskilldamage2 = evalAttrLevels([[[1, 1384], [2, 1384]], [[1, 0], [2, 0]], [[1, 1], [20, 50], [26, 60]]], evalMax);
+    lv.skill_cost_v = evalAttrLevels([[[1, 25], [20, 85], [26, 105]]], evalMax);
+  }
+  if (id === 1380) {
+    lv.addskilldamage2 = evalAttrLevels([[[1, 1384], [2, 1384]], [[1, 0], [2, 0]], [[1, 1], [20, 60], [26, 70]]], evalMax);
+    lv.skill_cost_v = evalAttrLevels([[[1, 35], [20, 110], [26, 135]]], evalMax);
+  }
+  if (id === 1382) {
+    lv.addskilldamage1 = evalAttrLevels([[[1, 1384], [2, 1384]], [[1, 0], [2, 0]], [[1, 1], [20, 70], [26, 80]]], evalMax);
+  }
+  if (id === 1384) {
+    lv.colddamage_v = evalAttrLevels([[[1, 160], [20, 2200], [26, 3200]], [[1, 0], [2, 0]], [[1, 220], [20, 2800], [26, 4000]]], evalMax);
+    lv.seriesdamage_p = evalAttrLevels([[[1, 30], [20, 80], [26, 95]]], evalMax);
+    lv.skill_cost_v = evalAttrLevels([[[1, 50], [20, 120], [26, 150]]], evalMax);
+  }
+  if ([1412, 1413].includes(id)) {
+    lv.stun_p = evalAttrLevels([[[1, 25], [20, 60], [26, 70]], [[1, 18], [20, 54], [26, 60]], [[1, 0], [26, 0]]], evalMax);
+  }
+
+  // Ensure Khí Tông active skills deal direct cold damage + seriesdamage_p immediately
   const lx2 = luaSkills.longxuan2;
   if (lx2 && lx2.colddamage_v) {
     const lxCold = evalAttrLevels(lx2.colddamage_v, evalMax);
@@ -675,9 +790,6 @@ for (const id of ALL_HS_IDS) {
     } else if (id === 1380 && !lv.colddamage_v) {
       lv.colddamage_v = scaleRange(lxCold, 1.0);
       if (lxSer && !lv.seriesdamage_p) lv.seriesdamage_p = lxSer;
-    } else if (id === 1384 && !lv.colddamage_v) {
-      lv.colddamage_v = scaleRange(lxCold, 1.6);
-      lv.seriesdamage_p = evalAttrLevels([[[1, 30], [20, 80], [26, 95]]], evalMax);
     }
   }
   // Ensure Kiếm Tông 1347/1351/1355/1360 have skill_cost_v if missing (moderate mana cost)
@@ -686,19 +798,47 @@ for (const id of ALL_HS_IDS) {
     lv.skill_cost_v = evalAttrLevels([[[1, baseMana], [20, baseMana + 25]]], evalMax);
   }
 
-  const startId = num("StartSkillId", 0);
+  let startId = num("StartSkillId", 0);
   const flyId = num("FlySkillId", 0);
   const colId = num("CollidSkillId", 0);
-  const vanId = num("VanishedSkillId", 0);
-  const childId = num("ChildSkillId", 0);
+  let vanId = num("VanishedSkillId", 0);
+  let childId = num("ChildSkillId", 0);
   const series = id === 1358 || style === 3 ? -1 : 2;
   const radius = Math.max(0, num("AttackRadius", style === 0 ? 400 : 0));
-  const numMis = Math.max(0, num("ChildSkillNum", style === 0 ? 1 : 0));
+  let numMis = Math.max(0, num("ChildSkillNum", style === 0 ? 1 : 0));
+  let form = num("MisslesForm", style === 3 ? 7 : 1);
+  let p1 = num("Param1", 0), p2 = num("Param2", 0);
+  let wait = num("WaitTime", 0);
+  let tpc = num("TimePerCast", 0);
+  let lr = num("LRSkill", style === 3 ? 3 : 0);
+
+  // Per-skill clean routing, forms & event chains
+  if (id === 1351) { startId = 0; p1 = 18; p2 = 0; }
+  if (id === 1355) { startId = 0; form = 3; numMis = 4; p1 = 1; p2 = 36; }
+  if (id === 1360) { startId = 1361; form = 0; numMis = 6; p1 = 22; p2 = 0; childId = 415; }
+  if (id === 1361) { startId = 1362; form = 0; numMis = 6; p1 = 22; p2 = 0; wait = 3; childId = 416; }
+  if (id === 1362) { startId = 0; form = 0; numMis = 6; p1 = 22; p2 = 0; wait = 6; childId = 417; }
+  if (id === 1364) { startId = 0; lr = 2; }
+  if (id === 1366) { childId = 0; startId = 0; }
+  if (id === 1369) { startId = 0; lr = 2; }
+  if (id === 1370) { lr = 3; }
+  if (id === 1376) { startId = 0; vanId = 1412; form = 6; numMis = 1; childId = 421; }
+  if (id === 1380) { startId = 0; vanId = 1413; form = 6; numMis = 1; childId = 423; tpc = 18; }
+  if (id === 1384) { startId = 0; vanId = 1413; form = 6; numMis = 1; childId = 425; tpc = 18; }
+  if ([1411, 1412, 1413].includes(id)) { form = 6; numMis = 1; }
+
+  const isSelfBuff = [1364, 1366, 1369].includes(id);
+  const tgt = {
+    only: num("TargetOnly", 0),
+    enemy: isSelfBuff ? 0 : (style === 0 ? 1 : num("TargetEnemy", 0)),
+    ally: num("TargetAlly", 0),
+    self: isSelfBuff ? 1 : (style === 3 ? 0 : num("TargetSelf", 0)),
+  };
 
   skData.skills[id] = {
     id,
     n: meta.n,
-    prop: meta.prop || (style === 3 ? "Hỗ trợ bị động" : "Công kích nội công"),
+    prop: meta.prop || (style === 3 ? "Hỗ trợ bị động" : style === 2 ? "Hỗ trợ chủ động" : "Công kích nội công"),
     desc: meta.desc || "",
     series,
     req,
@@ -712,13 +852,8 @@ for (const id of ALL_HS_IDS) {
     aura: 0,
     radius,
     anim: num("CharAnimId", style === 3 ? 14 : 10),
-    wait: num("WaitTime", 0),
-    target: {
-      enemy: style === 0 ? 1 : num("TargetEnemy", 0),
-      ally: num("TargetAlly", 0),
-      self: style === 3 ? 0 : num("TargetSelf", 0),
-      only: num("TargetOnly", 0),
-    },
+    wait,
+    target: { enemy: tgt.enemy, ally: tgt.ally, self: tgt.self, only: tgt.only },
     missileN: numMis,
     missileLevel: num("ChildSkillLevel", -1),
     base: num("BaseSkill", style === 0 ? 1 : 0),
@@ -745,13 +880,13 @@ for (const id of ALL_HS_IDS) {
   if (colId && HS_META[colId]) ev.collide = colId;
   if (vanId && HS_META[vanId]) ev.vanish = vanId;
   let mis = 0, kid = 0;
-  if (style === 0 && childId) { mis = childId; compileMissile(mis); }
-  else if (childId && style !== 3) { kid = childId; }
+  if (style === 0 && childId) { mis = childId; compileMissile(mis, false); }
+  else if (childId && style !== 3 && !isSelfBuff) { kid = childId; }
   const pre = ensureSpr(str("PreCastSpr"));
   vc.sk[id] = {
     n: meta.n,
     style,
-    form: num("MisslesForm", style === 3 ? 7 : 1),
+    form,
     gen: num("MslsGenerate", 0),
     genData: num("MslsGenerateData", 0),
     ...(mis ? { mis } : {}),
@@ -761,24 +896,19 @@ for (const id of ALL_HS_IDS) {
     base: num("BaseSkill", style === 0 ? 1 : 0),
     anim: num("CharAnimId", style === 3 ? 14 : 10),
     melee: num("IsMelee", 0),
-    wait: num("WaitTime", 0),
-    tpc: num("TimePerCast", 0),
+    wait,
+    tpc,
     radius,
     useAR: num("IsUseAR", 0),
     byMis: num("ByMissle", style === 0 ? 1 : 0),
-    lr: num("LRSkill", style === 3 ? 3 : 0),
+    lr,
     aura: 0,
     shadow: num("MaxShadowNum", 0),
     ev,
     evLv: num("EventSkillLevel", 0),
     doHurt: num("DoHurt", 0),
-    p: [num("Param1", 0), num("Param2", 0)],
-    tgt: {
-      only: num("TargetOnly", 0),
-      enemy: style === 0 ? 1 : num("TargetEnemy", 0),
-      ally: num("TargetAlly", 0),
-      self: style === 3 ? 0 : num("TargetSelf", 0),
-    },
+    p: [p1, p2],
+    tgt,
     phys: num("IsPhysical", 0),
     series,
     pre: pre || null,
@@ -786,8 +916,11 @@ for (const id of ALL_HS_IDS) {
     state: num("StateSpecialId", 0),
   };
 
-  // Extract icon PNG from SkillIcon SPR
-  const iconSpr = str("SkillIcon");
+  // Extract icon PNG from SkillIcon SPR (1370 falls back to 1365 icon if blank)
+  let iconSpr = str("SkillIcon");
+  if (!iconSpr && id === 1370 && pcSk.get(1365)) {
+    iconSpr = (pcSk.get(1365)[si("SkillIcon")] || "").trim();
+  }
   if (iconSpr && LEARNABLE_IDS.includes(id)) {
     const buf = readClientSpr(paks, iconSpr);
     const png = sprFrame0ToPng(buf);
@@ -803,6 +936,14 @@ for (const id of ALL_HS_IDS) {
   }
   skCount++;
 }
+
+// Ensure tip.learn includes all 23 learnable Hoa Sơn skills (for synergy lines)
+tipData.learn = Array.from(new Set([...(tipData.learn || []).map(Number), ...LEARNABLE_IDS]));
+tipData.magic = tipData.magic || {};
+tipData.magic.autorescueskill = "Khi sinh lực dưới 25%, có <color=orange>#d9-%<color> tỉ lệ tự động thi triển <color=water>#l4-<color> cấp <color=orange>#d7-";
+tipData.magic.autoattackskill = "Khi xuất chiêu tấn công, có <color=orange>#d9-%<color> tỉ lệ tự động thi triển <color=water>#l4-<color> cấp <color=orange>#d7-";
+tipData.magic.frozen_action = "Đóng băng kẻ địch tại chỗ: #f2 giây";
+tipData.magic.addblockrate = "Tỷ lệ hóa giải sát thương (đỡ đòn): #d1+%";
 
 // Upsert Hoa Sơn faction entry (id: 10)
 const hsFac = {
@@ -825,22 +966,31 @@ const curve90 = lknData.ky["328"] || lknData.ky["318"] || Object.values(lknData.
 const curve120 = lknData.ky["712"] || curve90.map((v) => Math.round(v * 2));
 const curve150 = lknData.ky["1061"] || curve90.map((v) => Math.round(v * 1.6));
 lknData.ky["1363"] = [...curve90];
+lknData.ky["1364"] = [...curve90];
 lknData.ky["1382"] = [...curve90];
 lknData.ky["1365"] = [...curve120];
+lknData.ky["1370"] = [...curve120];
 lknData.ky["1368"] = [...curve150];
+lknData.ky["1369"] = [...curve150];
 lknData.ky["1384"] = [...curve150];
 lknData.ten = lknData.ten || {};
 lknData.ten["1363"] = "Thái Nhạc Tam Thanh Phong";
+lknData.ten["1364"] = "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm";
 lknData.ten["1382"] = "Phách Thạch Phá Ngọc";
 lknData.ten["1365"] = "Tử Hà Kiếm Khí";
+lknData.ten["1370"] = "Hạo Nhiên Chi Khí";
 lknData.ten["1368"] = "Độc Cô Cửu Kiếm";
+lknData.ten["1369"] = "Cửu Kiếm Hợp Nhất";
 lknData.ten["1384"] = "Thần Quang Toàn Nhiễu";
 
-// ---- 9. Kỳ Trân Các: thêm sách 90x & 150x Hoa Sơn ----
+// ---- 9. Kỳ Trân Các: thêm sách 90x / 120x / 150x Hoa Sơn ----
 const hsBooks = [
   ["ms:hs90k", { n: "Hoa Sơn Kiếm Tông Mật Tịch (90)", intro: "Bí kíp Kiếm Tông Hoa Sơn, lĩnh hội tuyệt kỹ <Thái Nhạc Tam Thanh Phong>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1363, lv: 1, phai: 10, cap: 80 } }, 25],
+  ["ms:hs90k2", { n: "Đoạt Mệnh Tam Tiên Mật Tịch (90)", intro: "Bí kíp Kiếm Tông Hoa Sơn, lĩnh hội tâm pháp <Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1364, lv: 1, phai: 10, cap: 80 } }, 25],
   ["ms:hs90q", { n: "Hoa Sơn Khí Tông Mật Tịch (90)", intro: "Bí kíp Khí Tông Hoa Sơn, lĩnh hội tuyệt kỹ <Phách Thạch Phá Ngọc>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1382, lv: 1, phai: 10, cap: 80 } }, 25],
+  ["ms:hs120b", { n: "Hạo Nhiên Chi Khí Mật Tịch (120)", intro: "Tâm pháp 120 Hoa Sơn, lĩnh hội <Hạo Nhiên Chi Khí>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1370, lv: 1, phai: 10, cap: 120 } }, 35],
   ["ms:hs150k", { n: "Độc Cô Cửu Kiếm Mật Tịch (150)", intro: "Tuyệt học 150 Kiếm Tông Hoa Sơn, lĩnh hội <Độc Cô Cửu Kiếm>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1368, lv: 1, phai: 10, cap: 150 } }, 50],
+  ["ms:hs150k2", { n: "Cửu Kiếm Hợp Nhất Mật Tịch (150)", intro: "Tuyệt học 150 Kiếm Tông Hoa Sơn, lĩnh hội tâm pháp <Cửu Kiếm Hợp Nhất>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1369, lv: 1, phai: 10, cap: 150 } }, 50],
   ["ms:hs150q", { n: "Thần Quang Toàn Nhiễu Mật Tịch (150)", intro: "Tuyệt học 150 Khí Tông Hoa Sơn, lĩnh hội <Thần Quang Toàn Nhiễu>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1384, lv: 1, phai: 10, cap: 150 } }, 50],
 ];
 const biKipTab = ktcData.the && ktcData.the.find((t) => /bí kíp/i.test(t.n || ""));
@@ -879,7 +1029,7 @@ const hsNodes = {
       ["SetCurCamp", 3],
       ["SetRank", 31],
       ["learn", 10],
-      ["Msg2Player", "Hoan nghênh bạn gia nhập Hoa Sơn phái! Học được Bạch Hồng Quán Nhật, Kiếm Tông Tổng Quyết, Dưỡng Ngô Kiếm Pháp, Thanh Vân Tống Sảng, Long Nhiễu Thân."],
+      ["Msg2Player", "Hoan nghênh bạn gia nhập Hoa Sơn phái! Học được Bạch Hồng Quán Nhật, Kiếm Tông Tổng Quyết, Thanh Vân Tống Sảng, Long Nhiễu Thân."],
       ["AddNote", "gia nhập Hoa Sơn phái"],
       ["Msg2Faction", "huashan", "{TEN} từ hôm nay gia nhập Hoa Sơn phái. Xin bái kiến các vị sư huynh sư tỷ!", "{TEN}"],
     ],
