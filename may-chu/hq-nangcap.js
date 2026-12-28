@@ -23,7 +23,7 @@ const DATA = (() => {
 })();
 
 const V = (n) => (n / 10000).toLocaleString("vi-VN"); // lượng -> "x vạn"
-const PHAI = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn"]; // = hero.fac 0..10
+const PHAI = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn"]; // = hero.fac 0..9 (Ngũ Nguyên Sư có đúng 10 bộ ấn cố định)
 // Vật phẩm theo (g,d,p) của PC -> mã web
 const KLH = "ace:qk:2045", KLHK = "ace:qk:2051", LHCM = "ace:qk:2052", KHUON = "ace:qk:2053", TDTT = "ace:qk:2054", TOLUA = "ace:qk:2055",
   AKT = "ace:qk:2056", TSKT = "ace:qk:2057", MVG = "ace:qk:2058", LVTM = "ace:qk:2059", CTMN = "ace:qk:2064", PHOI = "ace:qk:2065",

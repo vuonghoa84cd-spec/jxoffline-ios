@@ -124,7 +124,7 @@ const TT = khung("tth", {
   tde: "Tỉ thí", kind: "tỉ thí", bai: 2097, vao: VDAI.vao, npc: "Võ Lâm Tỉ Thí Quan", C: CTT,
   sinh(P) {
     const cf = CTT(), d = P.doi2, s = M.chiSoLv(d.lvl, cf.mau, cf.st);
-    M.themQ(P, 0, { tpl: rnd(HINH), lv: d.lvl, he: Math.max(0, Math.floor((d.fac | 0) / 2)), ten: `Bóng ${d.n} (${PHAI[d.fac] || "Vô phái"})`, loai: "boss", boss: 1, x: VDAI.tam[0], y: VDAI.tam[1] - 20, ...s });
+    M.themQ(P, 0, { tpl: rnd(HINH), lv: d.lvl, he: (d.fac | 0) === 10 ? 2 : Math.max(0, Math.min(4, Math.floor((d.fac | 0) / 2))), ten: `Bóng ${d.n} (${PHAI[d.fac] || "Vô phái"})`, loai: "boss", boss: 1, x: VDAI.tam[0], y: VDAI.tam[1] - 20, ...s });
   },
   het(P) {
     const cf = CTT(); P.ket = { xong: 1 }; P.doi = true;

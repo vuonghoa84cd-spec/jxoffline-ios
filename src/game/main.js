@@ -5925,7 +5925,7 @@ const _aceBridgeTimer = setInterval(() => {
 }, 600);
 
 // Hội thoại & chức năng 1:1 ACEV5 cho toàn bộ 49 NPC Hội Quán Võ Lâm (Map 1010)
-const PHAI_HQ = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn"]; // = hero.fac 0..10 (nangcapan.lua TB_SECTS)
+const PHAI_HQ = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn"]; // = hero.fac 0..9 (nangcapan.lua TB_SECTS)
 function hoiQuanNpc(n) {
   if (!NPCD || !hero) return;
   const sc = String(n.script || "");

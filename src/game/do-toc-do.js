@@ -27,6 +27,7 @@ export const LO = {
   tianren: { vk: [0, 3], kieu: "noi", chieu: [[10, 145], [30, 138], [60, 148], [80, 362]] }, // ma: Đơn Chỉ Liệt Diệm → Thôi Sơn Điền Hải → Ma Diệm Thất Sát → Thiên Ngoại Lưu Tinh
   wudang: { vk: [0, 0], kieu: "noi", chieu: [[10, 153], [30, 164], [60, 165], [80, 365]] },  // khí: Nộ Lôi Chỉ → Bác Cấp Nhi Phục → Vô Ngã Vô Kiếm → Thiên Địa Vô Cực
   kunlun: { vk: [0, 0], kieu: "noi", chieu: [[10, 179], [30, 172], [60, 182], [80, 375]] },  // sét: Cuồng Lôi Chấn Địa → Thiên Tế Tấn Lôi → Ngũ Lôi Chánh Pháp → Lôi Động Cửu Thiên
+  huashan: { vk: [0, 0], kieu: "ngoai", chieu: [[10, 1347], [30, 1351], [50, 1355], [60, 1360], [80, 1363]] }, // kiếm: Bạch Hồng → Kim Nhạn → Thiên Thân → Thương Tùng → Thái Nhạc
 };
 // chia 5 điểm tiềm năng mỗi cấp (TẠM — kiểu cộng phổ biến): ngoại công cận chiến, ngoại công tầm xa (Thân pháp), nội công
 const DIEM = { ngoai: { str: 0.45, dex: 0.25, vit: 0.3 }, xa: { dex: 0.5, str: 0.15, vit: 0.35 }, noi: { eng: 0.3, vit: 0.5, dex: 0.2 } };
