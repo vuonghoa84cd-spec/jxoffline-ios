@@ -83,7 +83,7 @@ function phatTep(req, res, p) {
       const extP = path.extname(rel).toLowerCase(), lmP = new Date(pk.mtimeMs).toUTCString(), imsP = Date.parse(req.headers["if-modified-since"] || "");
       const coBanP = /[?&]v=[a-z0-9._-]+/i.test(req.url || "");
       const headP = {
-        "Cache-Control": coBanP ? "public, max-age=31536000, immutable" : GIU.has(extP) ? "private, max-age=86400" : "no-cache",
+        "Cache-Control": IS_IOS && NEN.has(extP) ? "no-cache" : coBanP ? "public, max-age=31536000, immutable" : GIU.has(extP) ? "private, max-age=86400" : "no-cache",
         "Last-Modified": lmP,
         ...(rel === "src/sw.js" ? { "Service-Worker-Allowed": "/" } : {}),
         ...(rel === "game.html" ? DAU_TRANG : {}),
@@ -97,7 +97,7 @@ function phatTep(req, res, p) {
     const ext = path.extname(file).toLowerCase(), lm = st.mtime.toUTCString(), ims = Date.parse(req.headers["if-modified-since"] || "");
     const coBan = /[?&]v=[a-z0-9._-]+/i.test(req.url || "");
     // private: tài nguyên chỉ cho người đã đăng nhập (lượt 61) — không để bộ đệm dùng chung nào giữ hộ
-    const head = { "Cache-Control": coBan ? "public, max-age=31536000, immutable" : GIU.has(ext) ? "private, max-age=86400" : "no-cache", "Last-Modified": lm, ...(NEN.has(ext) && !IS_IOS ? { Vary: "Accept-Encoding" } : {}),
+    const head = { "Cache-Control": IS_IOS && NEN.has(ext) ? "no-cache" : coBan ? "public, max-age=31536000, immutable" : GIU.has(ext) ? "private, max-age=86400" : "no-cache", "Last-Modified": lm, ...(NEN.has(ext) && !IS_IOS ? { Vary: "Accept-Encoding" } : {}),
       ...(rel === "src/sw.js" ? { "Service-Worker-Allowed": "/" } : {}), ...(rel === "game.html" ? DAU_TRANG : {}) }; // service worker nằm ở src/ mà lo cả trang (phạm vi "/")
     if (ims && Math.floor(st.mtimeMs / 1000) <= Math.floor(ims / 1000)) { res.writeHead(304, head); return res.end(); }
     head["Content-Type"] = MIME[ext] || "application/octet-stream";

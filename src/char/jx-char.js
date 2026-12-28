@@ -51,7 +51,7 @@ export class JxChar {
     const meta = await r.json();
     if (meta.format !== "vl-jxchar-pack" || meta.version !== 2) throw new Error("jxchar.json không đúng định dạng vl-jxchar-pack v2");
     // Gói hình ngoại trang XOYO (tab XOYO riêng — mã từ 5000, không đụng mã sẵn có). Thiếu gói thì bỏ qua.
-    try { const rx = await fetch(base + "jxchar-xoyo.json"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
+    try { const rx = await fetch(base + "jxchar-xoyo.json?v=1801"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
     return new JxChar(base, meta);
   }
 
@@ -103,6 +103,15 @@ export class JxChar {
     const th = this.meta.xoyo && this.meta.xoyo.thay && this.meta.xoyo.thay[sex];
     if (th) for (const [g, p] of [["helm", "head"], ["armor", "body"]]) { const v = th[g] && th[g][ids[g]]; if (v && !(S.rows[p] || {})[ids[g]]) ids[g] = v; }
     if (LE_PHUC.has(ids.armor)) ids.mantle = 0; // lễ phục: không khoác áo choàng (anh 15/11)
+    // Vũ khí XOYO khác giới tính (vd nam cầm kiếm/đao Nga My, Thúy Yên; nữ cầm côn/đao Thiếu Lâm): rơi về vũ khí phát sáng HKMP cùng loại (45–62)
+    // thay vì vũ khí trắng cấp 1 (wAssoc 1/2/5/8/11/14/17)
+    const xo0 = this.meta.xoyo, wa0 = (xo0 && xo0.wAssoc) || {};
+    if (ids.weapon >= 5000 && !(S.rows.rweapon || {})[ids.weapon]) {
+      const w0 = wa0[ids.weapon];
+      const GF = { 1: sex === "f" ? 46 : 45, 2: 58, 5: sex === "f" ? 55 : 53, 8: 51, 11: 49, 14: 62, 17: 61, 20: 20 };
+      const fb = (w0 && GF[w0]) || w0;
+      if (fb && (S.rows.rweapon || {})[fb]) ids.weapon = fb;
+    }
     const parts = {}, notes = [];
     // Các mã vũ khí ACEV5 thiếu bộ động tác chiến đấu/khinh công -> ánh xạ sang mã vũ khí đầy đủ cùng nhóm động tác
     // Rà soát 13/12: chỉ còn 2 mã NAM mà client gốc (ACE lẫn XOYO) không có hình -> mượn hình CÙNG LOẠI (bảng XOYO trỏ sang hình nữ).
