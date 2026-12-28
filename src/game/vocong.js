@@ -776,7 +776,10 @@ export function installVoCong(World) {
       // cấp chiêu sự kiện: skill_eventskilllevel theo cấp nếu chiêu có, không thì CẤP CHIÊU CHA — cột EventSkillLevel (0 / 1 / −1) chỉ là cờ, bản đầu
       // đọc thành "cấp 1" nên bẫy Đường Môn, Thiên La Địa Võng, Tứ Tượng Đồng Quy… nổ theo ở cấp 1 (anh báo bẫy độc sai sát thương 26/10)
       const s = this.skDef(id), A = lvAttrs(s, lv), evLv = (A.skill_eventskilllevel && A.skill_eventskilllevel[0]) || lv, st = this.evOf(id, lv, "start");
-      if (st) this.fire(st, evLv, sub);
+      if (st) {
+        if (k.evDelay > 0) this.later(k.evDelay * TICK, () => this.fire(st, evLv, { ...sub, x: goc.x, y: goc.y }));
+        else this.fire(st, evLv, sub);
+      }
     },
     // chiêu sự kiện (start / collide / vanish) của chiêu id ở cấp lv: engine KSkill::LoadSkillLevelData — dòng skill_<loại>event của dữ
     // liệu cấp [bật (> 0), −, mã] ĐÈ lên cột skills.txt; chiêu không có dòng đó thì theo cột. Nhiều chiêu 90 / 150 chỉ bật tầng 2 từ cấp 11

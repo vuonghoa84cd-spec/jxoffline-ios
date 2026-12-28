@@ -402,12 +402,12 @@ const HS_META = {
   1354: { n: "Hi Di Kiếm Pháp", prop: "Hỗ trợ bị động", desc: "Kiếm pháp thượng thừa Hoa Sơn, tăng mạnh ngoại công vật lý." },
   1355: { n: "Thiên Thân Đảo Huyền", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 50 Kiếm Tông Hoa Sơn, gọi 4 đạo kiếm ảnh xoay quanh tấn công mục tiêu." },
   1358: { n: "Huyễn Nhãn Vân Yên", prop: "Hỗ trợ bị động", desc: "Trấn phái tâm pháp Hoa Sơn, tăng băng sát ngoại/nội công, sinh lực tối đa và tốc độ di chuyển." },
-  1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng liên hoàn 3 đợt kiếm khí tam sắc diện rộng." },
+  1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng liên hoàn 3 đợt kiếm khí tam sắc (lam – lục – ngọc), mỗi đợt 6 đạo kiếm xuyên thấu diện rộng." },
   1363: { n: "Thái Nhạc Tam Thanh Phong", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 90 Kiếm Tông Hoa Sơn, liên hoàn tam tiên kiếm khí sát thương băng + chí mạng cực mạnh." },
-  1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm", prop: "Hỗ trợ chủ động", desc: "Tâm pháp cấp 90 Kiếm Tông Hoa Sơn, tăng sát thương vật lý, chí mạng và khi bị tấn công có tỉ lệ tự động phát động Thái Nhạc Tam Thanh Phong." },
+  1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm", prop: "Hỗ trợ chủ động", desc: "Tâm pháp cấp 90 Kiếm Tông Hoa Sơn (nội bộ)." },
   1365: { n: "Tử Hà Kiếm Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tự động hộ thể hồi phục sinh lực khi nguy cấp." },
-  1368: { n: "Độc Cô Cửu Kiếm", prop: "Công kích ngoại công", desc: "Tuyệt học cấp 150 Kiếm Tông Hoa Sơn, 9 đường kiếm ý hợp nhất gây sát thương chí tử cực đại." },
-  1369: { n: "Cửu Kiếm Hợp Nhất", prop: "Hỗ trợ chủ động", desc: "Tâm pháp cấp 150 Kiếm Tông Hoa Sơn, tăng tốc độ đánh, chí tử và khi xuất chiêu có tỉ lệ tự động phát động Độc Cô Cửu Kiếm." },
+  1368: { n: "Độc Cô Cửu Kiếm", prop: "Công kích ngoại công", desc: "Tuyệt học cấp 150 Kiếm Tông Hoa Sơn, 9 đường kiếm ý hợp nhất (Cửu Kiếm Hợp Nhất), gây sát thương chí tử cực đại." },
+  1369: { n: "Cửu Kiếm Hợp Nhất", prop: "Hỗ trợ chủ động", desc: "Tâm pháp cấp 150 Kiếm Tông Hoa Sơn (nội bộ)." },
   1370: { n: "Hạo Nhiên Chi Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tăng tỷ lệ hóa giải sát thương (đỡ đòn) khi chiến đấu." },
   // Khí Tông (Nội công — Kiếm)
   1372: { n: "Thanh Vân Tống Sảng", prop: "Công kích nội công", desc: "Chiêu thức nhập môn Khí Tông Hoa Sơn, phóng kiếm khí băng hàn nội công." },
@@ -445,7 +445,7 @@ const HS_META = {
   1420: { n: "Kiếm Pháp - Thái Nhạc Tam Thanh Phong" },
   1421: { n: "Kiếm Pháp - Độc Cô Cửu Kiếm" },
 };
-const LEARNABLE_IDS = [1347, 1349, 1372, 1374, 1350, 1375, 1351, 1376, 1354, 1378, 1355, 1379, 1358, 1360, 1380, 1363, 1364, 1382, 1365, 1370, 1368, 1369, 1384];
+const LEARNABLE_IDS = [1347, 1349, 1372, 1374, 1350, 1375, 1351, 1376, 1354, 1378, 1355, 1379, 1358, 1360, 1380, 1363, 1382, 1365, 1370, 1368, 1384];
 const ALL_HS_IDS = Object.keys(HS_META).map(Number).sort((a, b) => a - b);
 const TIERS = {
   "10": [1347, 1349, 1372, 1374],
@@ -456,9 +456,9 @@ const TIERS = {
   "60": [1358, 1360, 1380],
 };
 const BOOKS = {
-  "90": [1363, 1364, 1382],
+  "90": [1363, 1382],
   "120": [1365, 1370],
-  "150": [1368, 1369, 1384],
+  "150": [1368, 1384],
 };
 
 // ---- 5. Đọc dữ liệu nguồn từ _slistcache.pak (ưu tiên loose script/skill/huashan.lua đã chỉnh chuẩn) ----
@@ -809,15 +809,18 @@ for (const id of ALL_HS_IDS) {
   let form = num("MisslesForm", style === 3 ? 7 : 1);
   let p1 = num("Param1", 0), p2 = num("Param2", 0);
   let wait = num("WaitTime", 0);
+  let gen = num("MslsGenerate", 0);
+  let genData = num("MslsGenerateData", 0);
+  let evDelay = 0;
   let tpc = num("TimePerCast", 0);
   let lr = num("LRSkill", style === 3 ? 3 : 0);
 
   // Per-skill clean routing, forms & event chains
   if (id === 1351) { startId = 0; p1 = 18; p2 = 0; }
   if (id === 1355) { startId = 0; form = 3; numMis = 4; p1 = 1; p2 = 36; }
-  if (id === 1360) { startId = 1361; form = 0; numMis = 6; p1 = 22; p2 = 0; childId = 415; }
-  if (id === 1361) { startId = 1362; form = 0; numMis = 6; p1 = 22; p2 = 0; wait = 3; childId = 416; }
-  if (id === 1362) { startId = 0; form = 0; numMis = 6; p1 = 22; p2 = 0; wait = 6; childId = 417; }
+  if (id === 1360) { startId = 1361; form = 0; numMis = 6; p1 = 22; p2 = 0; gen = 5; genData = 2; evDelay = 5; childId = 415; }
+  if (id === 1361) { startId = 1362; form = 0; numMis = 6; p1 = 22; p2 = 0; gen = 5; genData = 2; wait = 3; evDelay = 5; childId = 416; }
+  if (id === 1362) { startId = 0; form = 0; numMis = 6; p1 = 22; p2 = 0; gen = 5; genData = 2; wait = 6; childId = 417; }
   if (id === 1364) { startId = 0; lr = 2; }
   if (id === 1366) { childId = 0; startId = 0; }
   if (id === 1369) { startId = 0; lr = 2; }
@@ -887,8 +890,8 @@ for (const id of ALL_HS_IDS) {
     n: meta.n,
     style,
     form,
-    gen: num("MslsGenerate", 0),
-    genData: num("MslsGenerateData", 0),
+    gen,
+    genData,
     ...(mis ? { mis } : {}),
     ...(kid ? { kid } : {}),
     num: Math.max(style === 0 ? 1 : 0, numMis),
@@ -905,6 +908,7 @@ for (const id of ALL_HS_IDS) {
     aura: 0,
     shadow: num("MaxShadowNum", 0),
     ev,
+    ...(evDelay ? { evDelay } : {}),
     evLv: num("EventSkillLevel", 0),
     doHurt: num("DoHurt", 0),
     p: [p1, p2],
@@ -937,8 +941,8 @@ for (const id of ALL_HS_IDS) {
   skCount++;
 }
 
-// Ensure tip.learn includes all 23 learnable Hoa Sơn skills (for synergy lines)
-tipData.learn = Array.from(new Set([...(tipData.learn || []).map(Number), ...LEARNABLE_IDS]));
+// Ensure tip.learn includes exactly the 21 learnable Hoa Sơn skills (remove 1364/1369 duplicates)
+tipData.learn = Array.from(new Set([...(tipData.learn || []).map(Number).filter((x) => x !== 1364 && x !== 1369), ...LEARNABLE_IDS]));
 tipData.magic = tipData.magic || {};
 tipData.magic.autorescueskill = "Khi sinh lực dưới 25%, có <color=orange>#d9-%<color> tỉ lệ tự động thi triển <color=water>#l4-<color> cấp <color=orange>#d7-";
 tipData.magic.autoattackskill = "Khi xuất chiêu tấn công, có <color=orange>#d9-%<color> tỉ lệ tự động thi triển <color=water>#l4-<color> cấp <color=orange>#d7-";
@@ -966,34 +970,36 @@ const curve90 = lknData.ky["328"] || lknData.ky["318"] || Object.values(lknData.
 const curve120 = lknData.ky["712"] || curve90.map((v) => Math.round(v * 2));
 const curve150 = lknData.ky["1061"] || curve90.map((v) => Math.round(v * 1.6));
 lknData.ky["1363"] = [...curve90];
-lknData.ky["1364"] = [...curve90];
+delete lknData.ky["1364"];
 lknData.ky["1382"] = [...curve90];
 lknData.ky["1365"] = [...curve120];
 lknData.ky["1370"] = [...curve120];
 lknData.ky["1368"] = [...curve150];
-lknData.ky["1369"] = [...curve150];
+delete lknData.ky["1369"];
 lknData.ky["1384"] = [...curve150];
 lknData.ten = lknData.ten || {};
 lknData.ten["1363"] = "Thái Nhạc Tam Thanh Phong";
-lknData.ten["1364"] = "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm";
+delete lknData.ten["1364"];
 lknData.ten["1382"] = "Phách Thạch Phá Ngọc";
 lknData.ten["1365"] = "Tử Hà Kiếm Khí";
 lknData.ten["1370"] = "Hạo Nhiên Chi Khí";
 lknData.ten["1368"] = "Độc Cô Cửu Kiếm";
-lknData.ten["1369"] = "Cửu Kiếm Hợp Nhất";
+delete lknData.ten["1369"];
 lknData.ten["1384"] = "Thần Quang Toàn Nhiễu";
 
-// ---- 9. Kỳ Trân Các: thêm sách 90x / 120x / 150x Hoa Sơn ----
+// ---- 9. Kỳ Trân Các: thêm sách 90x / 120x / 150x Hoa Sơn (gỡ bản trùng 1364/1369) ----
 const hsBooks = [
   ["ms:hs90k", { n: "Hoa Sơn Kiếm Tông Mật Tịch (90)", intro: "Bí kíp Kiếm Tông Hoa Sơn, lĩnh hội tuyệt kỹ <Thái Nhạc Tam Thanh Phong>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1363, lv: 1, phai: 10, cap: 80 } }, 25],
-  ["ms:hs90k2", { n: "Đoạt Mệnh Tam Tiên Mật Tịch (90)", intro: "Bí kíp Kiếm Tông Hoa Sơn, lĩnh hội tâm pháp <Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1364, lv: 1, phai: 10, cap: 80 } }, 25],
   ["ms:hs90q", { n: "Hoa Sơn Khí Tông Mật Tịch (90)", intro: "Bí kíp Khí Tông Hoa Sơn, lĩnh hội tuyệt kỹ <Phách Thạch Phá Ngọc>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1382, lv: 1, phai: 10, cap: 80 } }, 25],
   ["ms:hs120b", { n: "Hạo Nhiên Chi Khí Mật Tịch (120)", intro: "Tâm pháp 120 Hoa Sơn, lĩnh hội <Hạo Nhiên Chi Khí>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1370, lv: 1, phai: 10, cap: 120 } }, 35],
   ["ms:hs150k", { n: "Độc Cô Cửu Kiếm Mật Tịch (150)", intro: "Tuyệt học 150 Kiếm Tông Hoa Sơn, lĩnh hội <Độc Cô Cửu Kiếm>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1368, lv: 1, phai: 10, cap: 150 } }, 50],
-  ["ms:hs150k2", { n: "Cửu Kiếm Hợp Nhất Mật Tịch (150)", intro: "Tuyệt học 150 Kiếm Tông Hoa Sơn, lĩnh hội tâm pháp <Cửu Kiếm Hợp Nhất>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1369, lv: 1, phai: 10, cap: 150 } }, 50],
   ["ms:hs150q", { n: "Thần Quang Toàn Nhiễu Mật Tịch (150)", intro: "Tuyệt học 150 Khí Tông Hoa Sơn, lĩnh hội <Thần Quang Toàn Nhiễu>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1384, lv: 1, phai: 10, cap: 150 } }, 50],
 ];
 const biKipTab = ktcData.the && ktcData.the.find((t) => /bí kíp/i.test(t.n || ""));
+for (const oldBk of ["ms:hs90k2", "ms:hs150k2"]) {
+  delete ktcData.items[oldBk];
+  if (biKipTab) biKipTab.hang = biKipTab.hang.filter((x) => x.k !== oldBk);
+}
 for (const [bk, bObj, gia] of hsBooks) {
   ktcData.items[bk] = bObj;
   if (biKipTab && !biKipTab.hang.some((x) => x.k === bk)) {
