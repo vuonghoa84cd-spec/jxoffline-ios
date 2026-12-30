@@ -692,7 +692,7 @@ export class Hud {
     b.title = !tt.co ? "Khóa an toàn — chưa đặt mật khẩu cấp 2\nBấm để đặt: bảo vệ giao dịch, bày bán / mua ở Chợ Trời, vứt đồ, hủy vật phẩm, xóa nhân vật"
       : dong ? "Khóa an toàn — đang khóa\nBấm để mở khóa hoặc đổi mật khẩu" : "Khóa an toàn — đang mở (tới khi thoát game hoặc tải lại trang)\nBấm để khóa lại hoặc đổi mật khẩu";
   }
-  setZoom(z, minZ = 0.75, maxZ = 1.35) {
+  setZoom(z, minZ = 0.5, maxZ = 1.35) {
     const pct = Math.round(z * 100);
     if (this.zInBtn) {
       this.zInBtn.classList.toggle("dis", z >= maxZ);

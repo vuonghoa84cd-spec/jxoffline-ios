@@ -5267,7 +5267,7 @@ const OPEN_VI = { battlereport: "Chiến báo", battlestart: "Chiến trường"
   PlayerNpc: "Ẩn / hiện NPC", MissleSame: "Hiệu ứng võ công", VisiblePlayer: "Ẩn / hiện người chơi", Chara: "Xem nhân vật người khác", Item: "Xem đồ người khác",
   Skill: "Xem võ công người khác", Talk: "Mật đàm", Attack: "Tấn công người chơi", Follow: "Đi theo", Call: "Gọi", Select: "Chọn người chơi", BossFightReport: "Chiến báo trùm" };
 const SWITCH_BTN = { horse: "Horse", sit: "Sit", trade: "Exchange", pk: "PK" };
-const ZOOMS = [0.75, 0.85, 0.95, 1, 1.15, 1.25, 1.35];
+const ZOOMS = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.85, 0.95, 1, 1.15, 1.25, 1.35];
 let keys = null, zoom = 1, lastTodo = {};
 try { const zv = +localStorage.getItem("vl_zoom"); if (ZOOMS.includes(zv)) zoom = zv; } catch {}
 const todoMsg = (k, t) => { const now = performance.now(); if (now - (lastTodo[k] || 0) > 3000) { lastTodo[k] = now; P.hud.msg(t); } };

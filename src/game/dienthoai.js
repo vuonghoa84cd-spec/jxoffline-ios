@@ -329,7 +329,7 @@ export class DienThoai {
     e.classList.toggle("dong", dong); e.classList.toggle("chua", !tt.co);
     const o = this.el.querySelector(`[data-a="l${LUOI.length - 1}"] .dt-so`); if (o) { o.textContent = tt.co ? "" : "!"; o.style.display = tt.co ? "none" : "block"; }
   }
-  setZoom(z, minZ = 0.75, maxZ = 1.35) {
+  setZoom(z, minZ = 0.5, maxZ = 1.35) {
     if (!this.el) return;
     const zp = this.el.querySelector(".dt-zplus"), zm = this.el.querySelector(".dt-zminus");
     const pct = Math.round(z * 100);

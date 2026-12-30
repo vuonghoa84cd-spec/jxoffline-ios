@@ -1882,20 +1882,20 @@ body.dt.dt-ngang #dt .dt-kat { top: 10px; right: 152px; }
 body.dt.dt-ngang.dt-hang #dt .dt-kat { top: 62px; right: 112px; }
 body.dt.dt-ngang #dt .dt-nvbtn { top: 10px; right: 184px; }
 body.dt.dt-ngang.dt-hang #dt .dt-nvbtn { top: 62px; right: 146px; }
-body.dt.dt-ngang #dt .dt-zplus { top: 44px; right: 184px; }
-body.dt.dt-ngang #dt .dt-zminus { top: 78px; right: 184px; }
-body.dt.dt-ngang.dt-hang #dt .dt-zplus { top: 96px; right: 146px; }
-body.dt.dt-ngang.dt-hang #dt .dt-zminus { top: 130px; right: 146px; }
+body.dt.dt-ngang #dt .dt-zplus { top: 10px; right: 218px; }
+body.dt.dt-ngang #dt .dt-zminus { top: 10px; right: 252px; }
+body.dt.dt-ngang.dt-hang #dt .dt-zplus { top: 62px; right: 180px; }
+body.dt.dt-ngang.dt-hang #dt .dt-zminus { top: 62px; right: 214px; }
 body.dt.dt-ngang:not(.dt-gon) #dt .dt-kat { display: none; }
 @media (max-height: 387px) {
   body.dt.dt-ngang #dt .dt-kat { top: 8px; right: 146px; }
   body.dt.dt-ngang.dt-hang #dt .dt-kat { top: 56px; right: 106px; }
   body.dt.dt-ngang #dt .dt-nvbtn { top: 8px; right: 178px; }
   body.dt.dt-ngang.dt-hang #dt .dt-nvbtn { top: 56px; right: 140px; }
-  body.dt.dt-ngang #dt .dt-zplus { top: 40px; right: 178px; }
-  body.dt.dt-ngang #dt .dt-zminus { top: 72px; right: 178px; }
-  body.dt.dt-ngang.dt-hang #dt .dt-zplus { top: 88px; right: 140px; }
-  body.dt.dt-ngang.dt-hang #dt .dt-zminus { top: 120px; right: 140px; }
+  body.dt.dt-ngang #dt .dt-zplus { top: 8px; right: 212px; }
+  body.dt.dt-ngang #dt .dt-zminus { top: 8px; right: 246px; }
+  body.dt.dt-ngang.dt-hang #dt .dt-zplus { top: 56px; right: 174px; }
+  body.dt.dt-ngang.dt-hang #dt .dt-zminus { top: 56px; right: 208px; }
 }
 /* Bầu Cua — Luật chơi (anh 10/11 lần 4 "cái giải thích bầu cua lỗi form" — baucua.js _luat): hiện trong bàn cược thay 6 cửa, nút Quay lại */
 #jxwin .bcua-khung .bcua-luat { display: none; padding: 2px 0 0; }
