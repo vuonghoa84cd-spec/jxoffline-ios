@@ -662,6 +662,7 @@ async function vaoGame() {
   // khóa an toàn (anh 10/11): ổ khóa theo trạng thái hiện tại; lần đăng nhập trước (mỗi lần đăng nhập báo 1 lần) — người chơi tự thấy có ai vào lén
   if (KAT) { if (P.hud.setKhoaAnToan) P.hud.setKhoaAnToan(KAT.tt); if (DT) DT.setKhoaAnToan(KAT.tt); }
   if (P.hud.setZoom) P.hud.setZoom(zoom, ZOOMS[0], ZOOMS[ZOOMS.length - 1]);
+  if (DT && DT.setZoom) DT.setZoom(zoom, ZOOMS[0], ZOOMS[ZOOMS.length - 1]);
   if (Net.me && Net.me.truoc && Net.me.truoc.luc && !Net.me.daBaoTruoc) {
     Net.me.daBaoTruoc = 1;
     P.hud.msg(`Lần đăng nhập trước: ${gioNgay(Net.me.truoc.luc)} · IP ${Net.me.truoc.ip || "?"} — không phải bạn thì đổi mật khẩu ngay (bấm ổ khóa an toàn)`, [180, 200, 255]);
@@ -696,7 +697,7 @@ function leaveGame() {
 }
 function stopGame() {
   if (KAT) KAT.dongHet(); // khung hỏi mật khẩu cấp 2 đang mở (việc trong game): bỏ — không gửi lại việc đó ở màn chọn nhân vật
-  zoom = 1; fpsEl.textContent = "";
+  fpsEl.textContent = "";
   if (dev) dev.toggle(false);
   qt.toggle(false);
   if (typeof QuaiChung !== "undefined") QuaiChung.ganWorld(null);
@@ -5266,8 +5267,9 @@ const OPEN_VI = { battlereport: "Chiến báo", battlestart: "Chiến trường"
   PlayerNpc: "Ẩn / hiện NPC", MissleSame: "Hiệu ứng võ công", VisiblePlayer: "Ẩn / hiện người chơi", Chara: "Xem nhân vật người khác", Item: "Xem đồ người khác",
   Skill: "Xem võ công người khác", Talk: "Mật đàm", Attack: "Tấn công người chơi", Follow: "Đi theo", Call: "Gọi", Select: "Chọn người chơi", BossFightReport: "Chiến báo trùm" };
 const SWITCH_BTN = { horse: "Horse", sit: "Sit", trade: "Exchange", pk: "PK" };
-const ZOOMS = [0.75, 0.85, 1, 1.25, 1.5, 1.75, 2];
+const ZOOMS = [0.75, 0.85, 0.95, 1, 1.15, 1.25, 1.35];
 let keys = null, zoom = 1, lastTodo = {};
+try { const zv = +localStorage.getItem("vl_zoom"); if (ZOOMS.includes(zv)) zoom = zv; } catch {}
 const todoMsg = (k, t) => { const now = performance.now(); if (now - (lastTodo[k] || 0) > 3000) { lastTodo[k] = now; P.hud.msg(t); } };
 // F1 / Esc → Giúp đỡ (anh 29/10 "bấm vào khá rối, thiết kế lại cho thân thiện"): khung HỖ TRỢ của client (windows.js openGiupDo, nội dung
 // src/game/giupdo.js) — bản trước in 4 dòng phím tắt vào khung chat
@@ -5307,12 +5309,15 @@ const keyAct = {
   move(d) { const p = world.player, a = (d * Math.PI) / 4, R = 160; world.clickGround(p.x - Math.sin(a) * R, p.y + (Math.cos(a) * R) / 2); },
   turn(s) { const p = world.player; if (p.act === "stand" || p.act === "sit") p.dir = (p.dir + s + 8) % 8; },
   zoom(s) {
-    const i = Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoom) + s));
+    const cur = ZOOMS.indexOf(zoom);
+    const i = Math.max(0, Math.min(ZOOMS.length - 1, (cur < 0 ? ZOOMS.indexOf(1) : cur) + s));
     if (ZOOMS[i] !== zoom) {
       zoom = ZOOMS[i];
+      try { localStorage.setItem("vl_zoom", String(zoom)); } catch {}
       snapCam();
       if (P.hud.setZoom) P.hud.setZoom(zoom, ZOOMS[0], ZOOMS[ZOOMS.length - 1]);
-      P.hud.msg(`Phóng cảnh ×${zoom}`);
+      if (DT && DT.setZoom) DT.setZoom(zoom, ZOOMS[0], ZOOMS[ZOOMS.length - 1]);
+      P.hud.msg(`Tầm nhìn ${Math.round(zoom * 100)}%`);
     }
   },
   exit: () => leaveGame(),

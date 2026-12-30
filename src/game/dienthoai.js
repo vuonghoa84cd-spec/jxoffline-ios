@@ -238,6 +238,8 @@ export class DienThoai {
 <div class="dt-bcua" data-a="baucua">${XUC_XAC}<span></span></div>
 <div class="dt-kat" data-a="khoaat"></div>
 <div class="dt-nvbtn" data-a="nv" title="Theo dõi nhiệm vụ">NV</div>
+<div class="dt-zbtn dt-zplus" data-a="zin" title="Thu gần tầm nhìn (+)">+</div>
+<div class="dt-zbtn dt-zminus" data-a="zout" title="Mở rộng tầm nhìn (−)">−</div>
 <div class="dt-tmnut" data-a="tumau"><i></i><span>Túi tử mẫu</span></div>
 <div class="dt-tin"></div>
 <div class="dt-nutt" data-a="chat">${ic("chat", 20)}Chat</div>
@@ -327,6 +329,13 @@ export class DienThoai {
     e.classList.toggle("dong", dong); e.classList.toggle("chua", !tt.co);
     const o = this.el.querySelector(`[data-a="l${LUOI.length - 1}"] .dt-so`); if (o) { o.textContent = tt.co ? "" : "!"; o.style.display = tt.co ? "none" : "block"; }
   }
+  setZoom(z, minZ = 0.75, maxZ = 1.35) {
+    if (!this.el) return;
+    const zp = this.el.querySelector(".dt-zplus"), zm = this.el.querySelector(".dt-zminus");
+    const pct = Math.round(z * 100);
+    if (zp) { zp.classList.toggle("dis", z >= maxZ); zp.title = `Thu gần tầm nhìn (${pct}%)`; }
+    if (zm) { zm.classList.toggle("dis", z <= minZ); zm.title = `Mở rộng tầm nhìn (${pct}%)`; }
+  }
   // khóa cần (anh 31/10 "thêm cài đặt khóa hoặc không khóa cái joystick"): khóa = vòng đứng yên giữa vùng cần; không khóa = chạm đâu trong vùng
   // cần thì vòng hiện ở đó (_cuaCan)
   datCanKhoa(on) { this.canKhoa = !!on; try { localStorage.setItem("vl_dtCanKhoa", on ? "1" : "0"); } catch {} document.body.classList.toggle("dt-cankhoa", this.canKhoa); }
@@ -382,6 +391,8 @@ export class DienThoai {
       if (this.nvMo && this.H && this.H.nvBang) this.H.nvBang.classList.remove("gon");
       return;
     }
+    if (k === "zin") { P.audio.ui("click"); return this.nut("ZoomIn"); }
+    if (k === "zout") { P.audio.ui("click"); return this.nut("ZoomOut"); }
     if (k === "bag") {
       P.audio.ui("click");
       const it = P.win.get("items");

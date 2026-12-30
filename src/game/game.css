@@ -1869,18 +1869,33 @@ body.dt.dt-ngang:not(.dt-gon):not(.dt-chat) #dt .dt-bcua.hien { display: none; }
 #dt .dt-nvbtn { right: 6px; top: calc(var(--sat) + 234px); width: 28px; height: 28px; box-sizing: border-box; display: grid; place-items: center; border: 1px solid #7f9f90; background: linear-gradient(#22302b, #0d1512); box-shadow: inset 0 0 0 1px #000, 0 1px 4px #000c; color: #ffe48a; font: 700 11px/1 var(--jx); text-shadow: 1px 1px 0 #000; cursor: pointer; z-index: 1; }
 #dt .dt-nvbtn::before { content: ""; position: absolute; inset: -5px -6px; }
 #dt .dt-nvbtn.on { border-color: #ffe48a; background: linear-gradient(#4e3b18, #241908); color: #fff6c2; box-shadow: inset 0 0 0 1px #000, 0 0 8px #ffe48a88; }
-body.dt.dt-ngang:not(.dt-gon) #dt .dt-nvbtn, body.dt-cs #dt .dt-nvbtn, body.dt-chat #dt .dt-nvbtn { display: none; }
-body.dt:not(.dt-ngang) #dt .dt-bcua { top: calc(var(--sat) + 268px); }
+#dt .dt-zbtn { right: 6px; width: 28px; height: 28px; box-sizing: border-box; display: grid; place-items: center; border: 1px solid #7f9f90; background: linear-gradient(#22302b, #0d1512); box-shadow: inset 0 0 0 1px #000, 0 1px 4px #000c; color: #ffe48a; font: 700 16px/1 "Segoe UI", Tahoma, sans-serif; text-shadow: 1px 1px 0 #000; cursor: pointer; z-index: 1; user-select: none; }
+#dt .dt-zbtn::before { content: ""; position: absolute; inset: -3px -6px; }
+#dt .dt-zbtn:active { transform: translateY(1px); }
+#dt .dt-zbtn.dis { opacity: 0.42; }
+#dt .dt-zplus { top: calc(var(--sat) + 268px); }
+#dt .dt-zminus { top: calc(var(--sat) + 302px); }
+body.dt.dt-ngang:not(.dt-gon) #dt .dt-nvbtn, body.dt-cs #dt .dt-nvbtn, body.dt-chat #dt .dt-nvbtn,
+body.dt.dt-ngang:not(.dt-gon) #dt .dt-zbtn, body.dt-cs #dt .dt-zbtn, body.dt-chat #dt .dt-zbtn { display: none; }
+body.dt:not(.dt-ngang) #dt .dt-bcua { top: calc(var(--sat) + 336px); }
 body.dt.dt-ngang #dt .dt-kat { top: 10px; right: 152px; }
 body.dt.dt-ngang.dt-hang #dt .dt-kat { top: 62px; right: 112px; }
 body.dt.dt-ngang #dt .dt-nvbtn { top: 10px; right: 184px; }
 body.dt.dt-ngang.dt-hang #dt .dt-nvbtn { top: 62px; right: 146px; }
+body.dt.dt-ngang #dt .dt-zplus { top: 44px; right: 184px; }
+body.dt.dt-ngang #dt .dt-zminus { top: 78px; right: 184px; }
+body.dt.dt-ngang.dt-hang #dt .dt-zplus { top: 96px; right: 146px; }
+body.dt.dt-ngang.dt-hang #dt .dt-zminus { top: 130px; right: 146px; }
 body.dt.dt-ngang:not(.dt-gon) #dt .dt-kat { display: none; }
 @media (max-height: 387px) {
   body.dt.dt-ngang #dt .dt-kat { top: 8px; right: 146px; }
   body.dt.dt-ngang.dt-hang #dt .dt-kat { top: 56px; right: 106px; }
   body.dt.dt-ngang #dt .dt-nvbtn { top: 8px; right: 178px; }
   body.dt.dt-ngang.dt-hang #dt .dt-nvbtn { top: 56px; right: 140px; }
+  body.dt.dt-ngang #dt .dt-zplus { top: 40px; right: 178px; }
+  body.dt.dt-ngang #dt .dt-zminus { top: 72px; right: 178px; }
+  body.dt.dt-ngang.dt-hang #dt .dt-zplus { top: 88px; right: 140px; }
+  body.dt.dt-ngang.dt-hang #dt .dt-zminus { top: 120px; right: 140px; }
 }
 /* Bầu Cua — Luật chơi (anh 10/11 lần 4 "cái giải thích bầu cua lỗi form" — baucua.js _luat): hiện trong bàn cược thay 6 cửa, nút Quay lại */
 #jxwin .bcua-khung .bcua-luat { display: none; padding: 2px 0 0; }

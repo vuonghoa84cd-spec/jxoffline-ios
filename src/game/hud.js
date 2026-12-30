@@ -177,8 +177,8 @@ export class Hud {
     mm.insertAdjacentHTML("beforeend", `<div class="jx-btn jx-katbtn" style="${css({ left: MM.rect.x - 21 - X0, top: 20, width: 19, height: 23, "background-image": `url(${BASE}btn/khoa_mo.png)`, "background-position": "0 0" })}"></div>`);
     // nút thu / phóng cảnh (+ trên, - dưới): xếp dọc sát sườn trái bản đồ nhỏ ngay dưới ổ khóa an toàn, cách đều 6px và tự dịch theo khi phóng to bản đồ nhỏ
     mm.insertAdjacentHTML("beforeend",
-      `<div class="jx-btn jx-zbtn jx-zplus" title="Phóng to cảnh (×1)" style="${css({ left: MM.rect.x - 21 - X0, top: 49, width: 19, height: 19 })}">+</div>` +
-      `<div class="jx-btn jx-zbtn jx-zminus" title="Thu nhỏ cảnh (×1)" style="${css({ left: MM.rect.x - 21 - X0, top: 74, width: 19, height: 19 })}">−</div>`
+      `<div class="jx-btn jx-zbtn jx-zplus" title="Thu gần tầm nhìn (100%)" style="${css({ left: MM.rect.x - 21 - X0, top: 49, width: 19, height: 19 })}">+</div>` +
+      `<div class="jx-btn jx-zbtn jx-zminus" title="Mở rộng tầm nhìn (100%)" style="${css({ left: MM.rect.x - 21 - X0, top: 74, width: 19, height: 19 })}">−</div>`
     );
     mm.querySelector(".jx-mm-pos").title = MM.pos.tip;
 
@@ -692,14 +692,15 @@ export class Hud {
     b.title = !tt.co ? "Khóa an toàn — chưa đặt mật khẩu cấp 2\nBấm để đặt: bảo vệ giao dịch, bày bán / mua ở Chợ Trời, vứt đồ, hủy vật phẩm, xóa nhân vật"
       : dong ? "Khóa an toàn — đang khóa\nBấm để mở khóa hoặc đổi mật khẩu" : "Khóa an toàn — đang mở (tới khi thoát game hoặc tải lại trang)\nBấm để khóa lại hoặc đổi mật khẩu";
   }
-  setZoom(z, minZ = 0.75, maxZ = 2) {
+  setZoom(z, minZ = 0.75, maxZ = 1.35) {
+    const pct = Math.round(z * 100);
     if (this.zInBtn) {
       this.zInBtn.classList.toggle("dis", z >= maxZ);
-      this.zInBtn.title = `Phóng to cảnh (hiện tại ×${z})`;
+      this.zInBtn.title = `Phóng gần tầm nhìn (hiện tại ${pct}%)`;
     }
     if (this.zOutBtn) {
       this.zOutBtn.classList.toggle("dis", z <= minZ);
-      this.zOutBtn.title = `Thu nhỏ cảnh (hiện tại ×${z})`;
+      this.zOutBtn.title = `Thu xa tầm nhìn (hiện tại ${pct}%)`;
     }
   }
   // dòng đếm giờ trên thuyền Phong Lăng Độ (main.js pldTick — anh 27/10): giữa phía trên màn hình như dòng tin chạy của client
