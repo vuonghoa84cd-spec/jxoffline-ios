@@ -812,7 +812,11 @@ export function installVoCong(World) {
       const s = this.skDef(id), A = lvAttrs(s, lv), evLv = (A.skill_eventskilllevel && A.skill_eventskilllevel[0]) || lv, st = this.evOf(id, lv, "start");
       if (st) {
         const es = this.skDef(st), eA = es ? lvAttrs(es, evLv) : null;
-        if (!eA || (!eA.autoattackskill && !eA.autoreplyskill)) {
+        if (es && es.style === 2) {
+          // Bùa trạng thái đi kèm chiêu chủ động (vd Dương Môn 2806 -> 2834 Huyễn Thần Quyết chim vẫy cánh state 330, 2841 -> 2825 Long Cương Quyết state 323):
+          // bật ngay khi ra chiêu để biểu tượng hiện ổn định suốt thời gian tác dụng (kể cả lúc chưa trúng quái / đang chạy), không bị bỏ qua vì có autoattackskill
+          if (!o.ao && !o.who && !o.ptA) this.buffOn(st, evLv);
+        } else if (!eA || (!eA.autoattackskill && !eA.autoreplyskill)) {
           if (k.evDelay > 0) this.later(k.evDelay * TICK, () => this.fire(st, evLv, { ...sub, x: goc.x, y: goc.y }));
           else this.fire(st, evLv, sub);
         }
@@ -1335,8 +1339,10 @@ export function installVoCong(World) {
         if ((cd[cdKey] || 0) > this.time || Math.random() * 100 >= rate) continue;
         cd[cdKey] = this.time + wait * TICK;
         const id = (ea[0] >> 8) & 0xffff, tl = (ea[0] & 0xff) || evLv;
-        this.buffOn(st, evLv);
-        this.text(p, es.n, +st === 1369 ? "#ffd54a" : "#7fe7ff");
+        if (!p.buffs.has(st)) {
+          this.buffOn(st, evLv);
+          this.text(p, es.n, +st === 1369 ? "#ffd54a" : "#7fe7ff");
+        }
         const ek = this.P.vc && this.P.vc.sk(st);
         if (ek && ek.pre) this.vfxAt(ek.pre, null, p, 0);
         if (+st === 1369 && e) this.later(5 * TICK, () => this.vfxAt("37abec4d33", { n: 27, interval: 1 }, e, 18));
