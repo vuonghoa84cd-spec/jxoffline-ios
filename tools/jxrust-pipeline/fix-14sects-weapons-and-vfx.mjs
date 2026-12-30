@@ -36,6 +36,9 @@ const NK_P_FIX = {
   "ace:pv:5716": 3, "ace:pv:5846": 3,
   // Song Đao / Uyên Ương Đao (p=5)
   "ace:pv:5766": 5,
+  // Đường Môn Nguyệt Khuyết Phi Đao (p=1) & Tụ Tiễn (p=2)
+  "ace:pv:5796": 1,
+  "ace:pv:5806": 2,
 };
 for (const [k, newP] of Object.entries(NK_P_FIX)) {
   const it = ace.items?.[k];
@@ -96,6 +99,43 @@ for (const [k, xh] of Object.entries(hinh.items || {})) {
   }
 }
 
+// 4b. Map classic Đường Môn HKMP/BK weapons (xh=20) to xh=5001 in hinh-xoyo-hk.json (so blue throwing weapons stay plain)
+//     and add hand/aura glow (templates 45..48 — all 23 acts incl. DartThrow/FreeStand/Ride*) to all Đường Môn HKMP/BK/Tuyệt Đỉnh!
+let glowFixed = 0;
+for (const [k, it] of Object.entries(ace.items || {})) {
+  if (!it || it.f !== 2 || (it.t !== 0 && it.t !== 1) || it.gr === "xanh" || it.gr === "trang") continue;
+  if (!hinh.items[k] && (it.xh || it.id) === 20) {
+    hinh.items[k] = 5001;
+    hinhFixed++;
+  }
+}
+xoyo.haoQuang = xoyo.haoQuang || { m: {}, f: {} };
+const DM_GLOW = {
+  "5001": [45, 0x66ff99], // HKMP / Thanh Câu (emerald)
+  "5097": [46, 0xffaa44], // Minh Phượng (gold fire)
+  "5098": [46, 0xffaa44],
+  "5099": [46, 0xffaa44],
+  "5148": [47, 0x66ddff], // Tinh Sương (frost cyan)
+  "5149": [47, 0x66ddff],
+  "5150": [47, 0x66ddff],
+  "5173": [47, 0xc77dff], // Nguyệt Khuyết (violet)
+  "5174": [47, 0xc77dff],
+  "5175": [47, 0xc77dff],
+  "5198": [48, 0xff4466], // Tuyệt Đỉnh (crimson)
+  "5199": [48, 0xff4466],
+  "5200": [48, 0xff4466],
+};
+for (const sx of ["m", "f"]) {
+  xoyo.haoQuang[sx] = xoyo.haoQuang[sx] || {};
+  for (const [xh, spec] of Object.entries(DM_GLOW)) {
+    const cur = xoyo.haoQuang[sx][xh];
+    if (!cur || cur[0] !== spec[0] || cur[1] !== spec[1]) {
+      xoyo.haoQuang[sx][xh] = spec;
+      glowFixed++;
+    }
+  }
+}
+
 // 5. Attach visible VFX sprites to empty 150x sub-missiles (old 10 sects)
 const hasAnyAnim = (mi) => mi && Array.isArray(mi.a) && mi.a.some(Boolean);
 for (const [dstId, srcId] of [
@@ -113,7 +153,7 @@ for (const [dstId, srcId] of [
 
 if (aceFixed) fs.writeFileSync(ACE_PATH, JSON.stringify(ace), "utf8");
 if (hinhFixed) fs.writeFileSync(HINH_PATH, JSON.stringify(hinh), "utf8");
-if (assocFixed) fs.writeFileSync(XOYO_PATH, JSON.stringify(xoyo), "utf8");
+if (assocFixed || glowFixed) fs.writeFileSync(XOYO_PATH, JSON.stringify(xoyo), "utf8");
 if (vfxFixed) fs.writeFileSync(VC_PATH, JSON.stringify(vc), "utf8");
 
-console.log(`=== fix-14sects-weapons-and-vfx done: ace=${aceFixed}, hinh=${hinhFixed}, wAssoc=${assocFixed}, vfx=${vfxFixed} ===`);
+console.log(`=== fix-14sects-weapons-and-vfx done: ace=${aceFixed}, hinh=${hinhFixed}, wAssoc=${assocFixed}, glow=${glowFixed}, vfx=${vfxFixed} ===`);

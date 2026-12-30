@@ -163,7 +163,8 @@ const GAN_R = 800;
 const PLAYER_REVIVE = 3;
 const DIE_TIME = 1.2;                 // hết động tác ngã (drawHero: Die 1,2 s) thì báo onRevive -> bảng "Bạn đã bị trọng thương!"
 const HIT_FX = 63;                    // đạn của võ công đánh thường 53 (missles.txt "Công kích vật lý"): hình trúng đòn 刀剑爆炸.spr
-const NAME_UP = 11;                   // chân chữ tên cao hơn đỉnh hình 11 điểm: dưới tên còn thanh máu (chân chữ + 5, cao 4) + 2
+const NAME_UP = 11; // đẩy tên + thanh máu lên khỏi đỉnh hình (quái, nhân vật)
+const HERO_NAME_LIFT = 14; // nâng thanh máu + tên nhân vật thêm 14px để không sát đầu / mũ (đứng & cưỡi ngựa)                   // chân chữ tên cao hơn đỉnh hình 11 điểm: dưới tên còn thanh máu (chân chữ + 5, cao 4) + 2
 // WaitTime của skills.txt (đòn thường mã 53: 5) KHÔNG phải thời gian đứng chờ giữa 2 đòn: bảng mốc tốc độ của client (anh gửi 26/10) chỉ
 // tính khung động tác (101 % = 8 khung = 2,25 đòn / giây). Bản đầu đứng thêm 5 vòng sau mỗi đòn / chiêu -> khựng, chậm hơn bảng (chỉ
 // Tiểu Lý Phi Đao WaitTime 0 là đúng nhịp — anh báo 26/10)
@@ -1852,7 +1853,8 @@ export class World {
     // nhiều số cùng lúc: tối đa TEXT_ROWS hàng cách 15 điểm (hàng thấp nhất còn trống — số gần nhất ở hàng đó đã cũ hơn 0,2 s; hết hàng
     // trống thì hàng có số cũ nhất), mỗi con giữ tối đa TEXT_MAX số đang bay. Bản trước số mới luôn đặt trên số mới nhất -> quái bị trúng
     // dồn dập (đạn xuyên, độc, phản đòn…) thì cột số dài tới mép trên màn hình (anh báo 26/10)
-    const y0 = e.top != null ? e.top - NAME_UP - 16 : e.y - (e.kind === "hero" ? 95 : e.boss ? 130 : 80);
+    const lift = e.kind === "hero" || e.kind === "other" ? HERO_NAME_LIFT : 0;
+    const y0 = e.top != null ? e.top - lift - NAME_UP - 16 : e.y - (e.kind === "hero" ? 95 + HERO_NAME_LIFT : e.boss ? 130 : 80);
     const mine = this.texts.filter((t) => t.e === e), last = Array(TEXT_ROWS).fill(Infinity);
     for (const t of mine) last[t.row] = Math.min(last[t.row], t.t);
     let row = last.findIndex((a) => a > 0.2);
@@ -2804,7 +2806,7 @@ export class World {
     // (máy chủ chưa báo sinh lực)
     // Tống Kim: thanh máu cả người khác (hp % — nhịp) và bot (máu chung)
     const other = p.kind === "other" || !!p.tkb, life = this.P.settings.showLife && (!other || (!!this.tk && (p.tkb ? p.alive : true)));
-    const top = p.top ?? p.y - 90, S = this.P.settings, ny = top - (life ? NAME_UP : 8);
+    const top = (p.top ?? p.y - 90) - HERO_NAME_LIFT, S = this.P.settings, ny = top - (life ? NAME_UP : 8);
     // ẩn thân: tên ghi "(Ẩn thân)" như client (KNpc::PaintInfo nối "(隐)" sau tên)
     // màu tên theo phe đang theo (PHE_MAU — người khác: cp máy chủ gửi; mình: pheMinh)
     const mauTen = (other ? p.qt : this.laQt) ? QT_MAU : PHE_MAU[other ? p.cp | 0 : this.pheMinh()] || "#ffffff";

@@ -127,7 +127,7 @@ const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
   static async load(base = BASE) {
-    const r = await fetch(base + "vocong.json?v=3001");
+    const r = await fetch(base + "vocong.json?v=3101");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     return new VoCongPack(base, await r.json());
   }
@@ -634,7 +634,24 @@ export function installVoCong(World) {
       if (!N) this.hutNoi = false; else if (mpPct < N.duoi) this.hutNoi = true; else if (mpPct >= Math.max(N.len, N.duoi + 1)) this.hutNoi = false;
       if (this.hutNoi && !p.once && !N.id) return null;
       const K = this.auto && !p.manual && this.pk ? this.pk() : null; // Trợ Thủ thẻ PK (anh 06/11 — trong trận Tống Kim): chiêu đánh của thẻ PK, 0 = như thẻ Kỹ năng
-      const want = p.once || (this.hutNoi && N.id) || (K && K.chieu) || (this.auto && !p.manual && A && A.chieu) || O.trai;
+      const mainId = p.once || (this.hutNoi && N.id) || (K && K.chieu) || (this.auto && !p.manual && A && A.chieu) || O.trai;
+      let want = mainId;
+      if (this.auto && !p.manual && !p.once && !this.hutNoi && !(K && K.chieu) && A && Array.isArray(A.combo) && A.combo.some(Boolean)) {
+        const seq = [];
+        for (const sid of [mainId, ...A.combo]) if (sid && !seq.includes(sid)) seq.push(sid);
+        this._comboSeq = seq;
+        if (seq.length > 1) {
+          const start = (this._comboIdx || 0) % seq.length;
+          for (let i = 0; i < seq.length; i++) {
+            const sid = seq[(start + i) % seq.length];
+            const sd = this.skDef(sid), skd = sd && kindOf(sd, this.P.skillDb);
+            if (!sd || skd === "buff" || skd === "move" || sd.aura || sd.style === 3) continue;
+            if (this.skCan(sid).ok) { want = sid; break; }
+          }
+        }
+      } else {
+        this._comboSeq = null;
+      }
       if (!want || this.P.vc == null || !this.vcOpen) return null;
       const s = this.skDef(want), kd = s && kindOf(s, this.P.skillDb); if (!s || kd === "buff" || kd === "move" || s.aura || s.style === 3) return null;
       const c = this.skCan(want), lv = this.skLv(want), zr = this.zoneReach(want, lv), range = zr != null ? Math.min(this.skRange(want, lv), zr) : this.skRange(want, lv);
@@ -722,6 +739,10 @@ export function installVoCong(World) {
       const cdT = (this.riding() && ((A.skill_mintimepercastonhorse_v && A.skill_mintimepercastonhorse_v[0]) || k.tpcHorse)) || (A.skill_mintimepercast_v && A.skill_mintimepercast_v[0]) || k.tpc || 0;
       if (cdT && !(this.dev && this.dev.noCd)) { const cdSec = cdT * TICK * (100 / (100 + Math.max(0, p.reduceCd || 0))); p.cd[id] = this.time + cdSec; (p.cdLen = p.cdLen || {})[id] = cdSec; } // cdLen: độ dài hồi chiêu (lớp hồi chiêu trên ô); công cụ thử: không hồi chiêu
       if (p.once === id) p.once = null;
+      if (this._comboSeq && this._comboSeq.length > 1) {
+        const ci = this._comboSeq.indexOf(id);
+        if (ci >= 0) this._comboIdx = (ci + 1) % this._comboSeq.length;
+      }
     },
     // tới nhịp ra đòn: trừ nội lực, ra chiêu (xong động tác là ra chiêu kế ngay — không đứng chờ)
     castFire() {

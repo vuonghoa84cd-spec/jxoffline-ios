@@ -268,7 +268,10 @@ for (const tblDef of TABLES) {
     }
     if (hasAny) {
       // Same-motion fill pass for armor/helm/hand rows (prevents freezing on Stand when e.g. m.head lacks Free/Melee/Ride acts)
+      // IMPORTANT: keep Ride* and on-foot pools strictly isolated! Filling Ride* with on-foot _st01/_wk05 draws the helm ~35px too low
+      // (buried in chest on horseback) even when the row already has a real horseback _ha03.spr at RideBowShoot.
       if ((tblDef.group === "helm" || tblDef.group === "armor") && !tblDef.fx) {
+        const isRideAct = (name) => /^Ride/.test(name);
         const motionOf = (name) => {
           if (/Die/.test(name)) return "die";
           if (/Wound/.test(name)) return "wound";
@@ -280,13 +283,19 @@ for (const tblDef of TABLES) {
           if (/Attack|Cut|Puncture|Chop|Pull|Pound/.test(name)) return "atk";
           return "stand";
         };
-        const byMotion = {};
+        const byMotionFoot = {}, byMotionRide = {};
+        let anyFoot = 0, anyRide = 0;
         for (let ai = 0; ai < ALL_ACTS.length; ai++) {
           if (!arr[ai]) continue;
-          const m = motionOf(ALL_ACTS[ai]);
-          if (!byMotion[m]) byMotion[m] = arr[ai];
+          const act = ALL_ACTS[ai], m = motionOf(act);
+          if (isRideAct(act)) {
+            if (!byMotionRide[m]) byMotionRide[m] = arr[ai];
+            if (!anyRide) anyRide = arr[ai];
+          } else {
+            if (!byMotionFoot[m]) byMotionFoot[m] = arr[ai];
+            if (!anyFoot) anyFoot = arr[ai];
+          }
         }
-        const anyFirst = arr.find(Boolean) || 0;
         const motionFb = {
           run: ["run", "walk", "stand"],
           walk: ["walk", "run", "stand"],
@@ -300,12 +309,15 @@ for (const tblDef of TABLES) {
         };
         for (let ai = 0; ai < ALL_ACTS.length; ai++) {
           if (arr[ai]) continue;
-          const m = motionOf(ALL_ACTS[ai]);
+          const act = ALL_ACTS[ai], m = motionOf(act), ride = isRideAct(act);
+          const pool = ride ? byMotionRide : byMotionFoot;
+          const anySame = ride ? anyRide : anyFoot;
+          const anyOther = ride ? anyFoot : anyRide;
           let pick = 0;
           for (const k of motionFb[m] || ["stand"]) {
-            if (byMotion[k]) { pick = byMotion[k]; break; }
+            if (pool[k]) { pick = pool[k]; break; }
           }
-          arr[ai] = pick || anyFirst;
+          arr[ai] = pick || anySame || anyOther;
         }
       }
       dst[String(RES_ID_OFFSET + rawId)] = arr;
@@ -339,19 +351,29 @@ for (const tblDef of TABLES) {
   console.log(`  ${tblDef.sex}.${tblDef.part.padEnd(10)}: ${populated}/${ids.length} rows populated (acts=${ALL_ACTS.length})`);
 }
 
-// Add fallback weapon glow ONLY for 3-sect Swords (Tiêu Dao Kiếm) & Spears (Dương Môn Thương) without native _effect SPR.
-// Never attach Hammer (61) or Staff (49) glows to Bows, Guqins, or Đao/Thuẫn (wrong acts & silhouette!).
-for (const it of Object.values(ACE_JSON.items || {})) {
-  if (!it || it.f < 11 || it.f > 13 || !it.xh || it.xh < RES_ID_OFFSET) continue;
-  if (it.t !== 0) continue;
-  const tpl = it.p === 0 ? 58 : it.p === 3 ? 51 : 0;
-  if (!tpl) continue;
-  const xhStr = String(it.xh);
-  const color = it.f === 11 ? 0xff7744 : it.f === 12 ? 0x88eeff : 0xffdd66;
+// Native-silhouette weapon glow mapping for 3-faction HKMP/BK weapons lacking native _effect SPRs.
+// Every template below exists natively in jxchar-3factions.json with exact matching weapon silhouette & acts (ZERO new .spr files!).
+const EXACT_GLOW_MAP = {
+  "15387": [15388, 0xffd266], // Thanh Câu Dương Môn Cung (lweaponFx Bow)
+  "15394": [15395, 0xffdd66], // Thanh Câu Dương Môn Thương (rweaponFx Spear)
+  "15401": [15403, 0x77ddff], // Thanh Câu Tiêu Dao Cầm (rweaponFx Guqin)
+  "15402": [15403, 0xb388ff], // Kim Ô Tiêu Dao Cầm (rweaponFx Guqin)
+  "15409": [15411, 0x77eeff], // Thanh Câu Tiêu Dao Kiếm (rweaponFx Sword)
+  "15410": [15411, 0x99ccff], // Kim Ô Tiêu Dao Kiếm (rweaponFx Sword)
+  "15417": [15425, 0xffc857], // Thanh Câu Vũ Hồn Đao Thuẫn (dual rweaponFx + lweaponFx)
+  "15418": [15426, 0xffc857], // Thanh Câu Vũ Hồn Thuẫn Đao (dual rweaponFx + lweaponFx)
+  "15419": [15425, 0xff8844], // Kim Ô Vũ Hồn Đao Thuẫn
+  "15420": [15426, 0xff8844], // Kim Ô Vũ Hồn Thuẫn Đao
+  "15421": [15425, 0x66e0ff], // Nguyệt Khuyết Vũ Hồn Đao Thuẫn
+  "15422": [15426, 0x66e0ff], // Nguyệt Khuyết Vũ Hồn Thuẫn Đao
+  "15423": [15425, 0xff5555], // Diệu Dương Vũ Hồn Đao Thuẫn
+  "15424": [15426, 0xff5555], // Diệu Dương Vũ Hồn Thuẫn Đao
+};
+for (const [xhStr, [tpl, color]] of Object.entries(EXACT_GLOW_MAP)) {
   for (const sx of ["m", "f"]) {
-    const rw = outSex[sx].rows.rweapon || {};
-    const fx = outSex[sx].rows.rweaponFx || {};
-    if (rw[xhStr] && !fx[xhStr]) haoQuang[sx][xhStr] = [tpl, color];
+    const hasW = (outSex[sx].rows.rweapon && outSex[sx].rows.rweapon[xhStr]) || (outSex[sx].rows.lweapon && outSex[sx].rows.lweapon[xhStr]);
+    const hasTpl = (outSex[sx].rows.rweaponFx && outSex[sx].rows.rweaponFx[tpl]) || (outSex[sx].rows.lweaponFx && outSex[sx].rows.lweaponFx[tpl]);
+    if (hasW && hasTpl) haoQuang[sx][xhStr] = [tpl, color];
   }
 }
 

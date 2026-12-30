@@ -272,6 +272,11 @@ export class TroThu {
     const opt = (k, none) => [[0, none], ...L.filter((x) => x.kind === k && !x.heal).map(name)];
     out.push(this._h("Đánh", "Con mới nhắm: ra lần lượt các bùa hại (bùa nào hết thì ra lại) rồi mới đánh."));
     out.push(this._row("Chiêu đánh:", this._s(D, "chieu", opt("attack", "theo ô tay trái"))));
+    D.combo = Array.isArray(D.combo) && D.combo.length === 3 ? D.combo : [0, 0, 0];
+    const optCombo = [[0, "không"], ...L.filter((x) => (x.kind === "attack" || x.kind === "curse") && !x.heal).map(name)];
+    for (let i = 0; i < 3; i++) {
+      out.push(this._row(`Combo ${i + 1}:`, this._s(D.combo, i, optCombo)));
+    }
     // đổi chiêu theo nội lực (anh 03/11 "dưới bao nhiêu % nội lực thì dùng chiêu nào … đánh thiên địa vô cực còn dưới 30% mana thì chuyển sang
     // đánh nhân kiếm hợp thể để hút mana, sau khi mana đến 1 mức nào đó lại quay sang đánh thiên địa vô cực") — vocong.js atkPlan
     out.push(this._tip(this._row(this._c(D.noi, "on"), "NL <", this._n(D.noi, "duoi", 1, 99, 28), "% đánh", this._s(D.noi, "id", [[0, "đòn thường"], ...L.filter((x) => x.kind === "attack").map(name)])),
