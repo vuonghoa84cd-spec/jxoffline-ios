@@ -157,7 +157,7 @@ async function taiKhoThat() {
     msg("Đang tải kho hình…");
     const [jx, npc, maps, mons, chr, skills, audio, ui, hud, win, mobstats, fx, revive, maplist, full, npcDlg, skIcons, mapNpcs, skillTip, pack, , roi, vc, vatBanDo, trangThai, npcThem, pldData, satData, vaData, ttData, lkData, tinData, bcData, btgData, phData] = await Promise.all([
       JxChar.load("assets/web/jxchar/"), NpcPack.load("assets/web/npc/"), j("assets/web/map/map.json?v=1215"),
-      j("assets/data/monsters.json?v=1027"), j("assets/data/char.json"), j("assets/web/skill/skills.json?v=2901"), GameAudio.load(), j("assets/ui/ui.json"), Hud.load(), UiWins.load(),
+      j("assets/data/monsters.json?v=1027"), j("assets/data/char.json"), j("assets/web/skill/skills.json?v=3001"), GameAudio.load(), j("assets/ui/ui.json"), Hud.load(), UiWins.load(),
       j("assets/data/mobstats.json?v=1027"), // chỉ số quái theo cấp — chạy script cấp quái của client (tools/build-mob-stats.mjs)
       FxPack.load(), // hiệu ứng trúng đòn (tools/build-fx-pack.mjs)
       j("assets/data/revive.json"), // điểm hồi sinh của client (tools/build-revive.mjs)

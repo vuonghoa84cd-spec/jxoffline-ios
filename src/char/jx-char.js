@@ -51,9 +51,9 @@ export class JxChar {
     const meta = await r.json();
     if (meta.format !== "vl-jxchar-pack" || meta.version !== 2) throw new Error("jxchar.json không đúng định dạng vl-jxchar-pack v2");
     // Gói hình ngoại trang XOYO (tab XOYO riêng — mã từ 5000, không đụng mã sẵn có). Thiếu gói thì bỏ qua.
-    try { const rx = await fetch(base + "jxchar-xoyo.json?v=2901"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
+    try { const rx = await fetch(base + "jxchar-xoyo.json?v=3001"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
     // Gói hình 3 môn phái mới (Vũ Hồn, Tiêu Dao, Dương Môn — mã từ 15000, thư mục spr3/, 85 động tác + assoc thật)
-    try { const r3 = await fetch(base + "jxchar-3factions.json?v=2901"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
+    try { const r3 = await fetch(base + "jxchar-3factions.json?v=3001"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
     return new JxChar(base, meta);
   }
 
@@ -271,20 +271,26 @@ export class JxChar {
         : ["MeleeWRun", "RangeWRun", "DoubleWRun", "FreeRun", "NormalRun", "MeleeWStand", "FreeStand2", "FreeStand1", "FreeStand3"];
     } else if (/^RideBow/.test(actName)) {
       cands = ["RideCut", "RideMagic", "RidePuncture", "RideStand", "RideRun"];
+    } else if (/^Ride(Run|Walk)/.test(actName)) {
+      cands = ["RideRun", "RideWalk", "RangeWRun", "MeleeWRun", "SwordShieldWRun", "ShieldSwordWRun", "GuqinWRun", "BowWRun", "FreeRun", "NormalRun", "RideStand", "RideStand1", "RideStand2"];
     } else if (/^Ride/.test(actName)) {
       cands = ["RideStand", "RideRun", "RideStand1", "RideStand2", "RideCut", "RideMagic"];
     } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Run|Walk)/.test(actName)) {
-      cands = [/Walk/.test(actName) ? "RangeWWalk" : "RangeWRun", /Walk/.test(actName) ? "MeleeWWalk" : "MeleeWRun", "FreeRun", "NormalRun", "FreeWalk", "NormalWalk"];
+      cands = /Walk/.test(actName)
+        ? ["RangeWWalk", "MeleeWWalk", "SwordShieldWWalk", "ShieldSwordWWalk", "GuqinWWalk", "BowWWalk", "FreeWalk", "NormalWalk"]
+        : ["RangeWRun", "MeleeWRun", "SwordShieldWRun", "ShieldSwordWRun", "GuqinWRun", "BowWRun", "FreeRun", "NormalRun"];
     } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Magic)/.test(actName)) {
-      cands = ["RangeWMagic", "MeleeWMagic", "FreeMagic", "RangeWStand", "MeleeWStand", "FreeStand2"];
+      cands = ["SwordShieldWMagic", "ShieldSwordWMagic", "GuqinWMagic", "BowWMagic", "RangeWMagic", "MeleeWMagic", "FreeMagic", "RangeWStand", "MeleeWStand", "FreeStand2"];
     } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Cut|Puncture|Chop)/.test(actName)) {
-      cands = ["RangeWCut", "MeleeWCut", "RangeWPuncture", "MeleeWPuncture", "FreeAttack", "RangeWStand", "MeleeWStand"];
+      cands = ["SwordShieldWChop", "ShieldSwordWChop", "GuqinWCut", "BowWCut", "RangeWCut", "MeleeWCut", "RangeWPuncture", "MeleeWPuncture", "FreeAttack", "RangeWStand", "MeleeWStand"];
     } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Stand)/.test(actName)) {
       cands = ["RangeWStand", "MeleeWStand", "FreeStand3", "FreeStand2", "FreeStand1"];
     } else if (/Attack|Cut|Puncture|Pull|Pound|Chop|Throw|Magic/.test(actName)) {
-      cands = ["MeleeWCut", "FreeAttack", "MeleeWMagic", "FreeMagic", "MeleeWStand", "RangeWStand", "DoubleWStand", "FreeStand2", "FreeStand1", "FreeStand3"];
+      cands = ["SwordShieldWChop", "ShieldSwordWChop", "GuqinWCut", "BowWCut", "RangeWCut", "MeleeWCut", "FreeAttack", "SwordShieldWMagic", "GuqinWMagic", "BowWMagic", "MeleeWMagic", "FreeMagic", "MeleeWStand", "RangeWStand", "DoubleWStand", "FreeStand2", "FreeStand1", "FreeStand3"];
     } else if (/Run|Walk/.test(actName)) {
-      cands = ["MeleeWRun", "FreeRun", "NormalRun", "RideRun", "MeleeWStand", "FreeStand2", "FreeStand1"];
+      cands = /Walk/.test(actName)
+        ? ["RangeWWalk", "MeleeWWalk", "SwordShieldWWalk", "ShieldSwordWWalk", "GuqinWWalk", "BowWWalk", "FreeWalk", "NormalWalk", "RideWalk", "MeleeWRun", "FreeRun", "MeleeWStand", "FreeStand2", "FreeStand1"]
+        : ["RangeWRun", "MeleeWRun", "SwordShieldWRun", "ShieldSwordWRun", "GuqinWRun", "BowWRun", "FreeRun", "NormalRun", "RideRun", "MeleeWStand", "FreeStand2", "FreeStand1"];
     } else {
       cands = ["MeleeWStand", "FreeStand2", "FreeStand1", "FreeStand3", "RideStand"];
     }

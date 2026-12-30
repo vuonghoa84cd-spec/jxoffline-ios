@@ -267,6 +267,47 @@ for (const tblDef of TABLES) {
       }
     }
     if (hasAny) {
+      // Same-motion fill pass for armor/helm/hand rows (prevents freezing on Stand when e.g. m.head lacks Free/Melee/Ride acts)
+      if ((tblDef.group === "helm" || tblDef.group === "armor") && !tblDef.fx) {
+        const motionOf = (name) => {
+          if (/Die/.test(name)) return "die";
+          if (/Wound/.test(name)) return "wound";
+          if (/Sit/.test(name)) return "sit";
+          if (/Jump|Junp/.test(name)) return "jump";
+          if (/Run/.test(name)) return "run";
+          if (/Walk/.test(name)) return "walk";
+          if (/Magic|Throw|Shoot/.test(name)) return "magic";
+          if (/Attack|Cut|Puncture|Chop|Pull|Pound/.test(name)) return "atk";
+          return "stand";
+        };
+        const byMotion = {};
+        for (let ai = 0; ai < ALL_ACTS.length; ai++) {
+          if (!arr[ai]) continue;
+          const m = motionOf(ALL_ACTS[ai]);
+          if (!byMotion[m]) byMotion[m] = arr[ai];
+        }
+        const anyFirst = arr.find(Boolean) || 0;
+        const motionFb = {
+          run: ["run", "walk", "stand"],
+          walk: ["walk", "run", "stand"],
+          atk: ["atk", "magic", "stand"],
+          magic: ["magic", "atk", "stand"],
+          wound: ["wound", "stand"],
+          die: ["die", "wound", "stand"],
+          sit: ["sit", "stand"],
+          jump: ["jump", "run", "walk", "stand"],
+          stand: ["stand"],
+        };
+        for (let ai = 0; ai < ALL_ACTS.length; ai++) {
+          if (arr[ai]) continue;
+          const m = motionOf(ALL_ACTS[ai]);
+          let pick = 0;
+          for (const k of motionFb[m] || ["stand"]) {
+            if (byMotion[k]) { pick = byMotion[k]; break; }
+          }
+          arr[ai] = pick || anyFirst;
+        }
+      }
       dst[String(RES_ID_OFFSET + rawId)] = arr;
       populated++;
     }

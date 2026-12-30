@@ -127,7 +127,7 @@ const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
   static async load(base = BASE) {
-    const r = await fetch(base + "vocong.json?v=2901");
+    const r = await fetch(base + "vocong.json?v=3001");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     return new VoCongPack(base, await r.json());
   }
@@ -997,6 +997,10 @@ export function installVoCong(World) {
         m.x = L.x0 + (L.x1 - L.x0) * k; m.y = L.y0 + (L.y1 - L.y0) * k; m.z = 4 * L.top * k * (1 - k); m.a = Math.atan2((L.y1 - L.y0) * 2, L.x1 - L.x0);
         if (k >= 1) { if (m.src.enemy && !m.src.k.show && !m.src.ao) { if (d.range) this.misArea(m, m.x, m.y); this.misSnd(d, 3, m); if (d.a[3] && !d.range) this.vfxAt(d.a[3].spr, d.a[3], { x: m.x, y: m.y }, d.h); } return this.misEnd(m, true); }
         return; // đang bay trên không: không va chạm
+      }
+      if (d.followCaster) {
+        const P = m.src.goc || m.src.who || this.player;
+        if (P) { m.x = P.x; m.y = P.y; }
       }
       if (m.orbit) { const P = m.src.goc || m.src.who || this.player, R = m.orbit.R; m.orbit.ang += m.orbit.w * dk; m.x = P.x + Math.cos(m.orbit.ang) * R; m.y = P.y + (Math.sin(m.orbit.ang) * R) / 2; m.a = m.orbit.ang + Math.PI / 2; }
       else if (d.star) { // Độc Cô Cửu Kiếm (1368): tỏa thẳng 9 tia thành sao đối xứng -> bẻ góc V sắc tại turnT -> hội tụ thẳng về mục tiêu -> xuyên nhẹ pierceT

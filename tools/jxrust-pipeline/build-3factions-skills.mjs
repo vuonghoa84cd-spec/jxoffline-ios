@@ -534,6 +534,7 @@ for (const id of sortedIds) {
   }
 
   const pre = ensureSprRaw(str("PreCastSpr"));
+  const flyT = num("FlyEventTime", 0);
   vc.sk[id] = {
     n: name,
     style,
@@ -550,6 +551,7 @@ for (const id of sortedIds) {
     wait,
     tpc,
     ...(tpcHorse ? { tpcHorse } : {}),
+    ...(flyT > 0 ? { flyT } : {}),
     radius,
     useAR: num("IsUseAR", 0),
     byMis: num("ByMissle", style === 0 ? 1 : 0),
@@ -614,11 +616,16 @@ for (const id of sortedIds) {
 }
 console.log(`  State VFX entries added to vc.st: ${stAdded}`);
 
-// Attach visible VFX sprites to empty Dương Môn / Vũ Hồn sub-missiles & extend ultra-short lifetimes
+// Attach visible VFX sprites to empty Dương Môn / Vũ Hồn sub-missiles & extend ultra-short lifetimes.
+// Note: 537 (2806 Huyễn Thần Quyết emitter) MUST stay invisible and follow the caster (followCaster=1):
+// hero already glows with state 330 (huanshenjue.spr), and fly:2833 (538) fires 10 golden arrows from hero's live position.
+if (vc.mi[537]) {
+  vc.mi[537].followCaster = 1;
+  vc.mi[537].a = [null, null, null, null];
+}
 const hasAnyAnim = (mi) => mi && Array.isArray(mi.a) && (mi.a[0] || mi.a[1]);
 for (const [dstId, srcId, patchCol, minLife] of [
   [532, 529, false, 0],
-  [537, 539, false, 0],
   [538, 539, true, 0],
   [531, 529, false, 12],
 ]) {

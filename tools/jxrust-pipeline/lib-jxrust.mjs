@@ -11,6 +11,7 @@ export const JXRUST_SUA = path.join(JXRUST_CHUNG, "sua");
 export const JXRUST_CHIEU = path.join(JXRUST_CHUNG, "chieu");
 export const JXRUST_HINH = path.join(JXRUST_CHUNG, "hinh/Client");
 export const ACE_CLIENT_ROOT = "D:/PROJECT/ACE_WEB/CLIEN_ACEV5";
+export const VIBE_CLIENT_ROOT = "D:/4. GAMES/VLTKOFFLINE/JX_OFFLINE_VIBECODE/Client"; // STRICTLY READ-ONLY
 export const NODE_ROOT = "D:/PROJECT/JXOFFLINE";
 
 const GB_DEC = new TextDecoder("gb18030");
@@ -240,6 +241,31 @@ export function loadJxrustPaks({ includeAceFallback = true } = {}) {
   for (const fp of list) {
     const pk = openKingsoftPak(fp);
     if (pk) paks.push(pk);
+  }
+  // Load read-only Vibe Client paks (contains Nghĩa Hiệp armors/weapons & updatejx17/vng00/jxck/jxcuukiem)
+  const vibeDataDir = path.join(VIBE_CLIENT_ROOT, "data");
+  if (fs.existsSync(vibeDataDir)) {
+    const seenV = new Set();
+    const prio = [
+      "jx2026_yangmen.pak", "jx2026_xiaoyao.pak", "jx2026_wuhun.pak",
+      "jx2026_3sets.pak", "jx2026_extra.pak", "updatejx17.pak",
+      "vng00.pak", "jxck.pak", "jxcuukiem.pak", "update_ngua.pak", "update_ngua_2.pak",
+    ];
+    for (const fn of prio) {
+      const fp = path.join(vibeDataDir, fn);
+      if (fs.existsSync(fp) && !seenV.has(fn.toLowerCase())) {
+        seenV.add(fn.toLowerCase());
+        const pk = openKingsoftPak(fp);
+        if (pk) paks.push(pk);
+      }
+    }
+    for (const f of fs.readdirSync(vibeDataDir)) {
+      if (/\.pak$/i.test(f) && !seenV.has(f.toLowerCase())) {
+        seenV.add(f.toLowerCase());
+        const pk = openKingsoftPak(path.join(vibeDataDir, f));
+        if (pk) paks.push(pk);
+      }
+    }
   }
   if (includeAceFallback && fs.existsSync(path.join(ACE_CLIENT_ROOT, "data"))) {
     const seen = new Set();
