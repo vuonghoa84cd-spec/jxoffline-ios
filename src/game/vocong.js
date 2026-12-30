@@ -406,6 +406,8 @@ export function addAttrs(B, attrs, hoan = false) {
     if (m) { if (m[2]) B.resMax[RES[m[1]]] = (B.resMax[RES[m[1]]] || 0) + x; else B.res[RES[m[1]]] = (B.res[RES[m[1]]] || 0) + x; continue; }
     const e = /^add(cold|fire|lighting|poison)(damage|magic)_v$/.exec(k);
     if (e) { const t = e[1] === "lighting" ? "light" : e[1], o = hoan ? (e[2] === "magic" ? (B.hoanMagic = B.hoanMagic || {}) : (B.hoanElem = B.hoanElem || {})) : e[2] === "magic" ? B.elemMagic : B.elem; o[t] = (o[t] || 0) + x; continue; }
+    const ep = /^add(cold|fire|lighting|poison)magic_p$/.exec(k);
+    if (ep) { const t = ep[1] === "lighting" ? "light" : ep[1]; B.elemMagicPct = B.elemMagicPct || {}; B.elemMagicPct[t] = (B.elemMagicPct[t] || 0) + x; continue; }
     const vs = /^me2(metal|wood|water|fire|earth)damage_p$/.exec(k), fr = /^(metal|wood|water|fire|earth)2medamage_p$/.exec(k);
     if (vs) { const i = SERIES.indexOf(vs[1]); B.vsSeries[i] = (B.vsSeries[i] || 0) + x; continue; }
     if (fr) { const i = SERIES.indexOf(fr[1]); B.fromSeries[i] = (B.fromSeries[i] || 0) + x; continue; }
@@ -422,9 +424,9 @@ export function addAttrs(B, attrs, hoan = false) {
       case "deadlystrikeenhance_p": case "fatallystrike_p": B.crit += x; break;
       case "adddefense_v": B.def += x; break;
       case "lifemax_p": case "lifemax_yan_p": B.lifePct += x; break;
-      case "lifemax_v": B.life += x; break;
+      case "lifemax_v": case "lifemax_yan_v": B.life += x; break;
       case "manamax_p": case "manamax_yan_p": B.manaPct += x; break;
-      case "manamax_v": B.mana += x; break;
+      case "manamax_v": case "manamax_yan_v": B.mana += x; break;
       case "allres_p": case "allres_yan_p": B.resAll += x; break;
       case "allresmax_p": B.resMax.all = (B.resMax.all || 0) + x; break;
       case "attackspeed_v": case "attackspeed_yan_v": B.atkSpeed += x; break;
@@ -444,6 +446,12 @@ export function addAttrs(B, attrs, hoan = false) {
       case "meleedamagereturnmana_p": B.thornsPct += x; B.dmg2mana = (B.dmg2mana || 0) + Math.round(x / 2); break;
       case "rangedamagereturnmana_p": B.rangeReturnPct += x; B.dmg2mana = (B.dmg2mana || 0) + Math.round(x / 2); break;
       case "manatoskill_enhance": case "skill_enhance": B.skillPct = (B.skillPct || 0) + x; break;
+      case "add_damage_p": B.addDmgPct = (B.addDmgPct || 0) + x; break;
+      case "do_hurt_p": B.doHurt = (B.doHurt || 0) + x; break;
+      case "anti_do_hurt_p": B.khangGiat = (B.khangGiat || 0) + x; break;
+      case "anti_do_stun_p": B.khangChoang = (B.khangChoang || 0) + x; break;
+      case "anti_enhancehit_rate": B.critResist = (B.critResist || 0) + x; break;
+      case "anti_physicsres_yan_p": case "anti_physicsres_p": B.boQua = B.boQua || { phys: 0, poison: 0, cold: 0, fire: 0, light: 0 }; B.boQua.phys = (B.boQua.phys || 0) + x; break;
       // Thiếu Lâm Đại Thừa Như Lai Chú (anh 10/11): phản độc (engine "Phan don doc sat" — World.phanDoc), phản bùa (KMissle m_ReturnSkill — tkbot.js tkPhanBua)
       case "poisondamagereturn_p": B.poisonRetPct += x; break;
       case "returnskill_p": B.phanBua += x; break;
@@ -453,7 +461,7 @@ export function addAttrs(B, attrs, hoan = false) {
       case "stealmana_p": B.manaSteal += x; break;
       case "manashield_p": B.manaShield += x; break;
       case "dynamicmagicshield_v": B.noiHoThan += x; break; // "Nội lực hộ thân +N điểm" (Côn Lôn Huyền Thiên Vô Cực — anh 09/11; World.hit)
-      case "sorbdamage_yan_p": B.sorb += x; break;
+      case "sorbdamage_p": case "sorbdamage_yan_p": B.sorb += x; break;
       case "ignoredefense_p": B.ignoreDef += x; break;
       // "Bỏ qua độc phòng đối phương" (Ngũ Độc Kỳ Kinh — anh 17/11 "ngũ độc đánh quái thì dồn dame, đánh người thì không"): trừ thẳng vào kháng độc của mục tiêu (khangDoc)
       case "anti_poisonres_p": case "anti_poisonres_yan_p": B.boQuaDoc = (B.boQuaDoc || 0) + x; break;
@@ -469,9 +477,9 @@ export function addAttrs(B, attrs, hoan = false) {
 }
 // B trống (cùng trường rules.NO_BONUS) + cộng 2 B (đồ + võ công)
 export const emptyB = () => ({ str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0, stamina: 0, res: {}, resAll: 0, resMax: {}, wdmg: null, dmgAdd: 0, dmgPct: 0,
-  elem: {}, elemMagic: {}, hoanElem: {}, hoanMagic: {}, enh: {}, atkSpeed: 0, castSpeed: 0, moveSpeed: 0, ar: 0, arPct: 0, def: 0, lifeRegen: 0, manaRegen: 0, lifeSteal: 0, manaSteal: 0,
+  elem: {}, elemMagic: {}, elemMagicPct: {}, hoanElem: {}, hoanMagic: {}, enh: {}, atkSpeed: 0, castSpeed: 0, moveSpeed: 0, ar: 0, arPct: 0, def: 0, lifeRegen: 0, manaRegen: 0, lifeSteal: 0, manaSteal: 0,
   thorns: 0, thornsPct: 0, rangeReturnPct: 0, poisonRetPct: 0, phanBua: 0, lifeRegenPct: 0, luck: 0, ignoreDef: 0, crit: 0, lifePct: 0, manaPct: 0, manaShield: 0, noiHoThan: 0, sorb: 0, vsSeries: {}, fromSeries: {},
-  skillPct: 0, dmg2mana: 0,
+  skillPct: 0, addDmgPct: 0, dmg2mana: 0, doHurt: 0, khangGiat: 0, khangChoang: 0,
   feEnhance: 0, feResist: 0, antiSorb: 0, blockRate: 0, antiBlock: 0, critResist: 0, critFx: 0, reduceCd: 0, expPct: 0, physMagicPct: 0, returnRes: 0, manaRegenPct: 0, tgDoc: 0, tgCham: 0, boQua: { phys: 0, poison: 0, cold: 0, fire: 0, light: 0 },
   tgph: 0, tglc: 0, tgc: 0, tgtd: 0, boQuaDoc: 0 });
 export function mergeB(a, b) {
@@ -1338,6 +1346,10 @@ export function installVoCong(World) {
         // hoàn: chỉ khi chiêu có hệ này; đồ NỘI công cũng vậy (anh 17/11 "còn nội công thì theo luật anh đưa"), đồ ngoại công cộng mọi chiêu ngoại như engine
         const a = A[key], add = (s.phys ? extra[t] || 0 : 0) + (a ? (s.phys ? 0 : extra[t] || 0) + (hoan[t] || 0) : 0); if (!a && !add) continue;
         let lo = (a ? a[0] : 0) + add, hi = (a ? a[2] || a[0] : 0) + add;
+        if (!s.phys && p.elemMagicPct && p.elemMagicPct[t]) {
+          const mul = 1 + p.elemMagicPct[t] / 100;
+          lo *= mul; hi *= mul;
+        }
         if (t === "fire") hi *= 1 + (p.enh.fire || 0) / 100;
         if (t === "light") lo = Math.min(hi, lo * (1 + (p.enh.light || 0) / 100));
         out.push([t, lo, hi]);
@@ -1388,7 +1400,7 @@ export function installVoCong(World) {
         lo *= pmMul; hi *= pmMul;
       } else if (!s.phys && (A.physicsenhance_p || A.physicsdamage_v)) { const vn = ((p.elemMagic && p.elemMagic.physics) || 0) + ((p.hoanMagic && p.hoanMagic.physics) || 0); lo += vn; hi += vn; } // vật lý nội công của đồ + hoàn (skDamage)
       for (const [, l, h] of this.elemOf(s, A)) { lo += l; hi += h; }
-      const kk = this.kyK(s, { root: id }); lo *= sup * this.noiK(s) * kk; hi *= sup * this.noiK(s) * kk;
+      const kk = this.kyK(s, { root: id }), addDmgK = 1 + (p.addDmgPct || 0) / 100; lo *= sup * addDmgK * this.noiK(s) * kk; hi *= sup * addDmgK * this.noiK(s) * kk;
       if (A.poisondamage_v) { const po = this.poisonOf(s, A, { root: id }), tot = po.v * Math.floor(po.dur / po.every); lo += tot; hi += tot; }
       return [Math.floor(lo), Math.floor(hi)];
     },
@@ -1450,7 +1462,7 @@ export function installVoCong(World) {
       // con nên chiêu Thiên Vương không có tương khắc
       // nhân riêng: (1 + hỗ trợ) × (1 ± tương khắc) — cộng chung với "Hỗ trợ từ các kỹ năng khác" (vd 195 %) thì −60 % gần như mất tác dụng
       const kmAmp = 1 + (p.feEnhance || 0) / 10000 + (p.antiSorb || 0) / 2000;
-      v *= (1 + sup / 100) * (1 + (p.skillPct || 0) / 100) * kmAmp * this.serK(s, A, src, e) * this.noiK(s) * this.kyK(s, src);
+      v *= (1 + sup / 100) * (1 + (p.skillPct || 0) / 100) * (1 + (p.addDmgPct || 0) / 100) * kmAmp * this.serK(s, A, src, e) * this.noiK(s) * this.kyK(s, src);
       const crit = Math.random() * 100 < Math.max(0, ((A.deadlystrike_p && A.deadlystrike_p[0]) || 0) + (p.crit || 0) - ((e && e.critResist) || 0));
       const fatal = !!(A.fatallystrike_p && A.fatallystrike_p[0] > 0 && Math.random() * 100 < A.fatallystrike_p[0]);
       if (crit) v *= 2 + (p.critFx || 0) / 100; // critFx: hiệu quả trọng kích (Kinh mạch mở rộng — itemdb.js)

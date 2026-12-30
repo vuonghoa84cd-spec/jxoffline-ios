@@ -412,17 +412,35 @@ for (const id of sortedIds) {
 
   // Build lv map from LvlSetting1..20 / LvlData1..20
   const lv = {};
+  const luaKeys = new Set();
   for (let i = 1; i <= 20; i++) {
     const attrKey = str("LvlSetting" + i);
     const luaKey = str("LvlData" + i);
     if (!attrKey || !luaKey) continue;
+    luaKeys.add(luaKey);
     const tbl = luaTbl[luaKey];
     if (!tbl || !tbl[attrKey]) continue;
-    lv[attrKey] = lib.evalAttrLevels(tbl[attrKey], evalMax);
+    const vals = lib.evalAttrLevels(tbl[attrKey], evalMax);
+    if (vals.length) lv[attrKey] = vals;
+  }
+  // Also import any real numeric attribute present in referenced Lua skill tables
+  // (recovers Skills.txt _v/_p naming mismatches such as 2137 addlightingmagic_p, 2123 addlightingmagic_v, 1965 sorbdamage_p)
+  const SKIP_EXTRA_ATTR = /^(cost_sp|special_point_base|special_point_add)$/;
+  for (const luaKey of luaKeys) {
+    const tbl = luaTbl[luaKey];
+    if (!tbl) continue;
+    for (const [ak, spec] of Object.entries(tbl)) {
+      if (lv[ak] || SKIP_EXTRA_ATTR.test(ak)) continue;
+      if (!spec || typeof spec !== "object") continue;
+      const vals = lib.evalAttrLevels(spec, evalMax);
+      if (vals.length) lv[ak] = vals;
+    }
   }
   // Drop cost_sp / special_point_base / special_point_add gating per XOYO/JXRUST decision
   // (keep metadata intact? No, drop cost_sp so vocong never blocks casting waiting for Nộ/Âm Luật!)
   delete lv.cost_sp;
+  delete lv.special_point_base;
+  delete lv.special_point_add;
 
   // Normalize series: match faction XOYO series for active attack skills, -1 for passive/neutral
   let series = num("Series", fac.series);
@@ -569,10 +587,29 @@ function midForce(mid) {
   return mid === 536 || mid === 539;
 }
 
+// Attach visible VFX sprites to empty Dương Môn sub-missiles (532 Long Cương Quyết (ST), 537/538 Huyễn Thần Quyết)
+const hasAnyAnim = (mi) => mi && Array.isArray(mi.a) && mi.a.some(Boolean);
+for (const [dstId, srcId, patchCol] of [
+  [532, 529, false],
+  [537, 539, false],
+  [538, 539, true],
+]) {
+  const dst = vc.mi[dstId], src = vc.mi[srcId];
+  if (dst && src && !hasAnyAnim(dst) && hasAnyAnim(src)) {
+    dst.a = src.a.map((x) => (x ? { ...x } : null));
+    if (patchCol) dst.colVanish = 0;
+  }
+}
+
 // Update tip.learn & tooltip templates
 tipData.learn = Array.from(new Set([...(tipData.learn || []).map(Number), ...learnableSet]));
 tipData.magic = tipData.magic || {};
 tipData.magic.addphysicsmagic_p = "Vật công nội công: #d1+%";
+tipData.magic.addlightingmagic_p = "Lôi sát nội công: #d1+%";
+tipData.magic.addcoldmagic_p = "Băng sát nội công: #d1+%";
+tipData.magic.addfiremagic_p = "Hỏa sát nội công: #d1+%";
+tipData.magic.addpoisonmagic_p = "Độc sát nội công: #d1+%";
+tipData.magic.add_damage_p = "Tăng sát thương kỹ năng: #d1+%";
 tipData.magic.autocastskill = "Mỗi <color=orange>#d8-<color> giây tự động thi triển <color=water>#l4-<color> cấp <color=orange>#d7-";
 tipData.magic.enhancehit_effect = "Sát thương trọng kích: #d1+%";
 tipData.magic.returnres_p = "Kháng phản đòn: #d1+%";

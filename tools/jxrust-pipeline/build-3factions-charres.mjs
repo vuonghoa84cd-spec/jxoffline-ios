@@ -187,8 +187,9 @@ for (const [sx, wGb, rGb] of [
   const rCols = LOGICAL.map((l) => rHdr.indexOf(l === "JunpFly" ? "JunpFly" : l));
   for (const wid of need.weapon) {
     const xhStr = String(RES_ID_OFFSET + wid);
-    const wr = wRows[wid];
-    const rr = rRows[wid];
+    // JXRUST looks.rs: rawId from gold/platina/weapon tables is 1-based into npcres rows (rows[rawId - 1])
+    const wr = wRows[wid - 1];
+    const rr = rRows[wid - 1];
     if (wr) {
       assocByXh[sx].walk[xhStr] = wCols.map((ci) => {
         const aName = ci >= 0 ? wr[ci] : "";
@@ -251,7 +252,8 @@ for (const tblDef of TABLES) {
   let populated = 0;
 
   for (const rawId of ids) {
-    const row = rows[rawId];
+    // JXRUST looks.rs: rawId maps to 1-based TSV row index rawId - 1 (5-dau-nam.tsv patches dong=258 => rawId 259)
+    const row = rows[rawId - 1];
     if (!row) continue;
     const arr = new Array(ALL_ACTS.length).fill(0);
     let hasAny = false;

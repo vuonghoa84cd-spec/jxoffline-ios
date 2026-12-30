@@ -647,8 +647,11 @@ export function evalLuaSkillTable(baseLuaSrc, overlayLuaSrc = "") {
 }
 
 export function evalAttrLevels(spec, maxLv = 30) {
-  if (!Array.isArray(spec)) return [];
-  const pCount = spec.length;
+  if (!spec || typeof spec !== "object") return [];
+  const isArr = Array.isArray(spec);
+  const getP = (idx) => (isArr ? spec[idx - 1] : (spec[idx] ?? spec[String(idx)]));
+  const s1 = getP(1), s2 = getP(2), s3 = getP(3);
+  if (!Array.isArray(s1) && !Array.isArray(s2) && !Array.isArray(s3)) return [];
   const evalParam = (pArr, lv) => {
     if (!Array.isArray(pArr) || !pArr.length) return 0;
     const pts = [];
@@ -660,10 +663,7 @@ export function evalAttrLevels(spec, maxLv = 30) {
   };
   const out = [];
   for (let lv = 1; lv <= maxLv; lv++) {
-    const p1 = pCount >= 1 ? evalParam(spec[0], lv) : 0;
-    const p2 = pCount >= 2 ? evalParam(spec[1], lv) : 0;
-    const p3 = pCount >= 3 ? evalParam(spec[2], lv) : 0;
-    out.push([p1, p2, p3]);
+    out.push([evalParam(s1, lv), evalParam(s2, lv), evalParam(s3, lv)]);
   }
   return out;
 }

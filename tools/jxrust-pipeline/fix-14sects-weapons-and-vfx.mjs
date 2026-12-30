@@ -1,0 +1,99 @@
+// Idempotent fixer for old 10 sects' weapon types, weapon res IDs, Đường Môn wAssoc,
+// and empty 150x sub-missile VFX sprites.
+// Updates:
+//   - assets/data/ace-items.json (16 Nguyệt Khuyết weapons p, swapped names 2960/2961)
+//   - assets/data/hinh-xoyo-hk.json (Tử Mãng / Kim Ô Côn Lôn sword xh 5036 -> 5038)
+//   - assets/web/jxchar/jxchar-xoyo.json (Bạch Hổ / Đằng Long Đường Môn wAssoc 1 -> 20)
+//   - assets/web/vocong/vocong.json (empty 150x sub-missiles 362, 370, 376)
+// Run: node tools/jxrust-pipeline/fix-14sects-weapons-and-vfx.mjs
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = "D:/PROJECT/JXOFFLINE";
+const ACE_PATH = path.join(ROOT, "assets/data/ace-items.json");
+const HINH_PATH = path.join(ROOT, "assets/data/hinh-xoyo-hk.json");
+const XOYO_PATH = path.join(ROOT, "assets/web/jxchar/jxchar-xoyo.json");
+const VC_PATH = path.join(ROOT, "assets/web/vocong/vocong.json");
+
+const ace = JSON.parse(fs.readFileSync(ACE_PATH, "utf8"));
+const hinh = JSON.parse(fs.readFileSync(HINH_PATH, "utf8"));
+const xoyo = JSON.parse(fs.readFileSync(XOYO_PATH, "utf8"));
+const vc = JSON.parse(fs.readFileSync(VC_PATH, "utf8"));
+
+let aceFixed = 0, hinhFixed = 0, assocFixed = 0, vfxFixed = 0;
+
+// 1. Fix ParticularType `p` on 16 Nguyệt Khuyết weapons mistakenly set to p=0 (Sword)
+const NK_P_FIX = {
+  // Triền Thủ (p=6)
+  "ace:pv:5676": 6, "ace:pv:5746": 6, "ace:pv:5776": 6, "ace:pv:5826": 6,
+  // Côn / Trượng (p=2)
+  "ace:pv:5686": 2, "ace:pv:5836": 2,
+  // Đao / Huyết Nhẫn (p=1)
+  "ace:pv:5696": 1, "ace:pv:5726": 1, "ace:pv:5756": 1, "ace:pv:5786": 1, "ace:pv:5856": 1, "ace:pv:5886": 1,
+  // Chùy (p=4)
+  "ace:pv:5706": 4,
+  // Thương (p=3)
+  "ace:pv:5716": 3, "ace:pv:5846": 3,
+  // Song Đao / Uyên Ương Đao (p=5)
+  "ace:pv:5766": 5,
+};
+for (const [k, newP] of Object.entries(NK_P_FIX)) {
+  const it = ace.items?.[k];
+  if (it && it.p !== newP) {
+    console.log(`  ace p fix: ${k} (${it.n}) p: ${it.p} -> ${newP}`);
+    it.p = newP;
+    aceFixed++;
+  }
+}
+
+// 2. Fix swapped names on Minh Phượng Cửu Thiên armor (2960, t=2) vs blade (2961, t=0 p=1 xh=5106)
+if (ace.items?.["ace:pe:2960"] && ace.items["ace:pe:2960"].t === 2 && ace.items["ace:pe:2960"].n !== "Minh Phượng Cửu Thiên Đạo Bào") {
+  console.log(`  ace name fix: ace:pe:2960 "${ace.items["ace:pe:2960"].n}" -> "Minh Phượng Cửu Thiên Đạo Bào"`);
+  ace.items["ace:pe:2960"].n = "Minh Phượng Cửu Thiên Đạo Bào";
+  aceFixed++;
+}
+if (ace.items?.["ace:pe:2961"] && ace.items["ace:pe:2961"].t === 0 && ace.items["ace:pe:2961"].n !== "Minh Phượng Cửu Thiên Hàn Thiết") {
+  console.log(`  ace name fix: ace:pe:2961 "${ace.items["ace:pe:2961"].n}" -> "Minh Phượng Cửu Thiên Hàn Thiết"`);
+  ace.items["ace:pe:2961"].n = "Minh Phượng Cửu Thiên Hàn Thiết";
+  aceFixed++;
+}
+
+// 3. Fix Côn Lôn swords wrongly mapped to blade xh=5036 -> sword xh=5038
+for (const k of ["ace:pe:2051", "ace:pe:2281", "ace:pe:3461"]) {
+  if (hinh.items?.[k] === 5036 && ace.items?.[k]?.p === 0) {
+    console.log(`  hinh xh fix: ${k} (${ace.items[k].n}) xh: 5036 -> 5038`);
+    hinh.items[k] = 5038;
+    hinhFixed++;
+  }
+}
+
+// 4. Fix Bạch Hổ / Đằng Long Đường Môn throwing weapon wAssoc: 1 (bare hand) -> 20 (DartThrow)
+for (const xh of ["5047", "5123", "5124", "5125"]) {
+  if (xoyo.wAssoc?.[xh] != null && xoyo.wAssoc[xh] !== 20) {
+    console.log(`  xoyo wAssoc fix: ${xh}: ${xoyo.wAssoc[xh]} -> 20`);
+    xoyo.wAssoc[xh] = 20;
+    assocFixed++;
+  }
+}
+
+// 5. Attach visible VFX sprites to empty 150x sub-missiles (old 10 sects)
+const hasAnyAnim = (mi) => mi && Array.isArray(mi.a) && mi.a.some(Boolean);
+for (const [dstId, srcId] of [
+  [362, 327], // 1102 Thúy Yên 150x sub-skill <- 1065 Thủy Anh Man Tú
+  [370, 342], // 1108 Côn Lôn 150x Phong Minh Ngọc Toái <- 1080 Cửu Thiên Cương Phong
+  [376, 375], // 1115 Nga My 150x Minh Tâm Kiến Tính <- 1114 Ngọc Tuyền Tâm Kinh
+]) {
+  const dst = vc.mi?.[dstId], src = vc.mi?.[srcId];
+  if (dst && src && !hasAnyAnim(dst) && hasAnyAnim(src)) {
+    dst.a = src.a.map((x) => (x ? { ...x } : null));
+    console.log(`  vc missile VFX fix: ${dstId} <- ${srcId} (${dst.a.find(Boolean)?.spr})`);
+    vfxFixed++;
+  }
+}
+
+if (aceFixed) fs.writeFileSync(ACE_PATH, JSON.stringify(ace), "utf8");
+if (hinhFixed) fs.writeFileSync(HINH_PATH, JSON.stringify(hinh), "utf8");
+if (assocFixed) fs.writeFileSync(XOYO_PATH, JSON.stringify(xoyo), "utf8");
+if (vfxFixed) fs.writeFileSync(VC_PATH, JSON.stringify(vc), "utf8");
+
+console.log(`=== fix-14sects-weapons-and-vfx done: ace=${aceFixed}, hinh=${hinhFixed}, wAssoc=${assocFixed}, vfx=${vfxFixed} ===`);

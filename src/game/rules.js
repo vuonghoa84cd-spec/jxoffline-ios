@@ -37,7 +37,7 @@ const BARE_HAND = [1, 2];
 export const DEATH = { expPermille: 10, expCap: 500000, goldPermille: 50 };
 export const RES_KEYS = ["fire", "cold", "light", "poison", "phys"]; // thứ tự = assets/data/mobstats.json res
 const ELEM_KEYS = ["poison", "cold", "fire", "light"];
-const NO_BONUS = { str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0, stamina: 0, res: {}, resAll: 0, wdmg: null, dmgAdd: 0, dmgPct: 0, elem: {}, atkSpeed: 0,
+const NO_BONUS = { str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0, stamina: 0, res: {}, resAll: 0, wdmg: null, dmgAdd: 0, dmgPct: 0, elem: {}, elemMagicPct: {}, addDmgPct: 0, atkSpeed: 0,
   moveSpeed: 0, ar: 0, arPct: 0, def: 0, lifeRegen: 0, manaRegenPct: 0, lifeSteal: 0, thorns: 0, luck: 0, ignoreDef: 0, antiBlock: 0, tgDoc: 0, tgCham: 0 };
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -256,9 +256,9 @@ export function heroStats(hero, chr, B = NO_BONUS) {
     dmg: [Math.floor((W[0] + plus) * k), Math.floor((W[1] + plus) * k)],
     res: { fire: res("fire", A.fireres), cold: res("cold", A.coldres), light: res("light", A.lightingres), poison: res("poison", A.poisonres), phys: res("phys", A.physicres) },
     resCap: { fire: cap("fire"), cold: cap("cold"), light: cap("light"), poison: cap("poison"), phys: cap("phys") },
-    elem: { ...B.elem }, atkSpeed: B.atkSpeed, moveSpeed: B.moveSpeed, skillPct: B.skillPct || 0, lifeRegen: B.lifeRegen, lifeSteal: B.lifeSteal, thorns: B.thorns, luck: B.luck,
+    elem: { ...B.elem }, atkSpeed: B.atkSpeed, moveSpeed: B.moveSpeed, skillPct: B.skillPct || 0, addDmgPct: B.addDmgPct || 0, lifeRegen: B.lifeRegen, lifeSteal: B.lifeSteal, thorns: B.thorns, luck: B.luck,
     ignoreDef: Math.min(100, B.ignoreDef),
-    elemMagic: { ...(B.elemMagic || {}) }, hoanElem: { ...(B.hoanElem || {}) }, hoanMagic: { ...(B.hoanMagic || {}) }, enh: { ...(B.enh || {}) }, castSpeed: B.castSpeed || 0, crit: B.crit || 0, manaRegen: B.manaRegen || 0, manaSteal: B.manaSteal || 0,
+    elemMagic: { ...(B.elemMagic || {}) }, elemMagicPct: { ...(B.elemMagicPct || {}) }, hoanElem: { ...(B.hoanElem || {}) }, hoanMagic: { ...(B.hoanMagic || {}) }, enh: { ...(B.enh || {}) }, castSpeed: B.castSpeed || 0, crit: B.crit || 0, manaRegen: B.manaRegen || 0, manaSteal: B.manaSteal || 0,
     thornsPct: B.thornsPct || 0, rangeReturnPct: B.rangeReturnPct || 0, poisonRetPct: B.poisonRetPct || 0, phanBua: B.phanBua || 0, lifeRegenPct: B.lifeRegenPct || 0, manaRegenPct: B.manaRegenPct || 0, manaShield: B.manaShield || 0 /* tổng kỹ năng + trang bị (hiện được quá 100) — world.js guard chặn hiệu lực ≤ 99 % (anh 14/11) */, noiHoThan: B.noiHoThan || 0, sorb: B.sorb || 0, vsSeries: { ...(B.vsSeries || {}) }, fromSeries: { ...(B.fromSeries || {}) },
     // chống trạng thái (quái có võ công — vocong.js giatHero / heroCham / heroChoang / heroDoc): Thời gian phục hồi, giảm thời gian làm chậm / choáng / trúng độc %
     tgph: B.tgph || 0, tglc: B.tglc || 0, tgc: B.tgc || 0, tgtd: B.tgtd || 0, boQuaDoc: B.boQuaDoc || 0, boQua: { ...(B.boQua || {}) }, // boQua: bỏ qua kháng 5 hệ % (Trùng Sinh 7); bỏ qua độc phòng đối phương (vocong.js khangDoc — anh 17/11)
