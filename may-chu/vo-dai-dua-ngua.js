@@ -23,7 +23,7 @@ const N = DO.NOI, loi = N.loi, M = VDE.MAY;
 const { say, dong, R, Y, soVn } = M;
 const tron = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = v && typeof v === "object" && !Array.isArray(v) && a[k] && typeof a[k] === "object" && !Array.isArray(a[k]) ? tron(a[k], v) : v; return o; };
 const docJ = (f) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", f), "utf8")); } catch { return null; } };
-const PHAI = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn"];
+const PHAI = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn", "Vũ Hồn", "Tiêu Dao", "Dương Môn"];
 const TEN_BOT = (() => { const d = docJ("assets/data/ten-bot.json") || {}; const L = [...(d.chung || []), ...(d.nam || []), ...(d.nu || [])].filter((t) => /^[0-9A-Za-z\u00c0-\u024f\u1e00-\u1eff ]{2,16}$/.test(t)); return L.length ? L : ["Vô Danh", "Lãng Khách", "Kiếm Sĩ"]; })();
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 const VE = { z: 1010, at: [4748, 3350] };
@@ -124,7 +124,7 @@ const TT = khung("tth", {
   tde: "Tỉ thí", kind: "tỉ thí", bai: 2097, vao: VDAI.vao, npc: "Võ Lâm Tỉ Thí Quan", C: CTT,
   sinh(P) {
     const cf = CTT(), d = P.doi2, s = M.chiSoLv(d.lvl, cf.mau, cf.st);
-    M.themQ(P, 0, { tpl: rnd(HINH), lv: d.lvl, he: (d.fac | 0) === 10 ? 2 : Math.max(0, Math.min(4, Math.floor((d.fac | 0) / 2))), ten: `Bóng ${d.n} (${PHAI[d.fac] || "Vô phái"})`, loai: "boss", boss: 1, x: VDAI.tam[0], y: VDAI.tam[1] - 20, ...s });
+    M.themQ(P, 0, { tpl: rnd(HINH), lv: d.lvl, he: ([0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 2, 3, 4, 0][d.fac | 0] ?? 0), ten: `Bóng ${d.n} (${PHAI[d.fac] || "Vô phái"})`, loai: "boss", boss: 1, x: VDAI.tam[0], y: VDAI.tam[1] - 20, ...s });
   },
   het(P) {
     const cf = CTT(); P.ket = { xong: 1 }; P.doi = true;

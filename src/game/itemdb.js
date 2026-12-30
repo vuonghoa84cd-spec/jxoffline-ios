@@ -59,7 +59,8 @@ const STAT_LINE = { lifemax_v: "life", lifemax_yan_v: "life", lifemax_p: "lifePc
   // (trừ thẳng vào tỉ lệ quái làm choáng / giật). Nội lực tối đa (Dương) như manamax_p.
   manamax_yan_p: "manaPct", do_stun_p: "doStun", anti_do_stun_p: "khangChoang", do_hurt_p: "doHurt", p5_gayThuong_rate: "doHurt",
   anti_do_hurt_p: "khangGiat", p5_khangThuong_rate: "khangGiat", anti_stuntimereduce_p: "tgChoang", p5_thoiGianThuong_p: "tgGiat", anti_hitrecover: "tgGiat",
-  anti_block_rate: "antiBlock", anti_poisontimereduce_p: "tgDoc", anti_freezetimereduce_p: "tgCham" };
+  anti_block_rate: "antiBlock", anti_poisontimereduce_p: "tgDoc", anti_freezetimereduce_p: "tgCham",
+  addphysicsmagic_p: "physMagicPct", enhancehit_effect: "critFx", returnres_p: "returnRes" };
 // Map khóa thuộc tính -> ID dòng của bảng "Thuộc tính khác" trong F3 (win.json other.sec.AttribList)
 const OTHER_ID_OF_KEY = {
   poisontimereduce_p: 108, freezetimereduce_p: 106, stuntimereduce_p: 110,
@@ -484,7 +485,7 @@ export function equipStats(hero, riding) {
     lifeRegen: 0, lifeRegenPct: 0, lifeSteal: 0, thorns: 0, luck: 0, ignoreDef: 0, tgph: 0, tglc: 0, tgc: 0, tgtd: 0, dmg2mana: 0, manaRegen: 0, manaRegenPct: 0, stRegen: 0, hutSinh: 0, hutNoi: 0,
     sorb: 0, rangeReturnPct: 0, doStun: 0, khangChoang: 0, doHurt: 0, khangGiat: 0, tgChoang: 0, tgGiat: 0,
     antiBlock: 0, tgDoc: 0, tgCham: 0,
-    blockRate: 0, critResist: 0, critFx: 0, antiSorb: 0, feEnhance: 0, feResist: 0, reduceCd: 0, expPct: 0, boQua: { phys: 0, poison: 0, cold: 0, fire: 0, light: 0 }, vsSeries: {}, fromSeries: {},
+    blockRate: 0, critResist: 0, critFx: 0, antiSorb: 0, feEnhance: 0, feResist: 0, reduceCd: 0, expPct: 0, physMagicPct: 0, returnRes: 0, boQua: { phys: 0, poison: 0, cold: 0, fire: 0, light: 0 }, vsSeries: {}, fromSeries: {},
     elemMagic: { physics: 0, cold: 0, fire: 0, light: 0, poison: 0 }, other: {} };
   const applyAttr = (k, v, aid = 0) => {
     if (!Number.isFinite(v) || !v) return;

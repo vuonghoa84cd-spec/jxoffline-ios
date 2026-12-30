@@ -524,7 +524,8 @@ function serverScreen(slot) {
 const NOVICE_LV = 10;
 // Chính / Tà / Trung lập theo client settings/faction/门派设定.ini (Camp)
 const CAMP = { shaolin: "Chính phái", tianwang: "Trung lập", tangmen: "Trung lập", wudu: "Tà phái", emei: "Chính phái", cuiyan: "Trung lập",
-  gaibang: "Chính phái", tianren: "Tà phái", wudang: "Chính phái", kunlun: "Trung lập", huashan: "Trung lập" };
+  gaibang: "Chính phái", tianren: "Tà phái", wudang: "Chính phái", kunlun: "Trung lập", huashan: "Trung lập",
+  wuhuntang: "Chính phái", xiaoyao: "Trung lập", yangmen: "Trung lập" };
 // Câu tả hệ: lấy nguyên của bản 2 (FAC_DETAIL), phần danh sách môn phái sinh từ dữ liệu (10 phái — anh chốt 24/10 bỏ Hoa Sơn, Võ Hồn,
 // Tiêu Dao: nam hệ Thủy không có phái nhận -> khóa nút OK, báo như bản 2)
 const SERIES_FLAVOR = [

@@ -41,7 +41,7 @@ const ACE_NHOM = [
   ["vp", "Vật phẩm"],
 ];
 const ACE_SLOT_TEN = { 0: "Vũ khí", 1: "Vũ khí", 2: "Áo", 3: "Nhẫn", 4: "Dây chuyền", 5: "Giày", 6: "Đai lưng", 7: "Mũ", 8: "Hộ uyển", 9: "Ngọc bội", 10: "Ngựa", 11: "Mặt nạ", 12: "Phi phong", 13: "Ấn", 14: "Trang sức" };
-const ACE_FAC_TEN = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn"];
+const ACE_FAC_TEN = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn", "Vũ Hồn", "Tiêu Dao", "Dương Môn"];
 const ACE_LOAI = [
   ["", "Mọi loại"],
   ["0", "Vũ khí cận chiến"], ["1", "Vũ khí tầm xa"], ["2", "Áo"], ["3", "Nhẫn"],
@@ -52,6 +52,7 @@ const ACE_LOAI = [
 const ACE_PHAI = [
   [-1, "Tất cả phái"], [0, "Thiếu Lâm"], [1, "Thiên Vương"], [2, "Đường Môn"], [3, "Ngũ Độc"],
   [4, "Nga My"], [5, "Thúy Yên"], [6, "Cái Bang"], [7, "Thiên Nhẫn"], [8, "Võ Đang"], [9, "Côn Lôn"], [10, "Hoa Sơn"],
+  [11, "Vũ Hồn"], [12, "Tiêu Dao"], [13, "Dương Môn"],
 ];
 const ACE_POINTS = [
   ["statPts", "Tiềm năng", "500"],

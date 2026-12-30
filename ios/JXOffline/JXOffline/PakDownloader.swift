@@ -88,6 +88,11 @@ final class PakDownloader: NSObject, URLSessionDownloadDelegate {
         }
     }
 
+    var requiredDataVersion: String {
+        let v = (Bundle.main.object(forInfoDictionaryKey: "JXRequiredDataVersion") as? String) ?? "1"
+        return v.isEmpty ? "1" : v
+    }
+
     func localManifest() -> PakManifest? {
         let url = paksDir.appendingPathComponent("manifest.json")
         guard let data = try? Data(contentsOf: url) else { return nil }
@@ -96,6 +101,9 @@ final class PakDownloader: NSObject, URLSessionDownloadDelegate {
 
     func isDataComplete() -> Bool {
         guard let m = localManifest(), !m.packs.isEmpty else { return false }
+        let reqNum = Int(requiredDataVersion) ?? 1
+        let curNum = Int(m.version) ?? 0
+        if curNum < reqNum { return false }
         let fm = FileManager.default
         for p in m.packs {
             let f = paksDir.appendingPathComponent(p.name)

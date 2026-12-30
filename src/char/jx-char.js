@@ -52,13 +52,22 @@ export class JxChar {
     if (meta.format !== "vl-jxchar-pack" || meta.version !== 2) throw new Error("jxchar.json không đúng định dạng vl-jxchar-pack v2");
     // Gói hình ngoại trang XOYO (tab XOYO riêng — mã từ 5000, không đụng mã sẵn có). Thiếu gói thì bỏ qua.
     try { const rx = await fetch(base + "jxchar-xoyo.json?v=1801"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
+    // Gói hình 3 môn phái mới (Vũ Hồn, Tiêu Dao, Dương Môn — mã từ 15000, thư mục spr3/)
+    try { const r3 = await fetch(base + "jxchar-3factions.json?v=2601"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
     return new JxChar(base, meta);
   }
 
   static ghepXoyo(meta, px) {
     if (!px || px.format !== "vl-jxchar-xoyo" || !Array.isArray(px.files)) return;
     const off = meta.files.length;
-    for (const f of px.files) meta.files.push(f);
+    const pref = px.prefix ? String(px.prefix) : "";
+    for (const f of px.files) {
+      if (pref && f && typeof f[0] === "string" && !f[0].startsWith("@") && !f[0].startsWith("^")) {
+        meta.files.push(["^" + pref + f[0], ...f.slice(1)]);
+      } else {
+        meta.files.push(f);
+      }
+    }
     for (const [sx, S] of Object.entries(px.sex || {})) {
       const R = meta.sex[sx] && meta.sex[sx].rows;
       if (!R) continue;
@@ -79,7 +88,18 @@ export class JxChar {
         ((S.fxColor = S.fxColor || {})[fx] = S.fxColor[fx] || {})[xh] = mau;
       }
     }
-    meta.xoyo = { off, n: px.files.length, idOffset: px.idOffset || 5000, wAssoc: px.wAssoc || {}, thay: px.thay || {} }; // thay: món Hoàng Kim của phái khác giới (Thiếu Lâm / Nga Mi / Thúy Yên) -> hình bản Node // wAssoc: vũ khí hình XOYO (bộ Hoàng Kim) -> mã vũ khí Node cho bảng động tác
+    const prev = meta.xoyo || { off, n: 0, idOffset: px.idOffset || 5000, wAssoc: {}, thay: {} };
+    const mergedThay = { ...(prev.thay || {}) };
+    for (const [sx, m] of Object.entries(px.thay || {})) {
+      mergedThay[sx] = { ...(mergedThay[sx] || {}), ...m };
+    }
+    meta.xoyo = {
+      off: prev.off,
+      n: (prev.n || 0) + px.files.length,
+      idOffset: prev.idOffset || px.idOffset || 5000,
+      wAssoc: { ...(prev.wAssoc || {}), ...(px.wAssoc || {}) },
+      thay: mergedThay,
+    };
   }
 
   constructor(base, meta) {
@@ -166,7 +186,12 @@ export class JxChar {
 
   // ---------- file ----------
   file(fi) { return fi ? this.meta.files[fi - 1] : null; }
-  fileUrl(fi) { return this.base + this.meta.prefix + this.meta.files[fi - 1][0] + ".spr"; }
+  fileUrl(fi) {
+    const p = this.meta.files[fi - 1][0];
+    if (p[0] === "@") return this.base + "spr/" + p.slice(1) + ".spr";
+    if (p[0] === "^") return this.base + p.slice(1) + ".spr";
+    return this.base + this.meta.prefix + p + ".spr";
+  }
   _laLienThan(look, ai) {
     const bd = look.parts.body && (this.meta.sex[look.sex].rows.body || {})[look.parts.body];
     const f = bd && bd[ai];
@@ -396,7 +421,10 @@ export class JxChar {
       if (!fi) { missing.push(part); continue; }
       const F = this.file(fi);
       const r = blit(fi, F[2] === 1 && F[3] !== n);
-      if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
+      if (r && (part === "body" || part === "head" || part === "horsem") && r.h) {
+        const ay0 = F.length > 4 ? F[5] : this.meta.anchor[1], fsc0 = sc * (F.length > 6 ? F[6] : 1);
+        top = Math.min(top, (r.oy - ay0) * fsc0);
+      }
       if (r && part === main) drewMain = true;
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
     }

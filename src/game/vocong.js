@@ -412,8 +412,11 @@ export function addAttrs(B, attrs, hoan = false) {
     switch (k) {
       case "addphysicsdamage_p": B.dmgPct += x; break;
       case "addphysicsdamage_v": B.dmgAdd += x; break;
-      // sát thương vật lý nội công (Nội Phổ hoàn, bị động Thúy Yên Băng Cốt Tuyết Tâm) — như dòng đồ (itemdb.js MAGIC_LINE), cộng ở chiêu nội công
-      case "addphysicsmagic_v": { const o = hoan ? (B.hoanMagic = B.hoanMagic || {}) : B.elemMagic; o.physics = (o.physics || 0) + x; break; } // hoàn: chỉ chiêu nội công có phần vật lý (skDamage)
+      // sát thương vật lý nội công (Nội Phổ hoàn, bị động Thúy Yên Băng Cốt Tuyết Tâm, Dương Môn Cung) — cộng ở chiêu nội công
+      case "addphysicsmagic_v": { const o = hoan ? (B.hoanMagic = B.hoanMagic || {}) : B.elemMagic; o.physics = (o.physics || 0) + x; break; }
+      case "addphysicsmagic_p": B.physMagicPct = (B.physMagicPct || 0) + x; break;
+      case "enhancehit_effect": case "enhancehiteffect_rate": B.critFx = (B.critFx || 0) + x; break;
+      case "returnres_p": B.returnRes = (B.returnRes || 0) + x; break;
       case "attackratingenhance_p": B.arPct += x; break;
       case "attackratingenhance_v": B.ar += x; break;
       case "deadlystrikeenhance_p": case "fatallystrike_p": B.crit += x; break;
@@ -469,7 +472,7 @@ export const emptyB = () => ({ str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0,
   elem: {}, elemMagic: {}, hoanElem: {}, hoanMagic: {}, enh: {}, atkSpeed: 0, castSpeed: 0, moveSpeed: 0, ar: 0, arPct: 0, def: 0, lifeRegen: 0, manaRegen: 0, lifeSteal: 0, manaSteal: 0,
   thorns: 0, thornsPct: 0, rangeReturnPct: 0, poisonRetPct: 0, phanBua: 0, lifeRegenPct: 0, luck: 0, ignoreDef: 0, crit: 0, lifePct: 0, manaPct: 0, manaShield: 0, noiHoThan: 0, sorb: 0, vsSeries: {}, fromSeries: {},
   skillPct: 0, dmg2mana: 0,
-  feEnhance: 0, feResist: 0, antiSorb: 0, blockRate: 0, antiBlock: 0, critResist: 0, critFx: 0, reduceCd: 0, expPct: 0, manaRegenPct: 0, tgDoc: 0, tgCham: 0, boQua: { phys: 0, poison: 0, cold: 0, fire: 0, light: 0 },
+  feEnhance: 0, feResist: 0, antiSorb: 0, blockRate: 0, antiBlock: 0, critResist: 0, critFx: 0, reduceCd: 0, expPct: 0, physMagicPct: 0, returnRes: 0, manaRegenPct: 0, tgDoc: 0, tgCham: 0, boQua: { phys: 0, poison: 0, cold: 0, fire: 0, light: 0 },
   tgph: 0, tglc: 0, tgc: 0, tgtd: 0, boQuaDoc: 0 });
 export function mergeB(a, b) {
   const o = emptyB();
@@ -498,7 +501,7 @@ export function auraGhep(a, alv, sk) {
 }
 // chiêu bị động đã học (đúng vũ khí) + bùa đang có + vòng sáng đang bật (kèm các vòng sáng ghép — auraGhep) -> B. Thuộc tính điều khiển
 // chiêu (skill_*, missle_*, addskilldamage…) không phải chỉ số.
-const NOT_STAT = /^(skill_|missle_|addskill|autoattackskill|autoreplyskill|autorescueskill|autodeathskill)/;
+const NOT_STAT = /^(skill_|missle_|addskill|autoattackskill|autoreplyskill|autorescueskill|autodeathskill|autocastskill|cost_sp|special_point_)/;
 export const statsOnly = (A) => Object.fromEntries(Object.entries(A).filter(([k]) => !NOT_STAT.test(k) && !DMG.test(k) && k !== "seriesdamage_p" && k !== "stun_p" && k !== "deadlystrike_p" && k !== "attackrating_p"));
 // ngoai = vòng sáng hỗ trợ của đồng đội đứng trong tầm [[mã, cấp, …]] (anh 29/10 — World.vongDoi)
 // anh 16/11 — Báo Đáp Ân Sư: cấp chiêu = cấp đã học + cấp Nhất Kỷ / Càn khôn đang có (rules.js skCong — không ghi vào hero.skills)
@@ -706,7 +709,7 @@ export function installVoCong(World) {
       const p = this.player, s = this.skDef(id), k = this.P.vc.sk(id), A = lvAttrs(s, lv);
       const cost = this.skCost(id, lv), t = s.cost ? s.cost.type : 0;
       if (t === 1) p.st = Math.max(0, p.st - cost); else if (t === 2) p.hp = Math.max(1, p.hp - cost); else p.mp = Math.max(0, p.mp - cost);
-      const cdT = (A.skill_mintimepercast_v && A.skill_mintimepercast_v[0]) || k.tpc || 0;
+      const cdT = (this.riding() && ((A.skill_mintimepercastonhorse_v && A.skill_mintimepercastonhorse_v[0]) || k.tpcHorse)) || (A.skill_mintimepercast_v && A.skill_mintimepercast_v[0]) || k.tpc || 0;
       if (cdT && !(this.dev && this.dev.noCd)) { const cdSec = cdT * TICK * (100 / (100 + Math.max(0, p.reduceCd || 0))); p.cd[id] = this.time + cdSec; (p.cdLen = p.cdLen || {})[id] = cdSec; } // cdLen: độ dài hồi chiêu (lớp hồi chiêu trên ô); công cụ thử: không hồi chiêu
       if (p.once === id) p.once = null;
     },
@@ -1377,7 +1380,13 @@ export function installVoCong(World) {
       const A = lvAttrs(s, lv), e = A.physicsenhance_p ? 1 + A.physicsenhance_p[0] / 100 : 0, sup = 1 + ((this.vcSupport && this.vcSupport[id]) || 0) / 100;
       let lo = p.dmg[0] * e, hi = p.dmg[1] * e;
       if (A.physicsdamage_v) { lo += A.physicsdamage_v[0]; hi += A.physicsdamage_v[2] || A.physicsdamage_v[0]; }
-      if (!s.phys && (A.physicsenhance_p || A.physicsdamage_v)) { const vn = ((p.elemMagic && p.elemMagic.physics) || 0) + ((p.hoanMagic && p.hoanMagic.physics) || 0); lo += vn; hi += vn; } // vật lý nội công của đồ + hoàn (skDamage)
+      if (!s.phys && s.eqt === 104) {
+        // Dương Môn Cung (XOYO/JXRUST fight.rs:185): STVL nội công = (gốc + addphysicsmagic_v + Nội công/4) × (1 + addphysicsmagic_p%)
+        const addM = ((p.elemMagic && p.elemMagic.physics) || 0) + ((p.hoanMagic && p.hoanMagic.physics) || 0) + Math.floor((p.eng || 0) / 4);
+        lo += addM; hi += addM;
+        const pmMul = 1 + (p.physMagicPct || 0) / 100;
+        lo *= pmMul; hi *= pmMul;
+      } else if (!s.phys && (A.physicsenhance_p || A.physicsdamage_v)) { const vn = ((p.elemMagic && p.elemMagic.physics) || 0) + ((p.hoanMagic && p.hoanMagic.physics) || 0); lo += vn; hi += vn; } // vật lý nội công của đồ + hoàn (skDamage)
       for (const [, l, h] of this.elemOf(s, A)) { lo += l; hi += h; }
       const kk = this.kyK(s, { root: id }); lo *= sup * this.noiK(s) * kk; hi *= sup * this.noiK(s) * kk;
       if (A.poisondamage_v) { const po = this.poisonOf(s, A, { root: id }), tot = po.v * Math.floor(po.dur / po.every); lo += tot; hi += tot; }
@@ -1417,11 +1426,16 @@ export function installVoCong(World) {
       let v = 0, cold = 0;
       // "Sát thương vật lý - nội công" của đồ (anh 30/10): cộng vào phần vật lý mỗi đòn của chiêu nội công (engine m_CurrentPhysicsMagicDamageV)
       // + Nội Phổ hoàn (anh 17/11): chỉ chiêu nội công CÓ phần vật lý (Thúy Yên song đao, Thiếu Lâm…); vật lý nội của đồ: mọi chiêu nội công như engine
-      const vlNoi = s.phys || !(A.physicsenhance_p || A.physicsdamage_v) ? 0 : ((p.elemMagic && p.elemMagic.physics) || 0) + ((p.hoanMagic && p.hoanMagic.physics) || 0); // đồ + hoàn: chiêu nội có vật lý
-      if (A.physicsenhance_p || A.physicsdamage_v || vlNoi) {
+      const isBowMagic = !s.phys && s.eqt === 104;
+      const vlNoi = s.phys || (!isBowMagic && !(A.physicsenhance_p || A.physicsdamage_v)) ? 0 : ((p.elemMagic && p.elemMagic.physics) || 0) + ((p.hoanMagic && p.hoanMagic.physics) || 0);
+      if (A.physicsenhance_p || A.physicsdamage_v || vlNoi || isBowMagic) {
         let ph = A.physicsenhance_p ? ri(p.dmg[0], p.dmg[1]) * (1 + A.physicsenhance_p[0] / 100) : 0;
         if (A.physicsdamage_v) ph += ri(A.physicsdamage_v[0], A.physicsdamage_v[2] || A.physicsdamage_v[0]);
         ph += vlNoi;
+        if (isBowMagic) {
+          // Dương Môn Cung (JXRUST fight.rs:185): + Nội công/4, nhân (1 + addphysicsmagic_p%)
+          ph = (ph + Math.floor((p.eng || 0) / 4)) * (1 + (p.physMagicPct || 0) / 100);
+        }
         v += Math.max(0, (ph * (100 - this.khangBq(e, "phys"))) / 100);
       }
       for (const [t, lo, hi] of this.elemOf(s, A)) {
@@ -1678,6 +1692,22 @@ export function installVoCong(World) {
         p.cast = null; p.path = null;
         if (p.act !== "stand") this.setAct(p, "stand");
         return true;
+      }
+      // autocastskill (Dương Môn longgangjue_buff, Tiêu Dao yigonghuanyu, Vũ Hồn gongzhongbingxing): định kỳ tự phát chiêu phụ khi bùa/bị động bật
+      if (p.hp > 0 && (p.acNext || 0) <= this.time) {
+        p.acNext = this.time + 0.5;
+        const acCd = (p.acCd = p.acCd || {});
+        for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) {
+          const s = this.skDef(sid); if (!s || !(lv > 0) || !(s.style === 3 || p.buffs.has(+sid))) continue;
+          const ac = lvAttrs(s, lv).autocastskill;
+          if (!ac || !(ac[0] >> 8)) continue;
+          const cid = (ac[0] >> 8) & 0xffff, clv = (ac[0] & 0xff) || lv, waitF = ac[2] >> 8, rate = ac[2] & 0xff;
+          if ((acCd[sid] || 0) > this.time) continue;
+          if (waitF > 0) acCd[sid] = this.time + waitF * TICK;
+          if (rate > 0 && Math.random() * 100 >= rate) continue;
+          const tgt = (this.target && this.target.alive) ? this.target : null;
+          this.trigCast(cid, clv, tgt, true);
+        }
       }
       return false;
     },

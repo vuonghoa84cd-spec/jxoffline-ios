@@ -266,7 +266,7 @@ export function heroStats(hero, chr, B = NO_BONUS) {
     // dòng xanh: hút sinh lực / nội lực % (chỉ đòn ngoại công — World.land, vocong.js), "Phục hồi thể lực mỗi nửa giây" (World.updateHero)
     hutSinh: B.hutSinh || 0, hutNoi: B.hutNoi || 0, stRegen: B.stRegen || 0,
     // Chỉ số Kinh Mạch 1:1 ACEV5 (Hóa giải sát thương, Kháng trọng kích, Xuyên hấp thụ, Cường hóa/Kháng ngũ hành, Giảm hồi chiêu)
-    blockRate: B.blockRate || 0, antiBlock: B.antiBlock || 0, critResist: B.critResist || 0, critFx: B.critFx || 0, antiSorb: B.antiSorb || 0,
+    blockRate: B.blockRate || 0, antiBlock: B.antiBlock || 0, critResist: B.critResist || 0, critFx: B.critFx || 0, antiSorb: B.antiSorb || 0, physMagicPct: B.physMagicPct || 0, returnRes: B.returnRes || 0,
     // Phần 5: gây / kháng choáng, thụ thương (itemdb.js STAT_LINE — vocong.js p5TrangThai, misHitHero, giatHero)
     doStun: B.doStun || 0, khangChoang: B.khangChoang || 0, doHurt: B.doHurt || 0, khangGiat: B.khangGiat || 0, tgChoang: B.tgChoang || 0, tgGiat: B.tgGiat || 0, tgDoc: B.tgDoc || 0, tgCham: B.tgCham || 0,
     feEnhance: B.feEnhance || 0, feResist: B.feResist || 0, reduceCd: B.reduceCd || 0,
@@ -365,6 +365,10 @@ export const XUNG_HIEU = {
   tianwang: ["Thị Vệ", "Thị Vệ Trưởng", "Thủ Trại Hãn Tướng", "Chưởng Đá Đầu Lĩnh", "Thủy Đạo Thống Lĩnh", "Hộ Đảo Tướng Quân", "Kình Thiên Nguyên Soái", "Trấn Bang Nguyên Soái"],
   wudu: ["Ngũ Độc Đồng Tử", "Đoạt Hồn Tản Nhân", "Thôi Mệnh Sứ Giả", "Hắc Ám Diêm La", "Vô Động La Sát", "Cổ Độc Tôn Giả", "U Minh Quỷ Sứ", "U Minh Quỷ Vương"],
   tianren: ["Sát Thủ", "Vô Ảnh Sát Thủ", "Tử Sĩ", "U Minh Tử Sĩ", "Chưởng Kỳ Sứ", "Hộ Giáo Sứ", "Tát Mãn Pháp Vương", "Thánh Giáo Trưởng Lão"],
+  huashan: ["Thư Đồng", "Hoa Sơn Đệ Tử", "Thanh Y Kiếm Khách", "Tử Khí Kiếm Sư", "Lạc Nhạn Kiếm Tôn", "Ngọc Nữ Chưởng Sứ", "Độc Cô Truyền Nhân", "Hoa Sơn Kiếm Thánh"],
+  wuhuntang: ["Tân Binh", "Vũ Hồn Giáp Sĩ", "Tiền Phong Đô Úy", "Trung Nghĩa Hiệu Úy", "Trấn Biên Tướng Quân", "Trung Vũ Đô Đốc", "Vũ Mục Thống Soái", "Trung Hồn Nguyên Soái"],
+  xiaoyao: ["Tiêu Dao Đệ Tử", "Tùy Ý Khách", "Phất Y Cầm Sĩ", "Thanh Vân Kiếm Khách", "Ngạo Thế Cầm Tôn", "Tiêu Dao Tán Nhân", "Vô Câu Chân Nhân", "Tiêu Dao Tiên Ông"],
+  yangmen: ["Dương Gia Thân Binh", "Kỵ Xạ Giáo Úy", "Phá Trận Tiên Phong", "Thiên Ba Đô Úy", "Trấn Bắc Tướng Quân", "Dương Môn Thống Lĩnh", "Hổ Bôn Đại Tướng", "Bá Vương Nguyên Soái"],
 };
 export function xungHieu(key, lvl) {
   const L = key && XUNG_HIEU[key]; if (!L) return "Vô Danh Tiểu Bối";

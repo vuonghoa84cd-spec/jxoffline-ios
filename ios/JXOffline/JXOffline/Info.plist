@@ -22,6 +22,8 @@
 	<string>1</string>
 	<key>JXDefaultManifestURL</key>
 	<string></string>
+	<key>JXRequiredDataVersion</key>
+	<string>2</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

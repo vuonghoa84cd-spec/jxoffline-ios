@@ -63,7 +63,8 @@ const DA_TAU_MM = { vat: 0.001, thuVan: 0.03 };
 
 const HE = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
 const PHAI = { shaolin: "Thiếu Lâm", tianwang: "Thiên Vương", tangmen: "Đường Môn", wudu: "Ngũ Độc", emei: "Nga My", cuiyan: "Thúy Yên",
-  gaibang: "Cái Bang", tianren: "Thiên Nhẫn", wudang: "Võ Đang", kunlun: "Côn Lôn", huashan: "Hoa Sơn" };
+  gaibang: "Cái Bang", tianren: "Thiên Nhẫn", wudang: "Võ Đang", kunlun: "Côn Lôn", huashan: "Hoa Sơn",
+  wuhuntang: "Vũ Hồn", xiaoyao: "Tiêu Dao", yangmen: "Dương Môn" };
 
 // ---------- định dạng ----------
 // số -> "0,44", "3", "12,5" (bỏ số 0 thừa)

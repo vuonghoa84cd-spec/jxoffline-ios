@@ -1710,7 +1710,7 @@ function yeuCau(h, it) {
     return `Yêu cầu ngũ hành: ${he}`;
   }
   if (g.fac != null && g.fac >= 0 && (h.fac == null || Number(h.fac) !== g.fac)) {
-    const pf = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn"][g.fac] || `môn phái ${g.fac}`;
+    const pf = ["Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang", "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn", "Vũ Hồn", "Tiêu Dao", "Dương Môn"][g.fac] || `môn phái ${g.fac}`;
     return `Yêu cầu môn phái: ${pf}`;
   }
   const c = g.str || g.dex || g.vit || g.eng ? diemCo(h) : null;

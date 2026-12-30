@@ -10,6 +10,7 @@ assets/web/item/*
 assets/web/jxchar/*
 !assets/web/jxchar/jxchar.json
 !assets/web/jxchar/jxchar-xoyo.json
+!assets/web/jxchar/jxchar-3factions.json
 !assets/web/map/
 assets/web/map/*
 !assets/web/map/map.json

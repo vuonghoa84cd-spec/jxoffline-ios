@@ -59,7 +59,7 @@ final class DownloadViewController: UIViewController, PakDownloaderDelegate, UIT
         title.numberOfLines = 2
 
         let subtitle = UILabel()
-        subtitle.text = "Tải 1 lần vào Documents/paks (~5.9 GB) rồi chơi offline 100%, không cần PC."
+        subtitle.text = "Tải 1 lần vào Documents/paks rồi chơi offline 100%, không cần PC. Bản cập nhật mới chỉ tải gói bổ sung, giữ nguyên 5.9 GB cũ."
         subtitle.textColor = UIColor(white: 0.78, alpha: 1.0)
         subtitle.font = .systemFont(ofSize: 13)
         subtitle.textAlignment = .center
@@ -106,7 +106,12 @@ final class DownloadViewController: UIViewController, PakDownloaderDelegate, UIT
         btnRow2.spacing = 10
         btnRow2.distribution = .fillEqually
 
-        statusLabel.text = PakDownloader.shared.isDataComplete() ? "Dữ liệu đã đầy đủ — sẵn sàng vào game!" : "Nhập URL manifest.json rồi bấm Tải dữ liệu (Full)."
+        let hasOld = (PakDownloader.shared.localManifest() != nil) && !PakDownloader.shared.isDataComplete()
+        statusLabel.text = PakDownloader.shared.isDataComplete()
+            ? "Dữ liệu đã đầy đủ — sẵn sàng vào game!"
+            : (hasOld
+                ? "Có bản cập nhật dữ liệu mới (3 phái Vũ Hồn, Tiêu Dao, Dương Môn)! Bấm Tải dữ liệu để tải gói bổ sung — giữ nguyên 5.9 GB cũ."
+                : "Nhập URL manifest.json rồi bấm Tải dữ liệu (Full).")
         statusLabel.textColor = .white
         statusLabel.font = .systemFont(ofSize: 14, weight: .medium)
         statusLabel.numberOfLines = 0

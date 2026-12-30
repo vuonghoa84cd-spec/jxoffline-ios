@@ -33,6 +33,7 @@ const BUNDLED_EXACT = new Set([
   "assets/web/item/items.json",
   "assets/web/jxchar/jxchar.json",
   "assets/web/jxchar/jxchar-xoyo.json",
+  "assets/web/jxchar/jxchar-3factions.json",
   "assets/web/map/map.json",
   "assets/web/map/full/index.json",
   "assets/web/npc/npc.json",
