@@ -670,6 +670,13 @@ if (vc.mi[418]) {
     life: 12,
     speed: 20,
   };
+  // 9x Thái Nhạc Tam Thanh Phong (1363 — 3 kiếm) & 15x Độc Cô Cửu Kiếm (1368 — 9 kiếm): tỏa ra -> bẻ góc sắc hội tụ thẳng -> xuyên nhẹ
+  vc.mi[418].life = 38;
+  vc.mi[418].speed = 32;
+  vc.mi[418].star = 1;
+  vc.mi[418].turnT = 4.2;
+  vc.mi[418].turnSpd = 42;
+  vc.mi[418].pierceT = 2.5;
   vc.mi[432] = {
     ...structuredClone(vc.mi[418]),
     n: "Độc Cô Cửu Kiếm",
@@ -681,7 +688,7 @@ if (vc.mi[418]) {
     star: 1,
     turnT: 5.2,
     turnSpd: 42,
-    pierceT: 2.2,
+    pierceT: 2.5,
   };
 }
 if (vc.mi[421]) { vc.mi[421].life = 54; vc.mi[421].dmgInt = 9; vc.mi[421].dmgR = 5; vc.mi[421].colR = 5; vc.mi[421].range = 1; vc.mi[421].colVanish = 0; } // Long Huyền: 3s AoE
@@ -888,7 +895,7 @@ for (const id of ALL_HS_IDS) {
   if (id === 1360) { startId = 1361; form = 0; numMis = 6; p1 = 8;  p2 = 0; gen = 4; genData = 15; wait = 0; evDelay = 2; childId = 415; }
   if (id === 1361) { startId = 1362; form = 0; numMis = 6; p1 = 5;  p2 = 0; gen = 4; genData = 15; wait = 0; evDelay = 2; childId = 416; }
   if (id === 1362) { startId = 0;    form = 0; numMis = 6; p1 = 10; p2 = 0; gen = 4; genData = 15; wait = 0; childId = 417; }
-  if (id === 1363) { startId = 1364; p1 = 8; p2 = 0; }
+  if (id === 1363) { startId = 1364; p1 = 8; p2 = 0; gen = 0; genData = 0; }
   if (id === 1364) { style = 0; startId = 0; childId = 430; form = 2; numMis = 5; p1 = 10; p2 = 0; gen = 2; genData = 2; lr = 0; radius = 480; phys = 1; }
   if (id === 1366) { childId = 0; startId = 0; }
   if (id === 1368) { startId = 1369; childId = 432; form = 3; numMis = 9; p1 = 0; p2 = 0; gen = 0; genData = 0; }

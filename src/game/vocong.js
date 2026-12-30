@@ -1719,36 +1719,7 @@ export function installVoCong(World) {
       for (const m of this.mis || []) {
         if (m.t < 0 || (bo && bo.has(m))) continue;
         const d = m.d;
-        const fade = d.star && m.pierced && m.pierceEnd != null ? Math.max(0, Math.min(1, (m.pierceEnd - m.t) / (d.pierceT || 2.2))) : 1;
-        if (d.star) {
-          const s = VC.M.scale || SCALE, hOff = ((d.h || 10) + (m.z || 0)) * s;
-          const pc = ctx.globalCompositeOperation, pa = ctx.globalAlpha, lw = ctx.lineWidth, lc = ctx.lineCap, lj = ctx.lineJoin;
-          ctx.globalCompositeOperation = "lighter";
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          const drawSeg = (x1, y1, x2, y2, a) => {
-            if (a <= 0.01) return;
-            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
-            ctx.strokeStyle = `rgba(155, 130, 255, ${(0.34 * a).toFixed(3)})`; ctx.lineWidth = 13; ctx.stroke();
-            ctx.strokeStyle = `rgba(165, 215, 255, ${(0.62 * a).toFixed(3)})`; ctx.lineWidth = 6.5; ctx.stroke();
-            ctx.strokeStyle = `rgba(248, 252, 255, ${(0.92 * a).toFixed(3)})`; ctx.lineWidth = 2.6; ctx.stroke();
-          };
-          if (m.starIdx === 0 && m.t <= 6) {
-            const ba = (1 - m.t / 6) * fade;
-            ctx.fillStyle = `rgba(215, 140, 255, ${(0.28 * ba).toFixed(3)})`;
-            ctx.beginPath(); ctx.ellipse(m.x0, m.y0 - hOff, 68, 34, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = `rgba(255, 240, 255, ${(0.45 * ba).toFixed(3)})`;
-            ctx.beginPath(); ctx.ellipse(m.x0, m.y0 - hOff, 32, 16, 0, 0, Math.PI * 2); ctx.fill();
-          }
-          if (m.turned) {
-            const a1 = fade * Math.max(0.24, 0.92 - (m.t - (d.turnT || 5.2)) * 0.06);
-            drawSeg(m.x0, m.y0 - hOff, m.vx, m.vy - hOff, a1);
-            drawSeg(m.vx, m.vy - hOff, m.x, m.y - hOff, fade * 0.96);
-          } else {
-            drawSeg(m.x0, m.y0 - hOff, m.x, m.y - hOff, fade * 0.96);
-          }
-          ctx.globalCompositeOperation = pc; ctx.globalAlpha = pa; ctx.lineWidth = lw; ctx.lineCap = lc; ctx.lineJoin = lj;
-        }
+        const fade = d.star && m.pierced && m.pierceEnd != null ? Math.max(0, Math.min(1, (m.pierceEnd - m.t) / (d.pierceT || 2.5))) : 1;
         // lớp B chỉ vẽ khi MultiShow = 1 (client: vụ nổ bẫy Địa Diệm Hỏa / Xuyên Tâm / Hàn Băng / Lôi Kích có lớp B "bz_du3" mà MultiShow 0
         // — bản đầu vẽ cả 2 lớp, anh báo "nổ 2 loại hiệu ứng")
         for (const an of [d.a[1] || d.a[0], d.multi ? d.b[1] || d.b[0] : null]) {
