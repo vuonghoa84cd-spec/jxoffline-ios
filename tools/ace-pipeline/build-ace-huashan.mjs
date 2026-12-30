@@ -644,6 +644,10 @@ for (const mid of [415, 416, 417]) {
 }
 // Dedicated piercing tier-2 missiles (colVanish: 0 so procs always render & strike cleanly)
 if (vc.mi[418]) {
+  // 1363 Thái Nhạc Tam Thanh Phong / 1368 Độc Cô Cửu Kiếm: tỏa ra -> uốn cong hội tụ -> xuyên thẳng qua người quái (1 hit/đạn/mục tiêu)
+  vc.mi[418].colVanish = 0;
+  vc.mi[418].dmgInt = 0;
+  vc.mi[418].life = 32;
   vc.mi[430] = {
     ...structuredClone(vc.mi[418]),
     n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm",
@@ -871,7 +875,7 @@ for (const id of ALL_HS_IDS) {
   if (id === 1360) { startId = 1361; form = 0; numMis = 6; p1 = 8;  p2 = 0; gen = 4; genData = 15; wait = 0; evDelay = 2; childId = 415; }
   if (id === 1361) { startId = 1362; form = 0; numMis = 6; p1 = 5;  p2 = 0; gen = 4; genData = 15; wait = 0; evDelay = 2; childId = 416; }
   if (id === 1362) { startId = 0;    form = 0; numMis = 6; p1 = 10; p2 = 0; gen = 4; genData = 15; wait = 0; childId = 417; }
-  if (id === 1363) { startId = 1364; }
+  if (id === 1363) { startId = 1364; p1 = 8; p2 = 0; }
   if (id === 1364) { style = 0; startId = 0; childId = 430; form = 2; numMis = 5; p1 = 10; p2 = 0; gen = 2; genData = 2; lr = 0; radius = 480; phys = 1; }
   if (id === 1366) { childId = 0; startId = 0; }
   if (id === 1368) { startId = 1369; }

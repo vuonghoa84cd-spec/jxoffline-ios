@@ -960,7 +960,7 @@ export function installVoCong(World) {
       const t0 = m.t; m.t += dk;
       // đạn bám mục tiêu mà con đó đã chết (vd tia Kim Đỉnh Phật Quang khi phát nổ Phong Sương giết quái trước): bám con gần nhất quanh
       // đó; không còn con nào thì tan tại chỗ — bản đầu bay thẳng ra 3 hướng không trúng ai (anh báo 25/10). Đạn của quái: chỉ nhắm người chơi
-      if (d.move === 5 && m.src.enemy && !(m.tgt && m.tgt.alive)) {
+      if (!m.pierced && d.move === 5 && m.src.enemy && !(m.tgt && m.tgt.alive)) {
         const had = !!m.tgt; m.tgt = m.src.who ? null : m.src.tkA && this.tk ? this.tkGanNhat(m, RETARGET_R) : this.vcNearMob(m.x, m.y, RETARGET_R); // Tống Kim: con gần nhất của phe kia
         if (!m.tgt && had) return this.misEnd(m, true);
       }
@@ -978,13 +978,14 @@ export function installVoCong(World) {
         return; // đang bay trên không: không va chạm
       }
       if (m.orbit) { const P = m.src.goc || m.src.who || this.player, R = m.orbit.R; m.orbit.ang += m.orbit.w * dk; m.x = P.x + Math.cos(m.orbit.ang) * R; m.y = P.y + (Math.sin(m.orbit.ang) * R) / 2; m.a = m.orbit.ang + Math.PI / 2; }
-      else if (d.move === 1 || (d.move === 5 && !(m.tgt && m.tgt.alive))) { m.x += Math.cos(m.a) * m.speed * dk; m.y += (Math.sin(m.a) * m.speed * dk) / 2; }
+      else if (d.move === 1 || (d.move === 5 && (m.pierced || (!d.colVanish && m.t <= 2) || !(m.tgt && m.tgt.alive)))) { m.x += Math.cos(m.a) * m.speed * dk; m.y += (Math.sin(m.a) * m.speed * dk) / 2; }
       else if (d.move === 5) { // bám mục tiêu: quay dần về phía quái (mỗi vòng tối đa TURN) -> tia bay vòng cung, không quay ngoắt
         const want = Math.atan2((m.tgt.y - m.y) * 2, m.tgt.x - m.x);
         let da = want - m.a; da = Math.atan2(Math.sin(da), Math.cos(da));
-        // đã vào trong bán kính vòng quay (tốc độ / TURN) thì nhắm thẳng như engine (MISSLE_MMK_Follow nhắm lại thẳng mục tiêu mỗi 9 vòng) —
-        // rẽ dần mãi thì đạn quay vòng quanh con đứng sát mà không chạm (Thiên Hạ Vô Cẩu, Phi Long Tại Thiên — anh 26/10)
-        if (ldist(m.x, m.y, m.tgt.x, m.tgt.y) < (m.speed / TURN) * 1.5) m.a = want; else m.a += Math.max(-TURN * dk, Math.min(TURN * dk, da));
+        // đạn bám xuyên (1363/1368 — !d.colVanish): 2 vòng đầu bay tỏa thẳng, sau đó bẻ vòng cung ×2.5 tốc độ xoay để hội tụ gọn rồi xuyên thẳng
+        const step = (!d.colVanish ? TURN * 2.5 : TURN) * dk;
+        const snap = d.colVanish ? ldist(m.x, m.y, m.tgt.x, m.tgt.y) < (m.speed / TURN) * 1.5 : (Math.abs(da) <= step || (m.t >= 6 && ldist(m.x, m.y, m.tgt.x, m.tgt.y) < (m.speed / TURN) * 1.5));
+        if (snap) m.a = want; else m.a += Math.max(-step, Math.min(step, da));
         m.x += Math.cos(m.a) * m.speed * dk; m.y += (Math.sin(m.a) * m.speed * dk) / 2;
       }
       else if (d.move === 100) { const G = m.src.goc || m.src.who || this.player, back = m.t > m.life / 2, a = back ? Math.atan2((G.y - m.y) * 2, G.x - m.x) : m.a; m.x += Math.cos(a) * m.speed * dk; m.y += (Math.sin(a) * m.speed * dk) / 2; }
@@ -1027,6 +1028,7 @@ export function installVoCong(World) {
             // Thanh Minh không sát thương, bẫy cũng vậy). Lấy tâm ở con trúng: con đó luôn ăn đòn, quái quanh nó trong vùng nổ cỡ engine
             if (d.range) this.misArea(m, e.x, e.y); else { m.hit.set(e, m.t); this.misHit(m, e); }
             this.misCollide(m, e);
+            if (d.move === 5 && !d.colVanish && e === m.tgt) m.pierced = true; // đạn bám xuyên mục tiêu (1363/1368): xuyên thẳng ra sau, không quay ngược
             // trúng là tan (ColVanish): engine DoCollision -> hình tan + DoVanish -> vẫn gọi chiêu tan (skill_vanishedevent) — bản đầu bỏ qua
             // nên thiên thạch Thiên Ngoại Lưu Tinh nện trúng quái thì không ra bãi lửa Nghiệp Hỏa Phàn Thành (anh 26/10)
             if (d.colVanish) return this.misEnd(m, true);
