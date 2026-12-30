@@ -262,8 +262,9 @@ function compileMissile(mid, force = false) {
       if (h) {
         const info = parseAnimInfo(str("AnimFileInfo" + k));
         const sp = vc.spr[h];
-        const dirs = sp.dirs || info.dirs || 1;
-        const n = info.n >= dirs ? info.n : sp.n;
+        const rawN = sp.n || info.n || 1;
+        const dirs = (info.dirs > 1 && rawN >= info.dirs && rawN % info.dirs === 0) ? info.dirs : (sp.dirs || 1);
+        const n = (info.n >= dirs && info.n <= rawN) ? info.n : rawN;
         a[k - 1] = { spr: h, n, dirs, interval: info.interval || 1 };
       }
     }
@@ -273,8 +274,9 @@ function compileMissile(mid, force = false) {
       if (h) {
         const info = parseAnimInfo(str("AnimFileInfoB" + k));
         const sp = vc.spr[h];
-        const dirs = sp.dirs || info.dirs || 1;
-        const n = info.n >= dirs ? info.n : sp.n;
+        const rawN = sp.n || info.n || 1;
+        const dirs = (info.dirs > 1 && rawN >= info.dirs && rawN % info.dirs === 0) ? info.dirs : (sp.dirs || 1);
+        const n = (info.n >= dirs && info.n <= rawN) ? info.n : rawN;
         b[k - 1] = { spr: h, n, dirs, interval: info.interval || 1 };
       }
     }
@@ -584,21 +586,63 @@ for (const id of sortedIds) {
 }
 
 function midForce(mid) {
-  return mid === 536 || mid === 539;
+  return mid >= 500;
 }
 
-// Attach visible VFX sprites to empty Dương Môn sub-missiles (532 Long Cương Quyết (ST), 537/538 Huyễn Thần Quyết)
-const hasAnyAnim = (mi) => mi && Array.isArray(mi.a) && mi.a.some(Boolean);
-for (const [dstId, srcId, patchCol] of [
-  [532, 529, false],
-  [537, 539, false],
-  [538, 539, true],
+// Import missing StateSpecialId entries (e.g. 234, 238, 240, 243, 322, 323, 330) from JXRUST 状态图形对照表.txt
+const cli = lib.openGoi(path.join(lib.JXRUST_ROOT, "goi/client-1.goi"));
+const stRows = lib.parseTsvBuf(cli.readByGb("\\Settings\\npcres\\状态图形对照表.txt"), "latin1");
+let stAdded = 0;
+vc.st = vc.st || {};
+for (const id of sortedIds) {
+  const stId = vc.sk[id]?.state | 0;
+  if (!stId || vc.st[stId]) continue;
+  const r = stRows[stId];
+  if (!r || !r[1]) continue;
+  const h = ensureSprRaw(r[1]);
+  if (!h) continue;
+  const partRaw = lib.decodeGb18030(Buffer.from(r[2] || "", "latin1"));
+  const part = /Head|头顶/i.test(partRaw) ? "Head" : /Foot|脚底/i.test(partRaw) ? "Foot" : "Body";
+  vc.st[stId] = {
+    spr: h,
+    part,
+    n: parseInt(r[6], 10) || vc.spr[h].n,
+    dirs: Math.max(1, parseInt(r[7], 10) || 1),
+    behind: [parseInt(r[4], 10) || 0, parseInt(r[5], 10) || 0],
+  };
+  stAdded++;
+}
+console.log(`  State VFX entries added to vc.st: ${stAdded}`);
+
+// Attach visible VFX sprites to empty Dương Môn / Vũ Hồn sub-missiles & extend ultra-short lifetimes
+const hasAnyAnim = (mi) => mi && Array.isArray(mi.a) && (mi.a[0] || mi.a[1]);
+for (const [dstId, srcId, patchCol, minLife] of [
+  [532, 529, false, 0],
+  [537, 539, false, 0],
+  [538, 539, true, 0],
+  [531, 529, false, 12],
 ]) {
   const dst = vc.mi[dstId], src = vc.mi[srcId];
-  if (dst && src && !hasAnyAnim(dst) && hasAnyAnim(src)) {
+  if (dst && src && !hasAnyAnim(dst) && src.a?.some(Boolean)) {
     dst.a = src.a.map((x) => (x ? { ...x } : null));
     if (patchCol) dst.colVanish = 0;
+    if (minLife) dst.life = Math.max(dst.life || 0, minLife);
   }
+}
+if (vc.mi[528] && vc.mi[529]?.a?.[1] && !vc.mi[528].a?.[1]) {
+  vc.mi[528].a[1] = { ...vc.mi[529].a[1] };
+  vc.mi[528].life = Math.max(vc.mi[528].life || 0, 10);
+}
+if (vc.mi[576] && vc.mi[576].a?.[3] && !vc.mi[576].a?.[1]) {
+  vc.mi[576].a[1] = { ...vc.mi[576].a[3] };
+}
+for (const mid of [578, 579, 580]) {
+  if (vc.mi[mid]) vc.mi[mid].life = Math.max(vc.mi[mid].life || 0, 10);
+}
+if (skData.skills[1967]?.lv?.missle_lifetime_v) {
+  skData.skills[1967].lv.missle_lifetime_v = skData.skills[1967].lv.missle_lifetime_v.map((r) => [
+    Math.max(r[0] || 0, 10), r[1] || 0, r[2] || 0,
+  ]);
 }
 
 // Update tip.learn & tooltip templates

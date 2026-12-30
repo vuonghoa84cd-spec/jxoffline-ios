@@ -165,8 +165,8 @@ export const ItemDB = {
   load() {
     // vat-pham.json (cong-cu/dung-tap-hoa.js): Thổ Địa Phù + hàng Tạp hóa Ba Lăng (shops[38] = [{ k, gia, s }]); thuốc: shops[39] = [khóa]
     return (this._p = this._p || Promise.all([json(BASE + "items.json"), json("assets/data/do-goc.json"), json("assets/data/attr.json"), json("assets/data/thuoc.json"), json("assets/data/vat-pham.json").catch(() => ({ items: {}, shops: {} })),
-      jsonBen("assets/data/ky-tran-cac.json?v=1801").catch(() => ({ items: {}, the: [], buff: {} })),
-      jsonBen("assets/data/ace-items.json?v=1801").catch(() => ({ items: {}, base: {}, catalog: {} })),
+      jsonBen("assets/data/ky-tran-cac.json?v=2901").catch(() => ({ items: {}, the: [], buff: {} })),
+      jsonBen("assets/data/ace-items.json?v=2901").catch(() => ({ items: {}, base: {}, catalog: {} })),
       json("assets/data/ace-meridian.json?v=1032").catch(() => ({ meridians: [] })),
       json("assets/data/ace-hoiquan.json?v=1026").catch(() => ({ shops: {} })),
       json("assets/data/ace-titles.json?v=1031").catch(() => ({ titles: [], gfx: {} })),
@@ -174,7 +174,7 @@ export const ItemDB = {
       json("assets/data/dong-xanh.json?v=1211").catch(() => ({ rows: [] })),
       jsonBen("assets/data/xoyo-items.json?v=1211").catch(() => ({ items: {} })),
       jsonBen("assets/data/p5-items.json?v=1713").catch(() => ({ items: {} })),
-      json("assets/data/hinh-xoyo-hk.json?v=1801").catch(() => ({ items: {} }))]).then(([p, g, attr, th, vp, ktc, ace, mer, hq, tt, ml, dx, xi, p5i, hxk]) => {
+      json("assets/data/hinh-xoyo-hk.json?v=2901").catch(() => ({ items: {} }))]).then(([p, g, attr, th, vp, ktc, ace, mer, hq, tt, ml, dx, xi, p5i, hxk]) => {
       this.dx = dx || { rows: [] };
       this.pack = p; this.by = new Map(p.items.map((x) => [x.k, x]));
       for (const [k, x] of Object.entries(th.items)) this.by.set(k, { ...x, k, thuoc: 1 });

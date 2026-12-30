@@ -127,7 +127,7 @@ const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
   static async load(base = BASE) {
-    const r = await fetch(base + "vocong.json");
+    const r = await fetch(base + "vocong.json?v=2901");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     return new VoCongPack(base, await r.json());
   }
@@ -705,10 +705,12 @@ export function installVoCong(World) {
         p.ghosts = [{ x: p.x, y: p.y, dir: p.dir, t: p.t, at: this.time }];
         p.x = tx; p.y = ty; p.path = null; p.goal = null; p.atkT = 0; this.setAct(p, "stand");
         if (k.pre) this.vfxAt(k.pre, null, p, 0);
+      if (this.P.vc && this.P.vc.warm) this.P.vc.warm(id);
         return;
       }
       this.setAct(p, "attack");
       if (k.pre) this.vfxAt(k.pre, null, p, 0);
+      if (this.P.vc && this.P.vc.warm) this.P.vc.warm(id);
       const snd = this.P.vc.sound(this.hero.sex === "f" ? k.snd[1] || k.snd[0] : k.snd[0] || k.snd[1]);
       if (snd) this.P.audio.play(snd, 0.6); else this.P.audio.missile(1, 0, 0.5);
     },
@@ -1851,11 +1853,13 @@ export function installVoCong(World) {
       const VC = this.P.vc, hero = e.kind === "hero", ride = hero && this.riding();
       for (const id of this.vcStateList(e)) {
         const st = VC.st(id); if (!st || !st.spr) continue;
-        const n = Math.max(1, st.n || VC.frames(st.spr) || 1), f = Math.floor((this.time + (e.uid || 0) * 0.37) / TICK) % n;
+        const dirs = Math.max(1, st.dirs || 1), per = Math.max(1, Math.floor((st.n || VC.frames(st.spr) || 1) / dirs));
+        const f = Math.floor((this.time + (e.uid || 0) * 0.37) / TICK) % per;
+        const frameIdx = dirs > 1 ? (((e.dir | 0) % dirs + dirs) % dirs) * per + f : f;
         const behind = st.part === "Foot" || (st.part === "Body" && st.behind && f >= st.behind[0] && f < st.behind[1]);
         if (behind !== back) continue;
         const h = st.part === "Head" ? 70 + (ride ? 28 : 0) - (hero && e.sit ? 20 : 0) : st.part === "Body" && ride ? 38 : 0;
-        VC.draw(ctx, st.spr, f, e.x, e.y, h, 1, e.vongSt === id ? e.vongTo || 1 : 1);
+        VC.draw(ctx, st.spr, frameIdx, e.x, e.y, h, 1, e.vongSt === id ? e.vongTo || 1 : 1);
       }
     },
     // vùng Vô Hình Độc của siêu boss (bosstg.js vongVhd — anh 18/11 mẫu C; 18/11 tối "cố định vòng độc, k di chuyển theo boss, chỉ cái dưới chân của nó là đi theo"): vongRai

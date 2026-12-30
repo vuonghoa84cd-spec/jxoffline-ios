@@ -298,13 +298,15 @@ for (const tblDef of TABLES) {
   console.log(`  ${tblDef.sex}.${tblDef.part.padEnd(10)}: ${populated}/${ids.length} rows populated (acts=${ALL_ACTS.length})`);
 }
 
-// Add fallback weapon glow for 3-sect HK/BK weapons without native _effect SPR
+// Add fallback weapon glow ONLY for 3-sect Swords (Tiêu Dao Kiếm) & Spears (Dương Môn Thương) without native _effect SPR.
+// Never attach Hammer (61) or Staff (49) glows to Bows, Guqins, or Đao/Thuẫn (wrong acts & silhouette!).
 for (const it of Object.values(ACE_JSON.items || {})) {
   if (!it || it.f < 11 || it.f > 13 || !it.xh || it.xh < RES_ID_OFFSET) continue;
-  if (it.t !== 0 && it.t !== 1) continue;
+  if (it.t !== 0) continue;
+  const tpl = it.p === 0 ? 58 : it.p === 3 ? 51 : 0;
+  if (!tpl) continue;
   const xhStr = String(it.xh);
   const color = it.f === 11 ? 0xff7744 : it.f === 12 ? 0x88eeff : 0xffdd66;
-  const tpl = it.t === 1 ? 61 : it.p === 0 ? 58 : it.p === 3 ? 51 : 49;
   for (const sx of ["m", "f"]) {
     const rw = outSex[sx].rows.rweapon || {};
     const fx = outSex[sx].rows.rweaponFx || {};

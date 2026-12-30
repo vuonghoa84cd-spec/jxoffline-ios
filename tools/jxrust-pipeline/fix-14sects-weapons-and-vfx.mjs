@@ -67,12 +67,32 @@ for (const k of ["ace:pe:2051", "ace:pe:2281", "ace:pe:3461"]) {
   }
 }
 
-// 4. Fix Bạch Hổ / Đằng Long Đường Môn throwing weapon wAssoc: 1 (bare hand) -> 20 (DartThrow)
-for (const xh of ["5047", "5123", "5124", "5125"]) {
-  if (xoyo.wAssoc?.[xh] != null && xoyo.wAssoc[xh] !== 20) {
-    console.log(`  xoyo wAssoc fix: ${xh}: ${xoyo.wAssoc[xh]} -> 20`);
-    xoyo.wAssoc[xh] = 20;
+// 4. Fix xoyo wAssoc & shared xh=5047 conflict on old 10 sects
+//   - 5106 (Minh Phượng Cửu Thiên Hàn Thiết, p=1 blade) had wAssoc=2 (sword) -> 5 (blade)
+//   - 5001 (21 Thanh Câu Đường Môn throwing weapons) had wAssoc=undefined -> 20 (DartThrow)
+//   - 5047 is shared by Bạch Hổ Độc Sa Triền Thủ (p=6 fist) & Đường Môn throwing (t=1):
+//     keep wAssoc["5047"]=1 for fist, remap t===1 items pointing to 5047 -> 5001 (wAssoc=20)
+//   - 5123..5125 (Đằng Long Đường Môn throwing weapons) -> 20 (DartThrow)
+xoyo.wAssoc = xoyo.wAssoc || {};
+for (const [xh, target] of [
+  ["5106", 5],
+  ["5001", 20],
+  ["5047", 1],
+  ["5123", 20],
+  ["5124", 20],
+  ["5125", 20],
+]) {
+  if (xoyo.wAssoc[xh] !== target) {
+    console.log(`  xoyo wAssoc fix: ${xh}: ${xoyo.wAssoc[xh]} -> ${target}`);
+    xoyo.wAssoc[xh] = target;
     assocFixed++;
+  }
+}
+for (const [k, xh] of Object.entries(hinh.items || {})) {
+  if (xh === 5047 && ace.items?.[k]?.t === 1) {
+    console.log(`  hinh shared-xh fix: ${k} (${ace.items[k].n}) xh: 5047 -> 5001`);
+    hinh.items[k] = 5001;
+    hinhFixed++;
   }
 }
 
