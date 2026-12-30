@@ -512,8 +512,10 @@ addEventListener("keydown", (e) => {
 // ---------- chọn server ----------
 function serverScreen(slot) {
   tenMay(Net.me && Net.me.sv);
+  const list = SERVERS.filter((s) => !P.only || s.id === P.only);
+  if (list.length === 1) { createScreen(list[0].id, slot); return; }
   show("s-server");
-  $("#servers").innerHTML = SERVERS.filter((s) => !P.only || s.id === P.only).map((s) => `<button class="card" data-id="${s.id}"><b>${s.n}</b><small>${s.d}</small></button>`).join("");
+  $("#servers").innerHTML = list.map((s) => `<button class="card" data-id="${s.id}"><b>${s.n}</b><small>${s.d}</small></button>`).join("");
   $$("#servers .card").forEach((b) => (b.onclick = () => { P.audio.ui("click"); createScreen(+b.dataset.id, slot); }));
   $("#sv-back").onclick = () => selectScreen();
 }

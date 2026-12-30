@@ -36,7 +36,7 @@ fs.mkdirSync(ICON_DIR, { recursive: true });
 const FACTIONS = [
   {
     id: 11, key: "wuhuntang", prefix: "wh", n: "Vũ Hồn phái", series: 3, camp: 1, campVi: "chính phái",
-    npcName: "Vũ Hồn Đệ Tử", npcTpl: 171, npcRes: "enemy169", npcX: 52340, npcY: 102120,
+    npcName: "Vũ Hồn Đệ Tử", npcTpl: 171, npcRes: "enemy169", npcX: 51820, npcY: 101860,
     scriptTag: "wuhun", luaFile: "wuhuntang.lua",
     // From factionhead.lua [12] + magicscript.txt + 9-luyen-chieu.tsv
     tiers: {
@@ -67,7 +67,7 @@ const FACTIONS = [
   },
   {
     id: 12, key: "xiaoyao", prefix: "xy", n: "Tiêu Dao phái", series: 4, camp: 3, campVi: "trung lập",
-    npcName: "Tiêu Dao Đệ Tử", npcTpl: 171, npcRes: "enemy169", npcX: 52400, npcY: 102120,
+    npcName: "Tiêu Dao Đệ Tử", npcTpl: 171, npcRes: "enemy169", npcX: 51820, npcY: 102000,
     scriptTag: "xiaoyao", luaFile: "xiaoyao.lua",
     tiers: {
       "10": [2114, 2115, 2136, 2137],
@@ -96,7 +96,7 @@ const FACTIONS = [
   },
   {
     id: 13, key: "yangmen", prefix: "ym", n: "Dương Môn phái", series: 0, camp: 3, campVi: "trung lập",
-    npcName: "Dương Môn Đệ Tử", npcTpl: 171, npcRes: "enemy169", npcX: 52460, npcY: 102120,
+    npcName: "Dương Môn Đệ Tử", npcTpl: 171, npcRes: "enemy169", npcX: 51820, npcY: 102140,
     scriptTag: "yangmen", luaFile: "yangmen.lua",
     tiers: {
       "10": [2801, 2802, 2803, 2804],

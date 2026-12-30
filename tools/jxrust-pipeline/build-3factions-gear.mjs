@@ -202,7 +202,7 @@ function importBaseWeapons(tbl, resTbl, kind, validP, keyPrefix, lnLabel) {
     const name = (ru[0] || "").trim();
     const lv = Math.max(1, num(r[11]) || 1);
     const w = Math.max(1, num(r[6]) || 1), h = Math.max(1, num(r[7]) || 1);
-    const resRow = resTbl.rawRows[i];
+    const resRow = resTbl.rawRows[kind === 0 ? i + 1 : i];
     const rawResId = resRow ? num(resRow[1]) : 0;
     const xh = rawResId > 0 ? RES_ID_OFFSET + rawResId : 0;
     const ic = resolveIconRel(r[4], kind === 0 ? "item/equip/closeweapon" : "item/equip/rangeweapon");

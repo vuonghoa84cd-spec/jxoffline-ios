@@ -2545,9 +2545,13 @@ function dungVat(h, it, b, key, qt = false) {
         ["meleeweapon:41", "Chùy (Toán Đầu chùy)"],
         ["meleeweapon:51", "Song Đao (Nga Mi Thích)"],
         ["meleeweapon:61", "Triền Thủ (Thô Bố Triền Thủ)"],
+        ["meleeweapon:71", "Đao Thuẫn (Tinh Chế Đao Thuẫn)"],
+        ["meleeweapon:81", "Thuẫn Đao (Tinh Chế Thuẫn Đao)"],
         ["rangeweapon:1", "Phi Tiêu (Kim Tiền tiêu)"],
         ["rangeweapon:11", "Phi Đao (Phi Đao)"],
         ["rangeweapon:21", "Tụ Tiễn (Tụ Tiễn)"],
+        ["rangeweapon:31", "Cổ Cầm (Mộc Cầm)"],
+        ["rangeweapon:41", "Cung (Mộc Cung)"],
       ];
       // Dòng Hiện (tiền tố pre=1 — dùng cho dòng 1 & dòng 3 theo đúng dong-xanh.json)
       const HIEN_TANTHU = [

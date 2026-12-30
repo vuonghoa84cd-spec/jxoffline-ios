@@ -1168,8 +1168,8 @@ npcThem.maps["53"].push({
   tpl: 171,
   res: "enemy169",
   name: "Hoa Sơn Đệ Tử",
-  x: 52280,
-  y: 102120,
+  x: 51820,
+  y: 101720,
   dlg: "huashan",
   kind: "talk",
 });

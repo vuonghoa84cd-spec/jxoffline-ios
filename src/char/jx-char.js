@@ -52,8 +52,8 @@ export class JxChar {
     if (meta.format !== "vl-jxchar-pack" || meta.version !== 2) throw new Error("jxchar.json không đúng định dạng vl-jxchar-pack v2");
     // Gói hình ngoại trang XOYO (tab XOYO riêng — mã từ 5000, không đụng mã sẵn có). Thiếu gói thì bỏ qua.
     try { const rx = await fetch(base + "jxchar-xoyo.json?v=1801"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
-    // Gói hình 3 môn phái mới (Vũ Hồn, Tiêu Dao, Dương Môn — mã từ 15000, thư mục spr3/)
-    try { const r3 = await fetch(base + "jxchar-3factions.json?v=2601"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
+    // Gói hình 3 môn phái mới (Vũ Hồn, Tiêu Dao, Dương Môn — mã từ 15000, thư mục spr3/, 85 động tác + assoc thật)
+    try { const r3 = await fetch(base + "jxchar-3factions.json?v=2701"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
     return new JxChar(base, meta);
   }
 
@@ -68,12 +68,50 @@ export class JxChar {
         meta.files.push(f);
       }
     }
+    // Mở rộng danh sách động tác (vd 10 động tác Cung BowW*..RideBowShoot)
+    if (Array.isArray(px.extraActs) && px.extraActs.length) {
+      for (const a of px.extraActs) {
+        if (!meta.acts.includes(a)) meta.acts.push(a);
+      }
+      for (const sx of ["m", "f"]) {
+        const S = meta.sex[sx];
+        if (!S) continue;
+        if (Array.isArray(S.shadow)) {
+          while (S.shadow.length < meta.acts.length) S.shadow.push(0);
+          const exSh = px.extraShadow && px.extraShadow[sx];
+          if (Array.isArray(exSh)) {
+            for (let i = 0; i < px.extraActs.length; i++) {
+              const ai = meta.acts.indexOf(px.extraActs[i]);
+              if (ai >= 0 && exSh[i]) S.shadow[ai] = exSh[i] + off;
+            }
+          }
+        }
+      }
+    }
     for (const [sx, S] of Object.entries(px.sex || {})) {
       const R = meta.sex[sx] && meta.sex[sx].rows;
       if (!R) continue;
       for (const [part, m] of Object.entries(S.rows || {})) {
         const dst = (R[part] = R[part] || {});
         for (const [id, arr] of Object.entries(m)) if (!dst[id]) dst[id] = arr.map((v) => (v ? v + off : 0));
+      }
+    }
+    // Vá bổ sung tư thế Cổ Cầm / Thuẫn Đao / Cung cho đồ tân thủ #19 (không làm mất hình cũ)
+    for (const [sx, pMap] of Object.entries(px.patchRows || {})) {
+      const R = meta.sex[sx] && meta.sex[sx].rows;
+      if (!R) continue;
+      for (const [part, idMap] of Object.entries(pMap || {})) {
+        const dst = R[part];
+        if (!dst) continue;
+        for (const [id, sparse] of Object.entries(idMap || {})) {
+          const arr = dst[id];
+          if (!arr) continue;
+          while (arr.length < meta.acts.length) arr.push(0);
+          for (const [aiStr, fi] of Object.entries(sparse)) {
+            const ai = +aiStr;
+            if (ai >= 0 && ai < arr.length && fi) arr[ai] = fi + off;
+          }
+        }
       }
     }
     // Hào quang vũ khí 8 bộ Phong Vân XOYO (gốc không có — anh Khoai 13/12): mượn dòng hiệu ứng phát sáng cùng loại vũ khí của Node
@@ -88,17 +126,22 @@ export class JxChar {
         ((S.fxColor = S.fxColor || {})[fx] = S.fxColor[fx] || {})[xh] = mau;
       }
     }
-    const prev = meta.xoyo || { off, n: 0, idOffset: px.idOffset || 5000, wAssoc: {}, thay: {} };
+    const prev = meta.xoyo || { off, n: 0, idOffset: px.idOffset || 5000, wAssoc: {}, thay: {}, assocByXh: { m: { walk: {}, ride: {} }, f: { walk: {}, ride: {} } } };
     const mergedThay = { ...(prev.thay || {}) };
     for (const [sx, m] of Object.entries(px.thay || {})) {
       mergedThay[sx] = { ...(mergedThay[sx] || {}), ...m };
     }
+    const mergedAssoc = {
+      m: { walk: { ...(prev.assocByXh?.m?.walk || {}), ...(px.assocByXh?.m?.walk || {}) }, ride: { ...(prev.assocByXh?.m?.ride || {}), ...(px.assocByXh?.m?.ride || {}) } },
+      f: { walk: { ...(prev.assocByXh?.f?.walk || {}), ...(px.assocByXh?.f?.walk || {}) }, ride: { ...(prev.assocByXh?.f?.ride || {}), ...(px.assocByXh?.f?.ride || {}) } },
+    };
     meta.xoyo = {
       off: prev.off,
       n: (prev.n || 0) + px.files.length,
       idOffset: prev.idOffset || px.idOffset || 5000,
       wAssoc: { ...(prev.wAssoc || {}), ...(px.wAssoc || {}) },
       thay: mergedThay,
+      assocByXh: mergedAssoc,
     };
   }
 
@@ -175,6 +218,10 @@ export class JxChar {
     const A = this.meta.sex[look.sex].assoc;
     const j = A.logical.indexOf(LOGICAL_ALIAS[want] || want);
     if (j >= 0) {
+      const ab = this.meta.xoyo && this.meta.xoyo.assocByXh && this.meta.xoyo.assocByXh[look.sex];
+      const byXh = ab && (look.riding ? ab.ride : ab.walk);
+      const custom = byXh && byXh[look.ids.weapon];
+      if (custom && custom[j] >= 0) return custom[j];
       const tbl = look.riding ? A.ride : A.walk;
       const wa = this.meta.xoyo && this.meta.xoyo.wAssoc && this.meta.xoyo.wAssoc[look.ids.weapon]; // vũ khí hình XOYO: động tác theo mã vũ khí Node cũ của món
       const row = tbl[(wa || look.ids.weapon) - 1] || tbl[0];
@@ -222,8 +269,18 @@ export class JxChar {
       cands = look.riding
         ? ["RideRun", "RideStand", "FightRun", "MeleeWRun", "FreeRun", "NormalRun", "FreeStand2", "FreeStand1"]
         : ["MeleeWRun", "RangeWRun", "DoubleWRun", "FreeRun", "NormalRun", "MeleeWStand", "FreeStand2", "FreeStand1", "FreeStand3"];
+    } else if (/^RideBow/.test(actName)) {
+      cands = ["RideCut", "RideMagic", "RidePuncture", "RideStand", "RideRun"];
     } else if (/^Ride/.test(actName)) {
       cands = ["RideStand", "RideRun", "RideStand1", "RideStand2", "RideCut", "RideMagic"];
+    } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Run|Walk)/.test(actName)) {
+      cands = [/Walk/.test(actName) ? "RangeWWalk" : "RangeWRun", /Walk/.test(actName) ? "MeleeWWalk" : "MeleeWRun", "FreeRun", "NormalRun", "FreeWalk", "NormalWalk"];
+    } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Magic)/.test(actName)) {
+      cands = ["RangeWMagic", "MeleeWMagic", "FreeMagic", "RangeWStand", "MeleeWStand", "FreeStand2"];
+    } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Cut|Puncture|Chop)/.test(actName)) {
+      cands = ["RangeWCut", "MeleeWCut", "RangeWPuncture", "MeleeWPuncture", "FreeAttack", "RangeWStand", "MeleeWStand"];
+    } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Stand)/.test(actName)) {
+      cands = ["RangeWStand", "MeleeWStand", "FreeStand3", "FreeStand2", "FreeStand1"];
     } else if (/Attack|Cut|Puncture|Pull|Pound|Chop|Throw|Magic/.test(actName)) {
       cands = ["MeleeWCut", "FreeAttack", "MeleeWMagic", "FreeMagic", "MeleeWStand", "RangeWStand", "DoubleWStand", "FreeStand2", "FreeStand1", "FreeStand3"];
     } else if (/Run|Walk/.test(actName)) {
