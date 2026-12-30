@@ -618,8 +618,8 @@ export function installVoCong(World) {
     atkPlan() {
       const p = this.player, O = this.hero.oChieu || {}, A = this.hero.auto && this.hero.auto.danh;
       // đổi chiêu theo nội lực (anh 03/11 — Trợ Thủ danh.noi): nội lực dưới duoi % -> chiêu noi.id (0: đòn thường — vũ khí hút nội lực) tới khi
-      // nội lực ≥ len % (hutNoi nhớ đang ở chiêu nào giữa 2 mức)
-      const N = this.auto && !p.manual && A && A.noi && A.noi.on ? A.noi : null, mpPct = (p.mp * 100) / Math.max(1, p.mpMax);
+      // nội lực ≥ len % (hutNoi nhớ đang ở chiêu nào giữa 2 mức). Bỏ qua khi đang bị trừ sạch nội lực (Kiếm Tông Hoa Sơn p.manaRegen < 0)
+      const N = this.auto && !p.manual && p.manaRegen >= 0 && A && A.noi && A.noi.on ? A.noi : null, mpPct = (p.mp * 100) / Math.max(1, p.mpMax);
       if (!N) this.hutNoi = false; else if (mpPct < N.duoi) this.hutNoi = true; else if (mpPct >= Math.max(N.len, N.duoi + 1)) this.hutNoi = false;
       if (this.hutNoi && !p.once && !N.id) return null;
       const K = this.auto && !p.manual && this.pk ? this.pk() : null; // Trợ Thủ thẻ PK (anh 06/11 — trong trận Tống Kim): chiêu đánh của thẻ PK, 0 = như thẻ Kỹ năng
@@ -916,7 +916,7 @@ export function installVoCong(World) {
       const buaK = p.tkBua && p.tkBua.length ? p.tkBua.filter((c) => c.until > this.time).map((c) => `${c.id}:${c.lv}:${c.until}`).join(",") : "";
       if (buaK !== (p.buaK || "")) { p.buaK = buaK; this.refreshStats(false); }
       if (p.manaRegen > 0 && p.hp > 0 && p.mp < p.mpMax) p.mp = Math.min(p.mpMax, p.mp + p.manaRegen * 2 * dt);
-      else if (p.manaRegen < 0 && buaK && p.hp > 0) p.mp = Math.max(0, p.mp + p.manaRegen * 2 * dt); // bùa giảm hồi nội lực quá mức hồi (Bắc Minh Đáo Hải…): nội lực tụt dần
+      else if (p.manaRegen < 0 && p.hp > 0) p.mp = Math.max(0, p.mp + p.manaRegen * 2 * dt); // Kiếm Tông Hoa Sơn (trừ sạch nội lực gốc) hoặc bùa giảm hồi nội lực quá mức hồi
       // vòng sáng (anh 29/10 đồng đội, 03/11 xoay vòng Nga My + vòng vừa đổi còn tác dụng): Trợ Thủ đổi vòng ở ô tay phải, giữ hạn vòng của mình
       // mỗi bước; mỗi 0,5 giây xem vòng đồng đội / vòng hết hạn -> tính lại chỉ số + vòng người khác đang được hưởng (World.vongKiem)
       this.xoayVong(); this.vongCapNhat();
@@ -1150,15 +1150,30 @@ export function installVoCong(World) {
       // luyện kỹ năng (anh 29/10 — engine KNpc::ReceiveDamage "Luyen ky nang"): chiêu luyện trúng quái (cả cọc / mộc nhân như đảo Tẩy Tủy
       // của client) -> đếm theo chiêu gốc, gửi kèm nhịp (main.js takePending), máy chủ cộng độ luyện (may-chu/do.js luyenDon). 5 mộc nhân
       // Ba Lăng (mocnhan.js — dummy không phải cọc đảo) không tính (anh 29/10 lần 3: "đánh mộc nhân ở Ba Lăng không tính, trên đảo Tẩy Tủy thì được")
-      if (LUYEN.has(+m.src.root) && this.luyenDem && !(e.dummy && !e.coc)) this.luyenDem.set(+m.src.root, (this.luyenDem.get(+m.src.root) || 0) + 1);
+      if (this.luyenDem && !(e.dummy && !e.coc)) {
+        if (LUYEN.has(+m.src.root)) this.luyenDem.set(+m.src.root, (this.luyenDem.get(+m.src.root) || 0) + 1);
+        if ((+m.src.root === 1363 || p.buffs.has(1364)) && LUYEN.has(1364) && this.skLv(1364) > 0) this.luyenDem.set(1364, (this.luyenDem.get(1364) || 0) + 1);
+        if ((+m.src.root === 1368 || p.buffs.has(1369)) && LUYEN.has(1369) && this.skLv(1369) > 0) this.luyenDem.set(1369, (this.luyenDem.get(1369) || 0) + 1);
+      }
       if (!e.alive) return;
+      // reduceskillcd1/2 (Hoa Sơn 1347/1351/1355/1360 giảm hồi chiêu tự phóng của 1364->1363 và 1369->1368): mỗi lần xuất chiêu trừ 1 lần
+      if (!m.src.isAuto && !m.src._rcd && (A.reduceskillcd1 || A.reduceskillcd2)) {
+        m.src._rcd = 1;
+        const tcd = (p.trigCd = p.trigCd || {});
+        for (const rcd of [A.reduceskillcd1, A.reduceskillcd2]) {
+          if (!rcd || !rcd[0] || !(rcd[2] > 0)) continue;
+          const dstId = rcd[0] === 1363 ? 1364 : rcd[0] === 1368 ? 1369 : rcd[0];
+          if (tcd[dstId] > this.time) tcd[dstId] = Math.max(this.time, tcd[dstId] - rcd[2] * TICK);
+        }
+      }
       // chiêu 120 tự phát khi đòn có độc / lửa (engine KNpc::ReceiveDamage autoattackskill — Ngũ Độc Hấp Tinh Yểm, Cái Bang Hỗn Thiên Khí Công)
-      // + tầng 2 theo đúng chiêu gốc (srcRoot — vd Hoa Sơn 1363 → 1364, 1368 → 1369); bỏ qua đạn tự phát (isAuto) để tránh lặp vô hạn
+      // + bùa chủ động có autoattackskill (vd Hoa Sơn 1369 Cửu Kiếm Hợp Nhất -> 1368 Độc Cô Cửu Kiếm); bỏ qua đạn tự phát (isAuto) để tránh lặp vô hạn
       if (!m.src.isAuto) {
         const root = +m.src.root || 0;
         const hasElem = !!(A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0);
-        if (hasElem) this.trigAuto("autoattackskill", e, 0, root);
-        else if (root && this.skLv(root) > 0 && this.evOf(root, this.skLv(root), "start")) this.trigAuto("autoattackskill", e, root, root);
+        const hasAutoBuff = p.buffs.size > 0 && [...p.buffs.keys()].some((bid) => { const bs = this.skDef(bid); return bs && bs.lv && bs.lv.autoattackskill; });
+        if (hasElem || hasAutoBuff) this.trigAuto("autoattackskill", e, 0, root, hasElem);
+        else if (root && this.skLv(root) > 0 && this.evOf(root, this.skLv(root), "start")) this.trigAuto("autoattackskill", e, root, root, false);
       }
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
       this.p5TrangThai(e);
@@ -1248,19 +1263,23 @@ export function installVoCong(World) {
     // Dòng autoattackskill / autoreplyskill / autorescueskill của chiêu đã học (bị động, hoặc bùa đang bật) = [(mã << 8) + cấp, −1, (vòng hồi
     // << 8) + tỉ lệ %]: đủ tỉ lệ và hết hồi thì tự ra chiêu mã đó. Engine (KNpc::ReceiveDamage): autoreply khi bị địch đánh, autoattack khi đòn
     // của mình có độc / lửa, autorescue khi sinh lực < 25 % (bản máy chủ này để trống lời gọi — làm theo mô tả của chiêu)
-    trigAuto(key, e, onlySid = 0, srcRoot = 0) {
+    trigAuto(key, e, onlySid = 0, srcRoot = 0, hasElem = true) {
       const p = this.player, cd = (p.trigCd = p.trigCd || {});
       for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) { // + cấp Báo Đáp Ân Sư (anh 16/11)
         if (onlySid && +sid !== onlySid) continue;
         const s = this.skDef(sid); if (!s || !(lv > 0)) continue;
         // nhánh 1: chiêu trực tiếp (bị động, bùa đang bật, hoặc autodeathskill của Thiên Nhẫn Ma Âm Phệ Phách)
         const directOk = key === "autodeathskill" ? !!(p.cd && p.cd[sid]) : s.style === 3 || p.buffs.has(+sid);
-        if (directOk) {
+        if (directOk && !(key === "autoattackskill" && s.style === 3 && !hasElem)) {
           const a = lvAttrs(s, lv)[key];
           if (a && (a[0] >> 8)) {
             const id = (a[0] >> 8) & 0xffff, tl = a[0] & 0xff, wait = a[2] >> 8, rate = a[2] & 0xff;
             if ((cd[sid] || 0) <= this.time && Math.random() * 100 < rate) {
               cd[sid] = this.time + wait * TICK;
+              if (id === 1363 || id === 1368) {
+                const ts = this.skDef(id);
+                if (ts) this.text(p, ts.n, id === 1368 ? "#ffd54a" : "#7fe7ff");
+              }
               this.trigCast(id, tl, e, true);
             }
           }
@@ -1295,7 +1314,7 @@ export function installVoCong(World) {
         if (p.buffs.has(id)) this.text(p, String(s.n || "").split("_")[0].trim() || "Kích phát", "#9fd8ff");
         return;
       }
-      const at = (k.form === 0 || k.form === 1 || k.form === 2 || k.form === 7) ? p : (e || p);
+      const at = (k.form === 0 || k.form === 1 || k.form === 2 || k.form === 7 || (k.form === 3 && !(k.p && k.p[0]))) ? p : (e || p);
       this.fire(id, lv, { root: id, x: at.x, y: at.y, tgt: e && e.alive ? e : null, pt: e ? [e.x, e.y] : [p.x + 1, p.y], depth: 1, isAuto: !!isAuto });
       if (this.tk && this.tk.guiChieu) this.tk.guiChieu("", id, lv, at.x, at.y, e ? e.x : p.x + 1, e ? e.y : p.y, e && e.tkn ? e.tkn : ""); // Tống Kim: người phe kia phát lại
       const snd = k.snd && this.P.vc.sound(this.hero.sex === "f" ? k.snd[1] || k.snd[0] : k.snd[0] || k.snd[1]); if (snd) this.P.audio.play(snd, 0.6);

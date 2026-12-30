@@ -196,7 +196,8 @@ const laLuyen = (id) => LUYEN.has(+id);
 // chiêu sách (90 / 120 / 150) của từng phái — api.js luuNv bỏ chiêu sách không thuộc phái đang ở (anh 10/11)
 const SACH_PHAI = new Map(SK.factions.map((f) => [f.id, new Set(Object.values(f.books || {}).flat().map(Number))]));
 const sachPhai = (fac, id) => !!(SACH_PHAI.get(fac) && SACH_PHAI.get(fac).has(+id));
-const danhQuai = (id) => { const s = SK.skills[id]; return !!(s && s.target && s.target.enemy); };
+const BUF_LUYEN_DON = new Set([1364, 1369]); // Hoa Sơn 9x/15x: bùa chủ động, luyện theo đòn trúng (không dùng luyenKn)
+const danhQuai = (id) => BUF_LUYEN_DON.has(+id) || (() => { const s = SK.skills[id]; return !!(s && s.target && s.target.enemy); })();
 const LKC = () => CFG.luyenKyNang || {};
 const luyenHeSo = () => {
   const v = Number(LKC().heSo);
@@ -261,18 +262,55 @@ for (const f of SK.factions || []) {
 MOC.set(712, 10);
 if (SK.skills[712]) { SK.skills[712].req = 10; SK.skills[712].exp = 0; }
 // Tự mở toàn bộ kỹ năng 9x (cấp ≥ 10), 120 (cấp ≥ 120) và 150 (cấp ≥ 150) của môn phái ở cấp 1 (luyện quái lên % cấp bình thường)
+// Đồng thời migrate nhân vật Hoa Sơn bản cũ (v13–v22): 1363 -> 1364, 1368 -> 1369
 function moChieu9x(h) {
   if (!h || h.fac == null) return false;
+  let doi = false;
+  if (+h.fac === 10) {
+    const MAP = [[1363, 1364], [1368, 1369]];
+    for (const [oldId, newId] of MAP) {
+      if (Array.isArray(h.books) && h.books.includes(oldId)) {
+        h.books = [...new Set(h.books.map((x) => (+x === oldId ? newId : x)))];
+        doi = true;
+      }
+      if (h.skills && h.skills[oldId] != null) {
+        h.skills[newId] = Math.max(h.skills[newId] | 0, h.skills[oldId] | 0);
+        delete h.skills[oldId];
+        doi = true;
+      }
+      if (h.skMin && h.skMin[oldId] != null) {
+        h.skMin[newId] = Math.max(h.skMin[newId] | 0, h.skMin[oldId] | 0);
+        delete h.skMin[oldId];
+        doi = true;
+      }
+      if (h.luyen && h.luyen[oldId] != null) {
+        h.luyen[newId] = Math.max(h.luyen[newId] || 0, h.luyen[oldId] || 0);
+        delete h.luyen[oldId];
+        doi = true;
+      }
+      if (h.oChieu && (+h.oChieu.trai === oldId)) {
+        h.oChieu.trai = (h.skills && (h.skills[1360] | 0) > 0) ? 1360 : 1347;
+        doi = true;
+      }
+      if (h.auto && h.auto.danh && Array.isArray(h.auto.danh.bua)) {
+        if (!h.auto.danh.bua.includes(newId) && (h.skills && (h.skills[newId] | 0) > 0)) {
+          const empty = h.auto.danh.bua.findIndex((x) => !x);
+          if (empty >= 0) h.auto.danh.bua[empty] = newId;
+          else h.auto.danh.bua.push(newId);
+          doi = true;
+        }
+      }
+    }
+  }
   const lv = h.lvl | 0, sach = PHAI_SACH.get(h.fac) || {};
   const ds = [];
   if (lv >= 10 && Array.isArray(sach[90])) ds.push(...sach[90]);
   if (lv >= 120 && Array.isArray(sach[120])) ds.push(...sach[120]);
   if (lv >= 150 && Array.isArray(sach[150])) ds.push(...sach[150]);
-  if (!ds.length) return false;
+  if (!ds.length) return doi;
   const B = new Set(h.books || []);
   h.skills = h.skills || {};
   h.skMin = h.skMin || {};
-  let doi = false;
   for (const id of ds) {
     if (!B.has(id)) { B.add(id); doi = true; }
     if ((h.skills[id] | 0) < 1) { h.skills[id] = 1; doi = true; }

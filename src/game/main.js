@@ -3862,6 +3862,7 @@ function autoDrink() {
   const K = world.auto && world.pk ? world.pk() : null;
   for (const r of hero.auto.thuoc) {
     if (!r.on && !K) continue;
+    if (r.loai !== "hp" && p.manaRegen < 0) continue; // Kiếm Tông Hoa Sơn trừ sạch nội lực: không tự uống bình nội lực vô ích
     // thẻ PK: mức SL / NL của thẻ; đang lui về doanh (World.pkLuiDang) thì uống tới mức ra trận lại = max(K.ra, K.vePct + 1) như World.pkLuiTick (soát
     // 06/11 — không thì đứng ở doanh mãi)
     const [v, max, e] = r.loai === "hp" ? [p.hp, p.hpMax, p.potHp] : [p.mp, p.mpMax, p.potMp], pct = K ? (r.loai === "hp" ? (world.pkLuiDang ? Math.max(K.sl, K.ra, K.vePct + 1) : K.sl) : K.nl) : r.pct;
@@ -4123,7 +4124,7 @@ function treoTick() {
     if (!camMap && T.sua.on && !treoNghi.sua && doSap(T.sua.pct)) return veThanh("trang bị sắp hỏng");
     if ((T.tuiOn || kieu !== "tu") && !treoNghi.tui && !conCho) return veThanh("hành trang sắp đầy");
     if (T.thuocOn && !treoNghi.thuoc && pots <= T.thuoc && T.mua.some((m) => m.on)) return veThanh("sắp hết thuốc");
-    if (!camMap && T.nlOn && !treoNghi.nl && mpots <= T.nl && T.mua.some((m) => m.on)) return veThanh("sắp hết thuốc nội lực");
+    if (!camMap && p.manaRegen >= 0 && T.nlOn && !treoNghi.nl && mpots <= T.nl && T.mua.some((m) => m.on)) return veThanh("sắp hết thuốc nội lực");
     return;
   }
   if (!thanh || !TOWN_KINDS.has(w.zone.kind)) return;

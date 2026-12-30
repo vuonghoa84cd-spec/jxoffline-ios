@@ -930,6 +930,8 @@ export class World {
     // "Phục hồi sinh lực mỗi nửa giây" của đồ: hồi cả khi đứng / đánh (đứng không tự hồi chỉ là khi không có đồ — anh chốt 23/10)
     if (p.lifeRegen > 0 && p.hp < p.hpMax) p.hp = Math.min(p.hpMax, p.hp + ((p.lifeRegen * 2 * dt * (100 + (p.lifeRegenPct || 0))) / 100) * this.hoiK());
     if (p.manaRegen > 0 && p.mp < p.mpMax) p.mp = Math.min(p.mpMax, p.mp + (p.manaRegen * 2 * dt * (100 + (p.manaRegenPct || 0))) / 100);
+    // Kiếm Tông Hoa Sơn (trừ sạch nội lực gốc) hoặc bùa giảm hồi nội lực quá mức hồi (Bắc Minh Đáo Hải…)
+    else if (p.manaRegen < 0 && p.hp > 0) p.mp = Math.max(0, p.mp + p.manaRegen * 2 * dt);
     // bùa giảm hồi sinh lực quá mức hồi (Bắc Minh Đáo Hải, Túy Tiên Tá Cốt — anh 17/11): sinh lực tụt dần như bùa hút máu trên quái, không làm chết (giữ ≥ 1)
     else if (p.lifeRegen < 0 && p.buaK && p.hp > 1) p.hp = Math.max(1, p.hp + p.lifeRegen * 2 * dt);
     // "Phục hồi thể lực mỗi nửa giây" của đồ: hồi lúc không chạy (engine KNpc: m_CurrentStamina += m_CurrentStaminaGain khi m_Doing != do_run)
@@ -941,7 +943,7 @@ export class World {
     }
     if (this.quaiVC && this.heroTick(dt)) return; // quái có võ công: trúng độc mất máu; choáng thì đứng yên, bỏ chiêu đang ra (vocong.js)
     if (this.resting) {
-      if (p.hp >= p.hpMax && p.mp >= p.mpMax) { this.resting = false; if (p.sit) this.sit(false); if (this.onRested) this.onRested(); }
+      if (p.hp >= p.hpMax && (p.manaRegen < 0 || p.mp >= p.mpMax)) { this.resting = false; if (p.sit) this.sit(false); if (this.onRested) this.onRested(); }
       // tự dưỡng sức (phần tự đánh): đang cưỡi thì xuống ngựa trước như người chơi phải làm, rồi ngồi thiền
       else if (!p.sit && this.auto && !p.goal && !(p.path && p.path.length) && (!this.riding() || this.doiNgua(false))) this.sit(true); // chưa đủ 3 giây từ lần lên ngựa: chờ
     }
@@ -956,7 +958,7 @@ export class World {
       return;
     }
     if (p.sit) {
-      p.hp = Math.min(p.hpMax, p.hp + p.hpMax * 0.06 * dt * this.hoiK()); p.mp = Math.min(p.mpMax, p.mp + p.mpMax * 0.09 * dt);
+      p.hp = Math.min(p.hpMax, p.hp + p.hpMax * 0.06 * dt * this.hoiK()); if (p.manaRegen >= 0) p.mp = Math.min(p.mpMax, p.mp + p.mpMax * 0.09 * dt);
       if (p.act !== "sit") this.setAct(p, "sit");
       return;
     }
@@ -1108,6 +1110,10 @@ export class World {
     if (!d.miss && hs > 0 && p.hp > 0) p.hp = Math.min(p.hpMax, p.hp + ((dv * hs) / 100) * this.hoiK());
     if (!d.miss && hn > 0 && p.hp > 0) p.mp = Math.min(p.mpMax, p.mp + (dv * hn) / 100);
     if (!d.miss && d.doc > 0 && m.alive && !m.tkn) this.docDon(m, d.doc); // người phe kia: không gắn độc lên bản chọn mục tiêu (không ai trừ — dồn mãi)
+    if (!d.miss && this.P.vc && p.buffs && p.buffs.size && m.kind === "mob" && m.alive) {
+      const hasAutoBuff = [...p.buffs.keys()].some((bid) => { const bs = this.skDef && this.skDef(bid); return bs && bs.lv && bs.lv.autoattackskill; });
+      if (hasAutoBuff) this.trigAuto("autoattackskill", m, 0, 0, false);
+    }
     if (!d.miss && this.P.fx) { this.spawnFx(id, m); const snd = this.P.fx.sound(id); if (snd) this.P.audio.play(snd, 0.6); }
   }
   // độc của đòn thường ("Độc sát - ngoại công: +N điểm/lần" của đồ — anh 30/10 "các dòng của đồ xanh phải có tác dụng như client"): engine
@@ -1577,7 +1583,14 @@ export class World {
     // quái máu chung ở máy chủ (boss thế giới / siêu boss, nhím, quái chung, Vượt Ải / Viêm Đế, quái canh, Phong Hỏa): gửi gấp đôi máu tối đa — máy chủ (quản trị đã mở khóa an toàn)
     // bỏ hạn mức sát thương / giây, cắt theo máu còn (anh 18/11). Trước: chỉ trừ máu ở máy mình, máy chủ cắt theo giây nên boss máu chung không chết 1 đòn
     else if (this.dev.oneHit && dst.kind === "mob") { const chung = !!(dst.btg || dst.nhim || dst.vaDoi || dst.mcv); dmg = { v: Math.max(1, Math.ceil(chung ? Math.max(dst.hp || 0, dst.hpMax || 0) * 2 : dst.hp)), crit: true }; }
-    if (dmg.miss) { this.text(dst, "Né", "#cfd8dc"); return; }
+    if (dmg.miss) {
+      if (dst.kind === "hero" && this.P.vc) {
+        const keDanh = src && src.kind === "mob" ? src : this.tk && src && src.tkRef != null ? this.tkThucThe(src.tkRef) : null;
+        if (keDanh) this.trigAuto("autoreplyskill", keDanh);
+      }
+      this.text(dst, "Né", "#cfd8dc");
+      return;
+    }
     if (dmg.none) return;
     if (dst.unreachN && src === this.player) dst.unreachN = 0; // đánh trúng được: thôi tính bỏ qua dài (boMuc)
     if (dst.kind === "hero" && this.P.vc && dmg.v > 0) dmg = { ...dmg, v: this.shieldTake(dmg.v) }; // Lưỡng Nghi Chân Khí: nội lực đỡ đòn
@@ -1699,9 +1712,9 @@ export class World {
     Object.assign(p, st, this.weaponAtk(), { atkDur: atkDurOf(st) });
     this.tanThuCong(p);
     // full (lên cấp): đầy sinh lực chỉ khi đang sống (soát 16/11 — lên cấp lúc đang nằm chết thì đứng dậy tại chỗ, bảng trọng thương bấm không còn tác dụng)
-    if (full && p.hp > 0) { p.hp = p.hpMax; p.mp = p.mpMax; p.st = p.stMax; }
+    if (full && p.hp > 0) { p.hp = p.hpMax; p.mp = p.manaRegen < 0 ? 0 : p.mpMax; p.st = p.stMax; }
     else if (full) { p.st = p.stMax; }
-    else if (p.hp > 0) { p.hp = Math.max(1, Math.round(p.hpMax * kh)); p.mp = Math.round(p.mpMax * km); p.st = Math.min(p.st, p.stMax); }
+    else if (p.hp > 0) { p.hp = Math.max(1, Math.round(p.hpMax * kh)); p.mp = p.manaRegen < 0 ? 0 : Math.round(p.mpMax * km); p.st = Math.min(p.st, p.stMax); }
   }
   // chết (PK 0): mất 10 ‰ kinh nghiệm cần để lên cấp (tối đa 500.000, được âm như client), 50 ‰ ngân lượng mang theo — máy chủ trừ
   // (may-chu/do.js chet), main.js báo lên qua onDeath

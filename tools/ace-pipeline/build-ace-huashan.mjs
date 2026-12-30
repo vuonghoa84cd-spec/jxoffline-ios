@@ -396,18 +396,18 @@ function evalAttrLevels(val, maxLv) {
 const HS_META = {
   // Kiếm Tông (Ngoại công — Kiếm)
   1347: { n: "Bạch Hồng Quán Nhật", prop: "Công kích ngoại công", desc: "Chiêu thức nhập môn Kiếm Tông Hoa Sơn, đâm kiếm băng sát xuyên thấu mục tiêu phía trước." },
-  1349: { n: "Kiếm Tông Tổng Quyết", prop: "Hỗ trợ bị động", desc: "Tâm pháp căn bản Kiếm Tông Hoa Sơn, tăng sát thương vật lý, tốc độ đánh và sinh lực tối đa." },
+  1349: { n: "Kiếm Tông Tổng Quyết", prop: "Hỗ trợ bị động", desc: "Tâm pháp căn bản Kiếm Tông Hoa Sơn, tăng sát thương vật lý, tốc độ đánh và sinh lực tối đa. Trừ sạch nội lực (toàn bộ chiêu Kiếm Tông không tốn nội lực)." },
   1350: { n: "Dưỡng Ngô Kiếm Pháp", prop: "Hỗ trợ bị động", desc: "Kiếm pháp tâm quyết cấp 20 Hoa Sơn, tăng mạnh tỷ lệ chí mạng." },
   1351: { n: "Kim Nhạn Hoành Không", prop: "Công kích ngoại công", desc: "Chiêu thức cấp 30 Kiếm Tông Hoa Sơn, phóng 3 kiếm khí băng hàn xuyên thấu mục tiêu." },
   1354: { n: "Hi Di Kiếm Pháp", prop: "Hỗ trợ bị động", desc: "Kiếm pháp thượng thừa Hoa Sơn, tăng mạnh ngoại công vật lý." },
   1355: { n: "Thiên Thân Đảo Huyền", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 50 Kiếm Tông Hoa Sơn, gọi 4 đạo kiếm ảnh xoay quanh tấn công mục tiêu." },
   1358: { n: "Huyễn Nhãn Vân Yên", prop: "Hỗ trợ bị động", desc: "Trấn phái tâm pháp Hoa Sơn, tăng băng sát ngoại/nội công, sinh lực tối đa và tốc độ di chuyển." },
   1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng liên hoàn luồng 18 đạo kiếm khí tam sắc (lam – lục – ngọc) dày đặc xuyên thấu mục tiêu." },
-  1363: { n: "Thái Nhạc Tam Thanh Phong", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 90 Kiếm Tông Hoa Sơn, phóng tam tiên kiếm khí băng sát + chí mạng. Từ cấp 11 kích hoạt tầng 2 Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm: khi đánh Thái Nhạc Tam Thanh Phong hoặc bị công kích có tỉ lệ phóng 5 đạo kiếm xuyên thấu liên hoàn kèm tăng sát thương vật lý và chí mạng." },
-  1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm", prop: "Tầng 2 — Tự động phản kích", desc: "Tầng 2 Thái Nhạc Tam Thanh Phong." },
+  1363: { n: "Thái Nhạc Tam Thanh Phong", prop: "Công kích ngoại công", desc: "Chiêu thức phản kích của Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm, phóng 3 đạo kiếm khí băng sát hội tụ xuyên mục tiêu." },
+  1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm", prop: "Hỗ trợ chủ động", desc: "Tuyệt kỹ cấp 90 Kiếm Tông Hoa Sơn (bùa 10 phút). Giảm sạch nội lực; trong thời gian tác dụng khi bị công kích có tỉ lệ tự động phóng Thái Nhạc Tam Thanh Phong (3 kiếm) phản kích địch. Đánh Bạch Hồng, Kim Nhạn, Thiên Thân, Thương Tùng giúp giảm thời gian hồi." },
   1365: { n: "Tử Hà Kiếm Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tự động hộ thể hồi phục sinh lực khi nguy cấp." },
-  1368: { n: "Độc Cô Cửu Kiếm", prop: "Công kích ngoại công", desc: "Tuyệt học cấp 150 Kiếm Tông Hoa Sơn, 9 đường kiếm ý gây sát thương chí tử cực đại. Từ cấp 11 kích hoạt tầng 2 Cửu Kiếm Hợp Nhất: khi đánh Độc Cô Cửu Kiếm có tỉ lệ triệu hồi 9 kiếm hội tụ đâm xuyên tâm mục tiêu bùng nổ kiếm khí kèm tăng tốc độ đánh và chí tử." },
-  1369: { n: "Cửu Kiếm Hợp Nhất", prop: "Tầng 2 — Tự động xuất chiêu", desc: "Tầng 2 Độc Cô Cửu Kiếm." },
+  1368: { n: "Độc Cô Cửu Kiếm", prop: "Công kích ngoại công", desc: "Chiêu thức xuất chiêu của Cửu Kiếm Hợp Nhất, phóng 4–9 đạo kiếm khí hội tụ xuyên tâm mục tiêu gây sát thương chí tử cực đại." },
+  1369: { n: "Cửu Kiếm Hợp Nhất", prop: "Hỗ trợ chủ động", desc: "Tuyệt học cấp 150 Kiếm Tông Hoa Sơn (bùa 10 phút). Giảm sạch nội lực; trong thời gian tác dụng khi tấn công có tỉ lệ tự động phóng Độc Cô Cửu Kiếm (4–9 kiếm) xuyên mục tiêu. Đánh Bạch Hồng, Kim Nhạn, Thiên Thân, Thương Tùng giúp giảm thời gian hồi." },
   1370: { n: "Hạo Nhiên Chi Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tăng tỷ lệ hóa giải sát thương (đỡ đòn) khi chiến đấu." },
   // Khí Tông (Nội công — Kiếm)
   1372: { n: "Thanh Vân Tống Sảng", prop: "Công kích nội công", desc: "Chiêu thức nhập môn Khí Tông Hoa Sơn, phóng kiếm khí băng hàn nội công." },
@@ -445,7 +445,8 @@ const HS_META = {
   1420: { n: "Kiếm Pháp - Thái Nhạc Tam Thanh Phong" },
   1421: { n: "Kiếm Pháp - Độc Cô Cửu Kiếm" },
 };
-const LEARNABLE_IDS = [1347, 1349, 1372, 1374, 1350, 1375, 1351, 1376, 1354, 1378, 1355, 1379, 1358, 1360, 1380, 1363, 1382, 1365, 1370, 1368, 1384];
+const LEARNABLE_IDS = [1347, 1349, 1372, 1374, 1350, 1375, 1351, 1376, 1354, 1378, 1355, 1379, 1358, 1360, 1380, 1364, 1382, 1365, 1370, 1369, 1384];
+const KIEM_TONG_IDS = new Set([1347, 1351, 1355, 1360, 1363, 1364, 1368, 1369]);
 const ALL_HS_IDS = Object.keys(HS_META).map(Number).sort((a, b) => a - b);
 const TIERS = {
   "10": [1347, 1349, 1372, 1374],
@@ -456,9 +457,9 @@ const TIERS = {
   "60": [1358, 1360, 1380],
 };
 const BOOKS = {
-  "90": [1363, 1382],
+  "90": [1364, 1382],
   "120": [1365, 1370],
-  "150": [1368, 1384],
+  "150": [1369, 1384],
 };
 
 // ---- 5. Đọc dữ liệu nguồn từ _slistcache.pak (ưu tiên loose script/skill/huashan.lua đã chỉnh chuẩn) ----
@@ -748,17 +749,23 @@ for (const id of ALL_HS_IDS) {
     lv[attrKey] = evalAttrLevels(tbl[attrKey], evalMax);
   }
 
-  // Exact per-skill Lua fixes & balancing
+  // Exact per-skill Lua fixes & balancing (authentic Kingsoft VNG Hoa Sơn Kiếm Tông)
   if (id === 1349) {
-    // CRITICAL: strip negative mana regen (-10000 / -200) & duplicate attackspeed_yan_v
-    delete lv.manareplenish_v;
-    delete lv.manareplenish_p;
+    // Khôi phục trừ sạch nội lực gốc của Kiếm Tông Tổng Quyết (tính năng gốc); bỏ attackspeed_yan_v trùng lặp
     delete lv.attackspeed_yan_v;
+    lv.manareplenish_v = evalAttrLevels([[[1, -10000], [20, -10000]], [[1, -1], [2, -1]]], evalMax);
+    lv.manareplenish_p = evalAttrLevels([[[1, -200], [20, -200]], [[1, -1], [2, -1]]], evalMax);
     if (luaSkills.jianzong_zongjue && luaSkills.jianzong_zongjue.lifemax_yan_p) {
       lv.lifemax_yan_p = evalAttrLevels(luaSkills.jianzong_zongjue.lifemax_yan_p, evalMax);
     } else if (!lv.lifemax_yan_p) {
       lv.lifemax_yan_p = evalAttrLevels([[[1, 10], [25, 30], [36, 30]], [[1, -1], [2, -1]]], evalMax);
     }
+  }
+  const RCD_LUA = { 1347: "baihong_guanri", 1351: "jinyan_hengkong", 1355: "tianshen_daoxuan", 1360: "cangsong_yingke" };
+  if (RCD_LUA[id] && luaSkills[RCD_LUA[id]]) {
+    const rt = luaSkills[RCD_LUA[id]];
+    if (rt.reduceskillcd1) lv.reduceskillcd1 = evalAttrLevels(rt.reduceskillcd1, evalMax);
+    if (rt.reduceskillcd2) lv.reduceskillcd2 = evalAttrLevels(rt.reduceskillcd2, evalMax);
   }
   if (id === 1358 && luaSkills.huanyan_yunyan && luaSkills.huanyan_yunyan.addcolddamage_v) {
     // Bổ sung addcolddamage_v cho Kiếm Tông ngoại công (có trong loose huashan.lua)
@@ -773,59 +780,43 @@ for (const id of ALL_HS_IDS) {
     lv.seriesdamage_p = evalAttrLevels([[[1, 10], [20, 35], [26, 45]]], evalMax);
   }
   if (id === 1363) {
-    lv.skill_cost_v = evalAttrLevels([[[1, 30], [20, 55], [26, 62]]], evalMax);
-    lv.skill_eventskilllevel = Array.from({ length: evalMax }, (_, i) => [i + 1, 0, 0]);
-    lv.skill_startevent = Array.from({ length: evalMax }, (_, i) => [i + 1 >= 11 ? 1 : 0, 0, 1364]);
-    lv.skill_showevent = Array.from({ length: evalMax }, (_, i) => [i + 1 >= 11 ? 1 : 0, 0, 0]);
+    // Chiêu phóng tự động của bùa 1364 — giữ nguyên sát thương gốc duoming_lianhuan, không tốn nội lực, không gắn event tầng 2
+    delete lv.skill_cost_v;
+    delete lv.skill_startevent;
+    delete lv.skill_showevent;
+    delete lv.skill_eventskilllevel;
   }
   if (id === 1364) {
-    delete lv.manareplenish_v;
-    delete lv.manareplenish_p;
+    // Bùa chủ động 9x gốc (duoming_start): 10 phút, trừ sạch nội lực, khi bị công kích có tỉ lệ 1%->3% phóng 1363 (hồi gốc 15s, giảm bởi reduceskillcd)
     delete lv.skill_cost_v;
-    delete lv.skill_showevent;
     delete lv.skill_startevent;
-    delete lv.skill_eventskilllevel;
-    lv.physicsenhance_p = evalAttrLevels([[[1, 40], [15, 160], [20, 420], [26, 580], [32, 620]]], evalMax);
-    lv.colddamage_v = evalAttrLevels([[[1, 15], [20, 55], [26, 80], [32, 100]], [[1, 0], [2, 0]], [[1, 15], [20, 55], [26, 80], [32, 100]]], evalMax);
-    lv.seriesdamage_p = evalAttrLevels([[[1, 10], [20, 50], [26, 60]]], evalMax);
-    lv.deadlystrike_p = evalAttrLevels([[[1, 5], [20, 15], [26, 20]]], evalMax);
-    const mkProc1364 = Array.from({ length: evalMax }, (_, idx) => {
-      const L = idx + 1;
-      const cd = L >= 26 ? 45 : 54;
-      const rate = Math.min(40, L <= 20 ? 10 + L : 30 + Math.floor(((L - 20) * 5) / 6));
-      return [1364 * 256 + L, -1, cd * 256 + rate];
-    });
-    lv.autoattackskill = mkProc1364;
-    lv.autoreplyskill = mkProc1364;
-    lv.addphysicsdamage_p = evalAttrLevels([[[1, 15], [20, 55], [26, 70]], [[1, 180], [26, 180]]], evalMax);
-    lv.deadlystrikeenhance_p = evalAttrLevels([[[1, 5], [20, 15], [26, 20]], [[1, 180], [26, 180]]], evalMax);
+    lv.autoreplyskill = evalAttrLevels([[[1, 1363 * 256 + 1], [20, 1363 * 256 + 20], [21, 1363 * 256 + 21]], [[1, 10 * 60 * 18], [20, 10 * 60 * 18]], [[1, 15 * 18 * 256 + 1], [20, 15 * 18 * 256 + 3], [31, 15 * 18 * 256 + 3], [32, 15 * 18 * 256 + 3]]], evalMax);
+    lv.manareplenish_v = evalAttrLevels([[[1, -10000], [20, -10000]], [[1, 10 * 60 * 18], [2, 10 * 60 * 18]]], evalMax);
+    lv.manareplenish_p = evalAttrLevels([[[1, -200], [20, -200]], [[1, 10 * 60 * 18], [2, 10 * 60 * 18]]], evalMax);
+    lv.skill_eventskilllevel = Array.from({ length: evalMax }, (_, i) => [i + 1, 0, 0]);
+    lv.skill_showevent = Array.from({ length: evalMax }, () => [1, 0, 0]);
+    if (luaSkills.duoming_lianhuan && luaSkills.duoming_lianhuan.addskilldamage1) {
+      lv.addskilldamage1 = evalAttrLevels(luaSkills.duoming_lianhuan.addskilldamage1, evalMax);
+    }
   }
   if (id === 1368) {
-    lv.skill_cost_v = evalAttrLevels([[[1, 40], [20, 65], [26, 78]]], evalMax);
-    lv.skill_eventskilllevel = Array.from({ length: evalMax }, (_, i) => [i + 1, 0, 0]);
-    lv.skill_startevent = Array.from({ length: evalMax }, (_, i) => [i + 1 >= 11 ? 1 : 0, 0, 1369]);
-    lv.skill_showevent = Array.from({ length: evalMax }, (_, i) => [i + 1 >= 11 ? 1 : 0, 0, 0]);
+    // Chiêu phóng tự động của bùa 1369 — giữ nguyên sát thương gốc jiujian_heyi (4->9 kiếm), không tốn nội lực, không gắn event tầng 2
+    delete lv.skill_cost_v;
+    delete lv.skill_startevent;
+    delete lv.skill_showevent;
+    delete lv.skill_eventskilllevel;
   }
   if (id === 1369) {
-    delete lv.manareplenish_v;
-    delete lv.manareplenish_p;
+    // Bùa chủ động 15x gốc (jiujian_start): 10 phút, trừ sạch nội lực, khi tấn công có tỉ lệ 1%->5% phóng 1368 (hồi gốc 15s, giảm bởi reduceskillcd)
     delete lv.skill_cost_v;
-    delete lv.skill_showevent;
     delete lv.skill_startevent;
-    delete lv.skill_eventskilllevel;
-    lv.physicsenhance_p = evalAttrLevels([[[1, 20], [15, 90], [20, 140], [26, 260], [32, 320]]], evalMax);
-    lv.colddamage_v = evalAttrLevels([[[1, 20], [20, 95], [26, 170], [32, 210]], [[1, 0], [2, 0]], [[1, 20], [20, 95], [26, 170], [32, 210]]], evalMax);
-    lv.seriesdamage_p = evalAttrLevels([[[1, 15], [20, 70], [26, 85]]], evalMax);
-    lv.deadlystrike_p = evalAttrLevels([[[1, 12], [20, 45], [26, 60], [32, 70]]], evalMax);
-    lv.autoattackskill = Array.from({ length: evalMax }, (_, idx) => {
-      const L = idx + 1;
-      const cd = L >= 26 ? 45 : 54;
-      const rate = Math.min(40, L <= 20 ? 10 + L : 30 + Math.floor(((L - 20) * 5) / 6));
-      return [1369 * 256 + L, -1, cd * 256 + rate];
-    });
-    lv.attackspeed_v = evalAttrLevels([[[1, 6], [20, 22], [26, 28]], [[1, 180], [26, 180]]], evalMax);
-    lv.fatallystrike_p = evalAttrLevels([[[1, 5], [20, 18], [26, 24]], [[1, 180], [26, 180]]], evalMax);
+    lv.autoattackskill = evalAttrLevels([[[1, 1368 * 256 + 1], [20, 1368 * 256 + 20], [21, 1368 * 256 + 21]], [[1, 10 * 60 * 18], [20, 10 * 60 * 18]], [[1, 15 * 18 * 256 + 1], [20, 15 * 18 * 256 + 5], [31, 15 * 18 * 256 + 5], [32, 15 * 18 * 256 + 5]]], evalMax);
+    lv.manareplenish_v = evalAttrLevels([[[1, -10000], [20, -10000]], [[1, 10 * 60 * 18], [2, 10 * 60 * 18]]], evalMax);
+    lv.manareplenish_p = evalAttrLevels([[[1, -200], [20, -200]], [[1, 10 * 60 * 18], [2, 10 * 60 * 18]]], evalMax);
+    lv.skill_eventskilllevel = Array.from({ length: evalMax }, (_, i) => [i + 1, 0, 0]);
+    lv.skill_showevent = Array.from({ length: evalMax }, () => [1, 0, 0]);
   }
+  if (KIEM_TONG_IDS.has(id)) delete lv.skill_cost_v;
   if (id === 1370) {
     lv.addblockrate = evalAttrLevels([[[1, 6], [20, 30], [26, 36]], [[1, -1], [26, -1]], [[1, 0], [26, 0]]], evalMax);
   }
@@ -865,8 +856,8 @@ for (const id of ALL_HS_IDS) {
       if (lxSer && !lv.seriesdamage_p) lv.seriesdamage_p = lxSer;
     }
   }
-  // Ensure Kiếm Tông 1347/1351/1355/1360 have skill_cost_v if missing (moderate mana cost)
-  if (LEARNABLE_IDS.includes(id) && style === 0 && !lv.skill_cost_v) {
+  // Only add fallback skill_cost_v for Khí Tông active skills (Kiếm Tông skills cost 0 MP)
+  if (LEARNABLE_IDS.includes(id) && style === 0 && !KIEM_TONG_IDS.has(id) && !lv.skill_cost_v) {
     const baseMana = req >= 150 ? 45 : req >= 90 ? 35 : req >= 60 ? 25 : req >= 30 ? 18 : 12;
     lv.skill_cost_v = evalAttrLevels([[[1, baseMana], [20, baseMana + 25]]], evalMax);
   }
@@ -895,18 +886,18 @@ for (const id of ALL_HS_IDS) {
   if (id === 1360) { startId = 1361; form = 0; numMis = 6; p1 = 8;  p2 = 0; gen = 4; genData = 15; wait = 0; evDelay = 2; childId = 415; }
   if (id === 1361) { startId = 1362; form = 0; numMis = 6; p1 = 5;  p2 = 0; gen = 4; genData = 15; wait = 0; evDelay = 2; childId = 416; }
   if (id === 1362) { startId = 0;    form = 0; numMis = 6; p1 = 10; p2 = 0; gen = 4; genData = 15; wait = 0; childId = 417; }
-  if (id === 1363) { startId = 1364; p1 = 8; p2 = 0; gen = 0; genData = 0; }
-  if (id === 1364) { style = 0; startId = 0; childId = 430; form = 2; numMis = 5; p1 = 10; p2 = 0; gen = 2; genData = 2; lr = 0; radius = 480; phys = 1; }
+  if (id === 1363) { startId = 0; p1 = 8; p2 = 0; gen = 0; genData = 0; childId = 418; form = 2; numMis = 3; phys = 1; radius = 480; }
+  if (id === 1364) { style = 2; lr = 2; req = 90; eqt = -2; childId = 0; startId = 1420; form = 7; numMis = 0; gen = 0; genData = 0; }
   if (id === 1366) { childId = 0; startId = 0; }
-  if (id === 1368) { startId = 1369; childId = 432; form = 3; numMis = 9; p1 = 0; p2 = 0; gen = 0; genData = 0; }
-  if (id === 1369) { style = 0; startId = 0; childId = 431; form = 3; numMis = 9; p1 = 1; p2 = 110; gen = 0; genData = 0; lr = 0; radius = 480; phys = 1; }
+  if (id === 1368) { startId = 0; childId = 432; form = 3; numMis = 9; p1 = 0; p2 = 0; gen = 0; genData = 0; phys = 1; radius = 480; }
+  if (id === 1369) { style = 2; lr = 2; req = 150; eqt = -2; childId = 0; startId = 1421; form = 7; numMis = 0; gen = 0; genData = 0; }
   if (id === 1370) { lr = 3; }
   if (id === 1376) { startId = 0; vanId = 1412; form = 6; numMis = 1; childId = 421; }
   if (id === 1380) { startId = 0; vanId = 1413; form = 6; numMis = 1; childId = 423; tpc = 18; }
   if (id === 1384) { startId = 0; vanId = 1413; form = 6; numMis = 1; childId = 425; tpc = 18; }
   if ([1411, 1412, 1413].includes(id)) { form = 6; numMis = 1; }
 
-  const isSelfBuff = [1366].includes(id);
+  const isSelfBuff = [1364, 1366, 1369].includes(id);
   const tgt = {
     only: num("TargetOnly", 0),
     enemy: isSelfBuff ? 0 : (style === 0 ? 1 : num("TargetEnemy", 0)),
@@ -952,9 +943,9 @@ for (const id of ALL_HS_IDS) {
     tipData.desc[id] = meta.desc || "";
   }
 
-  // Compile vocong entry + missile + sprite
+  // Compile vocong entry + missile + sprite (do NOT put dummy 1420/1421 into vc.sk[1364/1369].ev.start; keep only in skills.json sub.start for tooltip)
   const ev = {};
-  if (startId && HS_META[startId]) ev.start = startId;
+  if (startId && HS_META[startId] && startId !== 1420 && startId !== 1421) ev.start = startId;
   if (flyId && HS_META[flyId]) ev.fly = flyId;
   if (colId && HS_META[colId]) ev.collide = colId;
   if (vanId && HS_META[vanId]) ev.vanish = vanId;
@@ -1017,8 +1008,10 @@ for (const id of ALL_HS_IDS) {
   skCount++;
 }
 
-// Ensure tip.learn includes exactly the 21 learnable Hoa Sơn skills (remove 1364/1369 duplicates)
-tipData.learn = Array.from(new Set([...(tipData.learn || []).map(Number).filter((x) => x !== 1364 && x !== 1369), ...LEARNABLE_IDS]));
+// Ensure tip.learn includes exactly the 21 learnable Hoa Sơn skills (remove 1363/1368 sub-skills, keep 1364/1369 buffs)
+tipData.learn = Array.from(new Set([...(tipData.learn || []).map(Number).filter((x) => x !== 1363 && x !== 1368), ...LEARNABLE_IDS]));
+iconData.skills["1363"] = "skill/hs_1364.png";
+iconData.skills["1368"] = "skill/hs_1369.png";
 tipData.magic = tipData.magic || {};
 tipData.magic.autorescueskill = "Khi sinh lực dưới 25%, có <color=orange>#d9-%<color> tỉ lệ tự động thi triển <color=water>#l4-<color> cấp <color=orange>#d7-";
 tipData.magic.autoattackskill = "Khi xuất chiêu tấn công, có <color=orange>#d9-%<color> tỉ lệ tự động thi triển <color=water>#l4-<color> cấp <color=orange>#d7-";
@@ -1045,30 +1038,30 @@ else skData.factions.push(hsFac);
 const curve90 = lknData.ky["328"] || lknData.ky["318"] || Object.values(lknData.ky)[0];
 const curve120 = lknData.ky["712"] || curve90.map((v) => Math.round(v * 2));
 const curve150 = lknData.ky["1061"] || curve90.map((v) => Math.round(v * 1.6));
-lknData.ky["1363"] = [...curve90];
-delete lknData.ky["1364"];
+lknData.ky["1364"] = [...curve90];
+delete lknData.ky["1363"];
 lknData.ky["1382"] = [...curve90];
 lknData.ky["1365"] = [...curve120];
 lknData.ky["1370"] = [...curve120];
-lknData.ky["1368"] = [...curve150];
-delete lknData.ky["1369"];
+lknData.ky["1369"] = [...curve150];
+delete lknData.ky["1368"];
 lknData.ky["1384"] = [...curve150];
 lknData.ten = lknData.ten || {};
-lknData.ten["1363"] = "Thái Nhạc Tam Thanh Phong";
-delete lknData.ten["1364"];
+lknData.ten["1364"] = "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm";
+delete lknData.ten["1363"];
 lknData.ten["1382"] = "Phách Thạch Phá Ngọc";
 lknData.ten["1365"] = "Tử Hà Kiếm Khí";
 lknData.ten["1370"] = "Hạo Nhiên Chi Khí";
-lknData.ten["1368"] = "Độc Cô Cửu Kiếm";
-delete lknData.ten["1369"];
+lknData.ten["1369"] = "Cửu Kiếm Hợp Nhất";
+delete lknData.ten["1368"];
 lknData.ten["1384"] = "Thần Quang Toàn Nhiễu";
 
-// ---- 9. Kỳ Trân Các: thêm sách 90x / 120x / 150x Hoa Sơn (gỡ bản trùng 1364/1369) ----
+// ---- 9. Kỳ Trân Các: thêm sách 90x / 120x / 150x Hoa Sơn (gỡ bản trùng 1363/1368) ----
 const hsBooks = [
-  ["ms:hs90k", { n: "Hoa Sơn Kiếm Tông Mật Tịch (90)", intro: "Bí kíp Kiếm Tông Hoa Sơn, lĩnh hội tuyệt kỹ <Thái Nhạc Tam Thanh Phong>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1363, lv: 1, phai: 10, cap: 80 } }, 25],
+  ["ms:hs90k", { n: "Hoa Sơn Kiếm Tông Mật Tịch (90)", intro: "Bí kíp Kiếm Tông Hoa Sơn, lĩnh hội tuyệt kỹ <Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1364, lv: 1, phai: 10, cap: 80 } }, 25],
   ["ms:hs90q", { n: "Hoa Sơn Khí Tông Mật Tịch (90)", intro: "Bí kíp Khí Tông Hoa Sơn, lĩnh hội tuyệt kỹ <Phách Thạch Phá Ngọc>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1382, lv: 1, phai: 10, cap: 80 } }, 25],
   ["ms:hs120b", { n: "Hạo Nhiên Chi Khí Mật Tịch (120)", intro: "Tâm pháp 120 Hoa Sơn, lĩnh hội <Hạo Nhiên Chi Khí>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1370, lv: 1, phai: 10, cap: 120 } }, 35],
-  ["ms:hs150k", { n: "Độc Cô Cửu Kiếm Mật Tịch (150)", intro: "Tuyệt học 150 Kiếm Tông Hoa Sơn, lĩnh hội <Độc Cô Cửu Kiếm>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1368, lv: 1, phai: 10, cap: 150 } }, 50],
+  ["ms:hs150k", { n: "Cửu Kiếm Hợp Nhất Mật Tịch (150)", intro: "Tuyệt học 150 Kiếm Tông Hoa Sơn, lĩnh hội <Cửu Kiếm Hợp Nhất>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1369, lv: 1, phai: 10, cap: 150 } }, 50],
   ["ms:hs150q", { n: "Thần Quang Toàn Nhiễu Mật Tịch (150)", intro: "Tuyệt học 150 Khí Tông Hoa Sơn, lĩnh hội <Thần Quang Toàn Nhiễu>.", ic: "item/questkey/obj_item_lection.png", c: [1, 1], o: 341, ktc: 1, dung: { loai: "sach", chieu: 1384, lv: 1, phai: 10, cap: 150 } }, 50],
 ];
 const biKipTab = ktcData.the && ktcData.the.find((t) => /bí kíp/i.test(t.n || ""));

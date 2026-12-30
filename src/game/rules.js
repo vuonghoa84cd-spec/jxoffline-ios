@@ -77,6 +77,15 @@ export function datLuyen(db, factions) {
 // Đại Thành Bí Kíp) của chiêu KHÔNG luyện trong hero.skills { mã: cấp } (29/10 — trước tính cả chiêu sách: điểm đã cộng vào chiêu luyện nay trả
 // lại). Tiềm năng: + hero.tiemNangThem (Tẩy Tủy Kinh)
 export function fixPoints(hero) {
+  if (hero && +hero.fac === 10) {
+    for (const [oldId, newId] of [[1363, 1364], [1368, 1369]]) {
+      if (Array.isArray(hero.books) && hero.books.includes(oldId)) hero.books = [...new Set(hero.books.map((x) => (+x === oldId ? newId : x)))];
+      if (hero.skills && hero.skills[oldId] != null) { hero.skills[newId] = Math.max(hero.skills[newId] | 0, hero.skills[oldId] | 0); delete hero.skills[oldId]; }
+      if (hero.skMin && hero.skMin[oldId] != null) { hero.skMin[newId] = Math.max(hero.skMin[newId] | 0, hero.skMin[oldId] | 0); delete hero.skMin[oldId]; }
+      if (hero.luyen && hero.luyen[oldId] != null) { hero.luyen[newId] = Math.max(hero.luyen[newId] || 0, hero.luyen[oldId] || 0); delete hero.luyen[oldId]; }
+      if (hero.oChieu && +hero.oChieu.trai === oldId) hero.oChieu.trai = (hero.skills && (hero.skills[1360] | 0) > 0) ? 1360 : 1347;
+    }
+  }
   hero.attr = hero.attr || { str: 0, dex: 0, vit: 0, eng: 0 };
   const used = hero.attr.str + hero.attr.dex + hero.attr.vit + hero.attr.eng, total = PTS_PER_LEVEL * ((hero.lvl || 1) - 1) + (hero.tiemNangThem | 0);
   if (hero.pts == null || used + hero.pts !== total) hero.pts = Math.max(0, total - used);
