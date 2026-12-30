@@ -356,6 +356,9 @@ function dangNhap(req, res, b) {
 }
 
 function taoNv(res, tk, o, b, trang) {
+  if (!Array.isArray(tk.nv)) tk.nv = [];
+  if (o < 0 || o > Math.max(tk.nv.length, 3)) return loi(res, 400, "Ô nhân vật không hợp lệ");
+  while (tk.nv.length <= o) tk.nv.push(null);
   if (tk.nv[o]) return loi(res, 409, "Ô này đã có nhân vật");
   const h = b.hero; if (!h || typeof h !== "object" || Array.isArray(h)) return loi(res, 400, "Thiếu nhân vật");
   const name = tenNv(h.name); if (!name) return loi(res, 400, "Tên nhân vật 2–14 ký tự, không dùng < > & \" ' ` \\ hay ký tự ẩn / ký tự điều khiển");
@@ -659,7 +662,9 @@ function xoaNv(res, tk, o) {
   // bang hội (anh 14/11 — THIET-KE-BANG-HOI.md 1.5): bang chủ phải chuyển vị trước (chặn xóa); thành viên khác rời bang, bỏ đơn / lời mời / thời gian chờ của ô này
   const bhLoi = BH.xoaNv(tk.ten, o, tk.nv[o].name); if (bhLoi) return loi(res, 409, bhLoi);
   NK.ghi("nv", tk.ten, tk.nv[o].name, `Xóa nhân vật cấp ${tk.nv[o].lvl || 1}`);
-  D.catXoa(tk, o); tk.nv[o] = null; D.ghiTk(tk); CHO.xoa(tk.ten, o); // sạp chợ trời của nhân vật: bỏ (món nằm trong bản đã xóa — da-xoa/)
+  D.catXoa(tk, o); tk.nv[o] = null;
+  while (tk.nv.length > 3 && tk.nv[tk.nv.length - 1] == null) tk.nv.pop();
+  D.ghiTk(tk); CHO.xoa(tk.ten, o); // sạp chợ trời của nhân vật: bỏ (món nằm trong bản đã xóa — da-xoa/)
   guiJson(res, 200, { ok: 1 });
 }
 
@@ -1140,7 +1145,7 @@ async function xuLyApi(req, res, p) {
       if (o < 0 || o >= D.SLOT_N) return loi(res, 400, "Ô nhân vật không hợp lệ");
       return luuNv(res, tk, o, body);
     }
-    const nv = /^\/api\/nv\/(\d)$/.exec(p);
+    const nv = /^\/api\/nv\/(\d+)$/.exec(p);
     if (nv && +nv[1] < D.SLOT_N) {
       const o = +nv[1];
       if (m === "POST") return taoNv(res, tk, o, body, trang);

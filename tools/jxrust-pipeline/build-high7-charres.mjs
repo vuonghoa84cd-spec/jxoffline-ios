@@ -172,35 +172,50 @@ function ensureCharSpr(sub, rawName) {
 }
 
 // ---- 4. Load real 14-action weapon assoc tables from JXRUST ----
-const loadAssoc = (gbPath, wantIds) => {
+// JXRUST looks.rs: rawId from gold/platina/weapon tables is 1-based into npcres rows (rows[rawId - 1]).
+const actIndexOf = (name) => {
+  const n = String(name || "").trim();
+  const alias = n === "JumpFly" ? "JunpFly" : n;
+  const i = ALL_ACTS.indexOf(n);
+  if (i >= 0) return i;
+  return ALL_ACTS.indexOf(alias);
+};
+const loadAssoc = (gbPath, wantIds, fallbackIdx) => {
   const buf = cli.readByGb(gbPath);
-  if (!buf) return {};
+  if (!buf) {
+    console.warn("WARN: missing assoc table in client-1.goi:", gbPath);
+    return {};
+  }
   const rows = lib.parseTsvBuf(buf, "latin1");
   const hdr = rows[0].map((h) => h.trim());
   const logCols = LOGICAL.map((l) => hdr.indexOf(l));
   const out = {};
   for (const rawId of wantIds) {
-    const row = rows[rawId + 1];
+    const row = rows[rawId - 1];
     if (!row) continue;
     const vec = logCols.map((ci) => {
-      if (ci < 0 || !row[ci]) return -1;
-      return ALL_ACTS.indexOf(row[ci].trim());
+      const aName = ci >= 0 ? row[ci] : "";
+      const idx = actIndexOf(aName);
+      return idx >= 0 ? idx : fallbackIdx;
     });
-    if (vec.some((v) => v >= 0)) out[String(RES_ID_OFFSET + rawId)] = vec;
+    out[String(RES_ID_OFFSET + rawId)] = vec;
   }
   return out;
 };
 
 const assocByXh = {
   m: {
-    walk: loadAssoc("\\Settings\\npcres\\男主角动作关联表.txt", need.m.weapon),
-    ride: loadAssoc("\\Settings\\npcres\\男主角骑马动作关联表.txt", need.m.weapon),
+    walk: loadAssoc("\\Settings\\npcres\\男主角未骑马关联表.txt", need.m.weapon, 5),
+    ride: loadAssoc("\\Settings\\npcres\\男主角骑马关联表.txt", need.m.weapon, 65),
   },
   f: {
-    walk: loadAssoc("\\Settings\\npcres\\女主角动作关联表.txt", need.f.weapon),
-    ride: loadAssoc("\\Settings\\npcres\\女主角骑马动作关联表.txt", need.f.weapon),
+    walk: loadAssoc("\\Settings\\npcres\\女主角未骑马关联表.txt", need.f.weapon, 5),
+    ride: loadAssoc("\\Settings\\npcres\\女主角骑马关联表.txt", need.f.weapon, 65),
   },
 };
+console.log(
+  `Real assocByXh populated: m.walk=${Object.keys(assocByXh.m.walk).length} m.ride=${Object.keys(assocByXh.m.ride).length} f.walk=${Object.keys(assocByXh.f.walk).length} f.ride=${Object.keys(assocByXh.f.ride).length}`
+);
 
 // Fallback wAssoc (classic weapon id matching silhouette & animations)
 const W_ASSOC_MELEE = { 0: 2, 1: 5, 2: 11, 3: 8, 4: 17, 5: 14, 6: 1 };
@@ -218,7 +233,9 @@ for (const tblDef of TABLES) {
   const rawBuf = cli.readByGb(tblDef.gb);
   if (!rawBuf) continue;
   const rows = lib.parseTsvBuf(rawBuf, "latin1");
-  lib.applyTsvPatches(rows, new RegExp(tblDef.gb.split("\\").pop().replace(".", "\\.") + "$", "i"), NPC_PATCHES);
+  if (tblDef.sex === "m" && tblDef.part === "head") {
+    lib.applyTsvPatches(rows, /Í·²¿\.txt$/i, ["5-dau-nam.tsv"]);
+  }
   const hdr = rows[0].map((h) => h.trim());
   const actCols = ALL_ACTS.map((a, i) => {
     const idx = hdr.indexOf(a);
@@ -229,7 +246,7 @@ for (const tblDef of TABLES) {
   let populated = 0;
 
   for (const rawId of ids) {
-    const row = rows[rawId + 1];
+    const row = rows[rawId - 1];
     if (!row) continue;
     const arr = new Array(ALL_ACTS.length).fill(0);
     let hasAny = false;

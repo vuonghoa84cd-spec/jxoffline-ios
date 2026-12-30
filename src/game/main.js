@@ -157,7 +157,7 @@ async function taiKhoThat() {
     msg("Đang tải kho hình…");
     const [jx, npc, maps, mons, chr, skills, audio, ui, hud, win, mobstats, fx, revive, maplist, full, npcDlg, skIcons, mapNpcs, skillTip, pack, , roi, vc, vatBanDo, trangThai, npcThem, pldData, satData, vaData, ttData, lkData, tinData, bcData, btgData, phData] = await Promise.all([
       JxChar.load("assets/web/jxchar/"), NpcPack.load("assets/web/npc/"), j("assets/web/map/map.json?v=1215"),
-      j("assets/data/monsters.json?v=1027"), j("assets/data/char.json"), j("assets/web/skill/skills.json?v=3301"), GameAudio.load(), j("assets/ui/ui.json"), Hud.load(), UiWins.load(),
+      j("assets/data/monsters.json?v=1027"), j("assets/data/char.json"), j("assets/web/skill/skills.json?v=3401"), GameAudio.load(), j("assets/ui/ui.json"), Hud.load(), UiWins.load(),
       j("assets/data/mobstats.json?v=1027"), // chỉ số quái theo cấp — chạy script cấp quái của client (tools/build-mob-stats.mjs)
       FxPack.load(), // hiệu ứng trúng đòn (tools/build-fx-pack.mjs)
       j("assets/data/revive.json"), // điểm hồi sinh của client (tools/build-revive.mjs)
@@ -173,7 +173,7 @@ async function taiKhoThat() {
       VoCongPack.load().catch(() => null), // võ công trong trận (cong-cu/dung-vo-cong.mjs) — chưa dựng thì chỉ đòn thường
       j("assets/data/vat-ban-do.json").catch(() => null), // vật đặt trên bản đồ thành: rương chứa đồ (cong-cu/dung-vat-ban-do.js)
       j("assets/ui/trang-thai.json").catch(() => null), // hàng biểu tượng trạng thái như client (cong-cu/dung-trang-thai.mjs)
-      j("assets/data/npc-them.json?v=3301").catch(() => null), // NPC game thêm: Mã phu, Tiền trang Ba Lăng (anh 27/10)
+      j("assets/data/npc-them.json?v=3401").catch(() => null), // NPC game thêm: Mã phu, Tiền trang Ba Lăng (anh 27/10)
       j("assets/data/phong-lang-do.json").catch(() => null), // Phong Lăng Độ: chỗ Xa phu thả, cập bờ Bắc, trên thuyền (cong-cu/dung-phong-lang-do.mjs)
       j("assets/data/sat-thu.json").catch(() => null), // Boss Sát thủ: 160 boss — bãi, chỗ đứng, mẫu quái (cong-cu/dung-sat-thu.mjs)
       j("assets/data/vuot-ai.json").catch(() => null), // Vượt Ải: 28 đám quái mỗi bậc, đội hình, chỗ vào / về (cong-cu/dung-vuot-ai.mjs)
@@ -426,11 +426,19 @@ function selectScreen() {
   $("#lg-pass").value = "";
   if ($("#rg-pass")) $("#rg-pass").value = "";
   if ($("#rg-pass2")) $("#rg-pass2").value = "";
-  CS.slots = [...Array(SLOT_N).keys()].map(loadSlot);
+  const raw = (Net.me && Array.isArray(Net.me.nv)) ? Net.me.nv : [];
+  let lastUsed = -1;
+  for (let i = 0; i < raw.length; i++) if (raw[i]) lastUsed = i;
+  // Luôn hiện tối thiểu 3 ô và luôn giữ sẵn 1 ô trống "+ Tạo nhân vật mới" (không giới hạn số nhân vật mỗi tài khoản)
+  const hasEmpty = raw.slice(0, Math.max(3, lastUsed + 1)).some((x) => !x);
+  const count = Math.max(3, lastUsed + (hasEmpty ? 1 : 2));
+  CS.slots = [...Array(count).keys()].map(loadSlot);
   CS.del = -1;
   let ptr = -1; try { ptr = +localStorage.getItem(SLOT_PTR); } catch {}
   CS.sel = Number.isInteger(ptr) && CS.slots[ptr] ? ptr : Math.max(0, CS.slots.findIndex(Boolean));
-  $("#cs-row").innerHTML = CS.slots.map((h, i) => {
+  const rowEl = $("#cs-row");
+  rowEl.classList.toggle("many", CS.slots.length > 3);
+  rowEl.innerHTML = CS.slots.map((h, i) => {
     const f = h && facOf(h);
     if (!h || !f) return `<div class="cs-slot empty" data-i="${i}"><div class="cs-head"><div class="nm" style="color:#c5b89a">Vị Trí Trống</div><div class="lv">Tạo nhân vật mới</div></div><div class="cs-body"><div class="plus">+</div><div class="ped"></div></div></div>`;
     const sp = P.ui.focus[f.series + (h.sex === "f" ? "f" : "m")];
@@ -452,6 +460,13 @@ function selectScreen() {
 function csPanel() {
   tenMay(Net.me && Net.me.sv);
   $$("#cs-row .cs-slot").forEach((el) => el.classList.toggle("on", +el.dataset.i === CS.sel));
+  const actEl = $("#cs-row .cs-slot.on");
+  if (actEl && CS.slots.length > 3) actEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  const subEl = document.querySelector("#s-select .cs-sub");
+  if (subEl) {
+    const nChar = CS.slots.filter(Boolean).length;
+    subEl.textContent = CS.slots.length > 3 ? `Hùng Bá Thiên Hạ · Sơn Hà Xã Tắc (${nChar} nhân vật · vuốt ngang để xem thêm)` : "Hùng Bá Thiên Hạ · Sơn Hà Xã Tắc";
+  }
   const h = CS.slots[CS.sel], f = h && facOf(h), del = CS.del === CS.sel;
   const sv = h && SERVERS.find((x) => x.id === h.server);
   const info = h && f
@@ -505,7 +520,7 @@ function csEnter() {
 addEventListener("keydown", (e) => {
   if (!$("#s-select").classList.contains("on")) return;
   if ((KAT && KAT.dangHoi()) || (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return; // đang hỏi mật khẩu cấp 2 / đang gõ ô chữ
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { CS.sel = (CS.sel + (e.key === "ArrowLeft" ? SLOT_N - 1 : 1)) % SLOT_N; CS.del = -1; csPanel(); }
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const len = Math.max(1, CS.slots.length); CS.sel = (CS.sel + (e.key === "ArrowLeft" ? len - 1 : 1)) % len; CS.del = -1; csPanel(); }
   else if (e.key === "Enter") csEnter();
 });
 

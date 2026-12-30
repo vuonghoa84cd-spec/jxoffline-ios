@@ -97,8 +97,8 @@ export const Net = {
   async login(ten, mk) { if (kyChuan() % 9973 !== 6683) { voKy("đăng nhập mạng"); throw new Error("Bản game đã bị sửa trái phép"); } this.me = await this.call("POST", "dang-nhap", { ten, mk }); return this.me; }, // ấn ký (an-ky.js)
   async register(ten, mk) { if (kyChuan() % 9973 !== 6683) { voKy("đăng ký mạng"); throw new Error("Bản game đã bị sửa trái phép"); } this.me = await this.call("POST", "dang-ky", { ten, mk }); return this.me; },
   async logout() { await this.flush(); try { await this.call("POST", "dang-xuat"); } catch {} this.me = null; },
-  async create(o, hero) { const j = await this.call("POST", "nv/" + o, { hero }); this.me.nv[o] = j.hero; return j.hero; },
-  async remove(o) { await this.call("DELETE", "nv/" + o); this.me.nv[o] = null; this._dirty.delete(o); },
+  async create(o, hero) { const j = await this.call("POST", "nv/" + o, { hero }); while (this.me.nv.length <= o) this.me.nv.push(null); this.me.nv[o] = j.hero; return j.hero; },
+  async remove(o) { await this.call("DELETE", "nv/" + o); this.me.nv[o] = null; while (this.me.nv.length > 3 && this.me.nv[this.me.nv.length - 1] == null) this.me.nv.pop(); this._dirty.delete(o); },
 
   async pulse(o, s, extra) {
     const t0 = performance.now(), j = await this.call("POST", "nhip", { o, s, tin: this.tinId, gh: this.ghId || 0, bhcc: this.bhcc || 0, ...extra });

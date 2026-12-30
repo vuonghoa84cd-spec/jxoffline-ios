@@ -88,6 +88,8 @@ html, body, button, input, select { font-family: var(--font); }
 .csel h1 { margin: 2px 0 0; font-size: clamp(24px, 4vw, 36px); letter-spacing: 4px; color: #ffe090; text-shadow: 0 0 15px #c8902a, 0 2px 4px #000; font-weight: bold; text-transform: uppercase; }
 .csel .cs-sub { font-size: 13px; color: #dac48c; letter-spacing: 1.5px; margin-top: 2px; }
 .csel .cs-row { display: flex; gap: clamp(16px, 4vw, 56px); justify-content: center; align-items: flex-end; width: 100%; max-width: 960px; flex: 1; min-height: 0; padding-top: 10px; }
+.csel .cs-row.many { justify-content: flex-start; overflow-x: auto; overflow-y: visible; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; gap: 20px; padding: 14px 20px 10px; max-width: 100%; }
+.csel .cs-row.many .cs-slot { flex: 0 0 210px; max-width: 210px; scroll-snap-align: center; }
 .csel .cs-slot { flex: 1; max-width: 270px; display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative; padding: 0 4px 10px;
   transition: filter .25s, transform .25s; filter: brightness(.68) saturate(.75); }
 .csel .cs-slot:hover { filter: brightness(.92) saturate(.95); transform: translateY(-4px); }
@@ -1168,6 +1170,8 @@ html.dt-bat .screen input { font-size: 16px; }
 @media (orientation: portrait) {
   html.dt-bat .screen.csel { padding: 14px 10px; }
   html.dt-bat .csel .cs-row { gap: 6px; padding-top: 6px; }
+  html.dt-bat .csel .cs-row.many { gap: 10px; padding: 8px 14px 6px; }
+  html.dt-bat .csel .cs-row.many .cs-slot { flex: 0 0 38vw; min-width: 118px; max-width: 165px; }
   html.dt-bat .csel .cs-slot { min-width: 0; padding: 0 0 8px; }
   html.dt-bat .csel .cs-head { min-height: 58px; margin-bottom: 4px; }
   html.dt-bat .csel .nm { font-size: 15px; letter-spacing: 0; }

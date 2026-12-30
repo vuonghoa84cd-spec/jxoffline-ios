@@ -19,7 +19,7 @@ const USE_SQLITE = !!DatabaseSync;
 const ROOT = process.env.VL_DU_LIEU || path.join(__dirname, "..", "du-lieu"); // VL_DU_LIEU: thư mục khác (chạy thử không đụng dữ liệu thật)
 const TK = path.join(ROOT, "tai-khoan");
 const DB_PATH = path.join(ROOT, "jxoffline.sqlite");
-const SLOT_N = 3, SAO_LUU_GIU = 7;
+const SLOT_N = 9999, INIT_SLOTS = 3, SAO_LUU_GIU = 7;
 const TEN_RE = /^[a-z0-9_]{3,20}$/; // tên tài khoản: chữ thường không dấu, số, _
 
 const tenTk = (s) => String(s || "").trim().toLowerCase();
@@ -253,14 +253,14 @@ function taoTk(ten, mk, admin) {
   return tx(() => {
     if (!USE_SQLITE) {
       if (_jsonCache.has(ten)) throw new Error(`Tài khoản ${ten} đã có`);
-      const tk = { v: 1, ten, bam: bam(mk), admin: !!admin || _jsonCache.size === 0, phien: null, nv: Array(SLOT_N).fill(null), tao: Date.now(), vao: null };
+      const tk = { v: 1, ten, bam: bam(mk), admin: !!admin || _jsonCache.size === 0, phien: null, nv: Array(INIT_SLOTS).fill(null), tao: Date.now(), vao: null };
       const raw = ghi(path.join(TK, ten + ".json"), tk);
       _jsonCache.set(ten, raw);
       return tk;
     }
     if (_stHas.get(ten)) throw new Error(`Tài khoản ${ten} đã có`);
     const cnt = _db.prepare("SELECT COUNT(*) AS n FROM accounts").get();
-    const tk = { v: 1, ten, bam: bam(mk), admin: !!admin || (cnt && cnt.n === 0), phien: null, nv: Array(SLOT_N).fill(null), tao: Date.now(), vao: null };
+    const tk = { v: 1, ten, bam: bam(mk), admin: !!admin || (cnt && cnt.n === 0), phien: null, nv: Array(INIT_SLOTS).fill(null), tao: Date.now(), vao: null };
     _stUpsert.run(ten, JSON.stringify(tk), Date.now());
     return tk;
   });
