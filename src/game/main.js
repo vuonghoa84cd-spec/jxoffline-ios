@@ -157,7 +157,7 @@ async function taiKhoThat() {
     msg("Đang tải kho hình…");
     const [jx, npc, maps, mons, chr, skills, audio, ui, hud, win, mobstats, fx, revive, maplist, full, npcDlg, skIcons, mapNpcs, skillTip, pack, , roi, vc, vatBanDo, trangThai, npcThem, pldData, satData, vaData, ttData, lkData, tinData, bcData, btgData, phData] = await Promise.all([
       JxChar.load("assets/web/jxchar/"), NpcPack.load("assets/web/npc/"), j("assets/web/map/map.json?v=1215"),
-      j("assets/data/monsters.json?v=1027"), j("assets/data/char.json"), j("assets/web/skill/skills.json?v=3101"), GameAudio.load(), j("assets/ui/ui.json"), Hud.load(), UiWins.load(),
+      j("assets/data/monsters.json?v=1027"), j("assets/data/char.json"), j("assets/web/skill/skills.json?v=3201"), GameAudio.load(), j("assets/ui/ui.json"), Hud.load(), UiWins.load(),
       j("assets/data/mobstats.json?v=1027"), // chỉ số quái theo cấp — chạy script cấp quái của client (tools/build-mob-stats.mjs)
       FxPack.load(), // hiệu ứng trúng đòn (tools/build-fx-pack.mjs)
       j("assets/data/revive.json"), // điểm hồi sinh của client (tools/build-revive.mjs)
@@ -173,7 +173,7 @@ async function taiKhoThat() {
       VoCongPack.load().catch(() => null), // võ công trong trận (cong-cu/dung-vo-cong.mjs) — chưa dựng thì chỉ đòn thường
       j("assets/data/vat-ban-do.json").catch(() => null), // vật đặt trên bản đồ thành: rương chứa đồ (cong-cu/dung-vat-ban-do.js)
       j("assets/ui/trang-thai.json").catch(() => null), // hàng biểu tượng trạng thái như client (cong-cu/dung-trang-thai.mjs)
-      j("assets/data/npc-them.json").catch(() => null), // NPC game thêm: Mã phu, Tiền trang Ba Lăng (anh 27/10)
+      j("assets/data/npc-them.json?v=3201").catch(() => null), // NPC game thêm: Mã phu, Tiền trang Ba Lăng (anh 27/10)
       j("assets/data/phong-lang-do.json").catch(() => null), // Phong Lăng Độ: chỗ Xa phu thả, cập bờ Bắc, trên thuyền (cong-cu/dung-phong-lang-do.mjs)
       j("assets/data/sat-thu.json").catch(() => null), // Boss Sát thủ: 160 boss — bãi, chỗ đứng, mẫu quái (cong-cu/dung-sat-thu.mjs)
       j("assets/data/vuot-ai.json").catch(() => null), // Vượt Ải: 28 đám quái mỗi bậc, đội hình, chỗ vào / về (cong-cu/dung-vuot-ai.mjs)

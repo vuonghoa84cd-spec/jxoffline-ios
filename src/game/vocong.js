@@ -127,7 +127,7 @@ const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
   static async load(base = BASE) {
-    const r = await fetch(base + "vocong.json?v=3101");
+    const r = await fetch(base + "vocong.json?v=3201");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     return new VoCongPack(base, await r.json());
   }
@@ -1209,7 +1209,7 @@ export function installVoCong(World) {
       if (!m.src.isAuto) {
         const root = +m.src.root || 0;
         const hasElem = !!(A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0);
-        const hasAutoBuff = p.buffs.size > 0 && [...p.buffs.keys()].some((bid) => { const bs = this.skDef(bid); return bs && bs.lv && bs.lv.autoattackskill; });
+        const hasAutoBuff = p.buffs.size > 0 && [...p.buffs.keys()].some((bid) => { const bs = this.skDef(bid); return bs && bs.lv && (bs.lv.autoattackskill || (+bid === 1364 && bs.lv.autoreplyskill)); });
         if (hasElem || hasAutoBuff) this.trigAuto("autoattackskill", e, 0, root, hasElem);
         else if (root && this.skLv(root) > 0 && this.evOf(root, this.skLv(root), "start")) this.trigAuto("autoattackskill", e, root, root, false);
       }
@@ -1309,7 +1309,8 @@ export function installVoCong(World) {
         // nhánh 1: chiêu trực tiếp (bị động, bùa đang bật, hoặc autodeathskill của Thiên Nhẫn Ma Âm Phệ Phách)
         const directOk = key === "autodeathskill" ? !!(p.cd && p.cd[sid]) : s.style === 3 || p.buffs.has(+sid);
         if (directOk && !(key === "autoattackskill" && s.style === 3 && !hasElem)) {
-          const a = lvAttrs(s, lv)[key];
+          const A = lvAttrs(s, lv);
+          const a = A[key] || (key === "autoattackskill" && +sid === 1364 ? A.autoreplyskill : null);
           if (a && (a[0] >> 8)) {
             const id = (a[0] >> 8) & 0xffff, tl = a[0] & 0xff, wait = a[2] >> 8, rate = a[2] & 0xff;
             if ((cd[sid] || 0) <= this.time && Math.random() * 100 < rate) {

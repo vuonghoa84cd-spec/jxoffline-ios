@@ -1112,7 +1112,11 @@ export class World {
     if (!d.miss && hn > 0 && p.hp > 0) p.mp = Math.min(p.mpMax, p.mp + (dv * hn) / 100);
     if (!d.miss && d.doc > 0 && m.alive && !m.tkn) this.docDon(m, d.doc); // người phe kia: không gắn độc lên bản chọn mục tiêu (không ai trừ — dồn mãi)
     if (!d.miss && this.P.vc && p.buffs && p.buffs.size && m.kind === "mob" && m.alive) {
-      const hasAutoBuff = [...p.buffs.keys()].some((bid) => { const bs = this.skDef && this.skDef(bid); return bs && bs.lv && bs.lv.autoattackskill; });
+      if (this.luyenDem && !(m.dummy && !m.coc)) {
+        if (p.buffs.has(1364) && R.LUYEN && R.LUYEN.has(1364) && this.skLv(1364) > 0) this.luyenDem.set(1364, (this.luyenDem.get(1364) || 0) + 1);
+        if (p.buffs.has(1369) && R.LUYEN && R.LUYEN.has(1369) && this.skLv(1369) > 0) this.luyenDem.set(1369, (this.luyenDem.get(1369) || 0) + 1);
+      }
+      const hasAutoBuff = [...p.buffs.keys()].some((bid) => { const bs = this.skDef && this.skDef(bid); return bs && bs.lv && (bs.lv.autoattackskill || (+bid === 1364 && bs.lv.autoreplyskill)); });
       if (hasAutoBuff) this.trigAuto("autoattackskill", m, 0, 0, false);
     }
     if (!d.miss && this.P.fx) { this.spawnFx(id, m); const snd = this.P.fx.sound(id); if (snd) this.P.audio.play(snd, 0.6); }

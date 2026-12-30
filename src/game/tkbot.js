@@ -1135,7 +1135,7 @@ export function installTkBot(World) {
       if (!a && !m.src.isAuto) {
         const root = +m.src.root || 0;
         const hasElem = !!(A.poisondamage_v || A.firedamage_v || ((s.phys ? this.player.elem : this.player.elemMagic) || {}).fire > 0);
-        const hasAutoBuff = this.player.buffs.size > 0 && [...this.player.buffs.keys()].some((bid) => { const bs = this.skDef(bid); return bs && bs.lv && bs.lv.autoattackskill; });
+        const hasAutoBuff = this.player.buffs.size > 0 && [...this.player.buffs.keys()].some((bid) => { const bs = this.skDef(bid); return bs && bs.lv && (bs.lv.autoattackskill || (+bid === 1364 && bs.lv.autoreplyskill)); });
         if (hasElem || hasAutoBuff) this.trigAuto("autoattackskill", e, 0, root, hasElem);
         else if (root && this.skLv(root) > 0 && this.evOf(root, this.skLv(root), "start")) this.trigAuto("autoattackskill", e, root, root, false);
       }
@@ -1303,7 +1303,7 @@ export function installTkBot(World) {
       if (co && !m.src.isAuto) {
         const root = +m.src.root || 0;
         const hasElem = !!(A.poisondamage_v || A.firedamage_v || ((s.phys ? this.player.elem : this.player.elemMagic) || {}).fire > 0);
-        const hasAutoBuff = this.player.buffs.size > 0 && [...this.player.buffs.keys()].some((bid) => { const bs = this.skDef(bid); return bs && bs.lv && bs.lv.autoattackskill; });
+        const hasAutoBuff = this.player.buffs.size > 0 && [...this.player.buffs.keys()].some((bid) => { const bs = this.skDef(bid); return bs && bs.lv && (bs.lv.autoattackskill || (+bid === 1364 && bs.lv.autoreplyskill)); });
         if (hasElem || hasAutoBuff) this.trigAuto("autoattackskill", e, 0, root, hasElem);
         else if (root && this.skLv(root) > 0 && this.evOf(root, this.skLv(root), "start")) this.trigAuto("autoattackskill", e, root, root, false);
       }

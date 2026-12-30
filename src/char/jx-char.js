@@ -51,9 +51,9 @@ export class JxChar {
     const meta = await r.json();
     if (meta.format !== "vl-jxchar-pack" || meta.version !== 2) throw new Error("jxchar.json không đúng định dạng vl-jxchar-pack v2");
     // Gói hình ngoại trang XOYO (tab XOYO riêng — mã từ 5000, không đụng mã sẵn có). Thiếu gói thì bỏ qua.
-    try { const rx = await fetch(base + "jxchar-xoyo.json?v=3101"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
+    try { const rx = await fetch(base + "jxchar-xoyo.json?v=3201"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
     // Gói hình 3 môn phái mới (Vũ Hồn, Tiêu Dao, Dương Môn — mã từ 15000, thư mục spr3/, 85 động tác + assoc thật)
-    try { const r3 = await fetch(base + "jxchar-3factions.json?v=3101"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
+    try { const r3 = await fetch(base + "jxchar-3factions.json?v=3201"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
     return new JxChar(base, meta);
   }
 
