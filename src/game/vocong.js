@@ -278,14 +278,14 @@ export class VoCongPack {
     return (e.col = [r, g, b]);
   }
   // vẽ khung i của hình k: điểm neo (cx, cy) của file đặt vào (x, y), nâng h (đơn vị client)
-  draw(ctx, k, i, x, y, h = 0, alpha = 1, to = 1) {
+  draw(ctx, k, i, x, y, h = 0, alpha = 1, to = 1, add = false) {
     const f = this.frame(k, i); if (!f || !f.cv) return;
     const m = this.M.spr[k], s = (this.M.scale || SCALE) * to; // to: phóng hình (vòng Vô Hình Độc dưới chân siêu boss — bosstg.js vongVhd)
     let cx = m.cx, cy = m.cy;
     if (!cx && !cy) { cx = m.w / 2; cy = m.h * 0.6; } // file không ghi điểm neo (vd mag_bz_bin1 爆炸效果): giữa ngang, 60 % dọc — TẠM
     const pa = ctx.globalAlpha, pc = ctx.globalCompositeOperation;
     if (alpha !== 1) ctx.globalAlpha = pa * alpha;
-    if (m.blend === "add") ctx.globalCompositeOperation = "lighter";
+    if (add || m.blend === "add") ctx.globalCompositeOperation = "lighter";
     ctx.drawImage(f.cv, Math.round(x + (f.ox - cx) * s), Math.round(y + (f.oy - cy - h) * s), Math.round(f.w * s), Math.round(f.h * s));
     ctx.globalAlpha = pa; ctx.globalCompositeOperation = pc;
   }
@@ -830,8 +830,9 @@ export function installVoCong(World) {
       // chiêu cận chiến đánh nhiều đòn (Thiên Vương…): MỌI đạn của 1 nhát dùng chung sổ "đã trúng" -> mỗi con chỉ ăn 1 lần / nhát (anh 28/10
       // lần 3: Phá Thiên Trảm 1 nhát ra 3 đạn xếp hàng, cả 3 trúng 1 con thành 3 số sát thương — "vô địch quá"; Truy Phong Quyết 3 đạn xòe cũng vậy)
       const rk = this.P.vc.sk(o.root), chung = rk && rk.style === 1 && rk.form === 12 ? new Map() : null;
-      const mk = (x, y, a, delay = 0) => {
+      const mk = (x, y, a, delay = 0, idx = 0) => {
         const m = { src, d, x, y, x0: x, y0: y, a, speed, life, t: -delay, tgt: o.tgt || null, hit: chung || new Map(o.skip && d.move !== 0 ? [[o.skip, Infinity]] : []), n: 0 };
+        if (d.star) { m.tx = tx; m.ty = ty; m.starIdx = idx; }
         // bay vòng quanh người ra chiêu (MoveKind 3 — Ngũ Độc Bách Độc Xuyên Tâm): bán kính Param3 của đạn (64), bắt đầu ở góc a
         if (d.move === 3) m.orbit = { R: (((d.p && d.p[2]) || 64) * SCALE), ang: a, w: ORBIT_W * (d.p && d.p[0] ? 1 : -1) };
         // ném vòng cung (MoveKind 7 — Đường Môn Tích Lịch Đơn): bay lên Zspeed, rơi theo Zacc (1/1024 điểm / vòng) -> chạm đất sau
@@ -884,7 +885,7 @@ export function installVoCong(World) {
         case 3: { // vòng tròn bán kính Param2 quanh mục tiêu (Param1 ≠ 0 — Tứ Tượng Đồng Quy: 4 đạn từ 4 phía bay dồn vào quái) hoặc quanh
           // người ra chiêu (Kim Ba của Sư Tử Hống tỏa ra; Kim Đỉnh Phật Quang: tia bay tỏa từ mình rồi vòng về bám quái)
           const onT = P1 && o.pt, cx = onT ? tx : o.x, cy = onT ? ty : o.y, R = P2 * SCALE;
-          for (let i = 0; i < n; i++) { const b = a0 + (i * Math.PI * 2) / n; mk(cx + Math.cos(b) * R, cy + (Math.sin(b) * R) / 2, onT && R ? b + Math.PI : b, delay(i)); }
+          for (let i = 0; i < n; i++) { const b = a0 + (i * Math.PI * 2) / n; mk(cx + Math.cos(b) * R, cy + (Math.sin(b) * R) / 2, onT && R ? b + Math.PI : b, delay(i), i); }
           break;
         }
         case 4: for (let i = 0; i < n; i++) mk(o.x, o.y, Math.random() * Math.PI * 2, delay(i)); break;
@@ -960,7 +961,14 @@ export function installVoCong(World) {
       const t0 = m.t; m.t += dk;
       // đạn bám mục tiêu mà con đó đã chết (vd tia Kim Đỉnh Phật Quang khi phát nổ Phong Sương giết quái trước): bám con gần nhất quanh
       // đó; không còn con nào thì tan tại chỗ — bản đầu bay thẳng ra 3 hướng không trúng ai (anh báo 25/10). Đạn của quái: chỉ nhắm người chơi
-      if (!m.pierced && d.move === 5 && m.src.enemy && !(m.tgt && m.tgt.alive)) {
+      if (d.star && !m.pierced) {
+        if (m.tgt && m.tgt.alive) { m.tx = m.tgt.x; m.ty = m.tgt.y; }
+        else if (m.tgt && !m.tgt.alive) {
+          m.tx = m.tgt.x; m.ty = m.tgt.y;
+          m.tgt = m.src.who ? null : m.src.tkA && this.tk ? this.tkGanNhat(m, RETARGET_R) : this.vcNearMob(m.tx, m.ty, RETARGET_R);
+          if (m.tgt) { m.tx = m.tgt.x; m.ty = m.tgt.y; }
+        }
+      } else if (!m.pierced && d.move === 5 && m.src.enemy && !(m.tgt && m.tgt.alive)) {
         const had = !!m.tgt; m.tgt = m.src.who ? null : m.src.tkA && this.tk ? this.tkGanNhat(m, RETARGET_R) : this.vcNearMob(m.x, m.y, RETARGET_R); // Tống Kim: con gần nhất của phe kia
         if (!m.tgt && had) return this.misEnd(m, true);
       }
@@ -978,6 +986,29 @@ export function installVoCong(World) {
         return; // đang bay trên không: không va chạm
       }
       if (m.orbit) { const P = m.src.goc || m.src.who || this.player, R = m.orbit.R; m.orbit.ang += m.orbit.w * dk; m.x = P.x + Math.cos(m.orbit.ang) * R; m.y = P.y + (Math.sin(m.orbit.ang) * R) / 2; m.a = m.orbit.ang + Math.PI / 2; }
+      else if (d.star) { // Độc Cô Cửu Kiếm (1368): tỏa thẳng 9 tia thành sao đối xứng -> bẻ góc V sắc tại turnT -> hội tụ thẳng về mục tiêu -> xuyên nhẹ pierceT
+        const turnT = d.turnT || 5.2, spd2 = (d.turnSpd || 42) * SCALE, pierceT = d.pierceT || 2.2;
+        if (m.pierced) {
+          const sp = m.turned ? spd2 : m.speed;
+          m.x += Math.cos(m.a) * sp * dk; m.y += (Math.sin(m.a) * sp * dk) / 2;
+          if (m.pierceEnd != null && m.t >= m.pierceEnd) return this.misEnd(m, true);
+        } else if (!m.turned) {
+          if (m.t < turnT) { m.x += Math.cos(m.a) * m.speed * dk; m.y += (Math.sin(m.a) * m.speed * dk) / 2; }
+          else {
+            const dt1 = Math.max(0, turnT - t0);
+            m.x += Math.cos(m.a) * m.speed * dt1; m.y += (Math.sin(m.a) * m.speed * dt1) / 2;
+            m.vx = m.x; m.vy = m.y; m.turned = true;
+            m.a = Math.atan2((m.ty - m.y) * 2, m.tx - m.x);
+            const dt2 = Math.max(0, m.t - turnT);
+            m.x += Math.cos(m.a) * spd2 * dt2; m.y += (Math.sin(m.a) * spd2 * dt2) / 2;
+          }
+        } else {
+          m.a = Math.atan2((m.ty - m.y) * 2, m.tx - m.x);
+          const dist = ldist(m.x, m.y, m.tx, m.ty), step = spd2 * dk;
+          m.x += Math.cos(m.a) * step; m.y += (Math.sin(m.a) * step) / 2;
+          if (!m.tgt && dist <= step + 18) { m.pierced = true; m.pierceEnd = m.t + pierceT; }
+        }
+      }
       else if (d.move === 1 || (d.move === 5 && (m.pierced || (!d.colVanish && m.t <= 2) || !(m.tgt && m.tgt.alive)))) { m.x += Math.cos(m.a) * m.speed * dk; m.y += (Math.sin(m.a) * m.speed * dk) / 2; }
       else if (d.move === 5) { // bám mục tiêu: quay dần về phía quái (mỗi vòng tối đa TURN) -> tia bay vòng cung, không quay ngoắt
         const want = Math.atan2((m.tgt.y - m.y) * 2, m.tgt.x - m.x);
@@ -1028,7 +1059,7 @@ export function installVoCong(World) {
             // Thanh Minh không sát thương, bẫy cũng vậy). Lấy tâm ở con trúng: con đó luôn ăn đòn, quái quanh nó trong vùng nổ cỡ engine
             if (d.range) this.misArea(m, e.x, e.y); else { m.hit.set(e, m.t); this.misHit(m, e); }
             this.misCollide(m, e);
-            if (d.move === 5 && !d.colVanish && e === m.tgt) m.pierced = true; // đạn bám xuyên mục tiêu (1363/1368): xuyên thẳng ra sau, không quay ngược
+            if (d.move === 5 && !d.colVanish && e === m.tgt) { m.pierced = true; if (d.star && m.pierceEnd == null) m.pierceEnd = m.t + (d.pierceT || 2.2); } // đạn bám xuyên mục tiêu (1363/1368): xuyên thẳng ra sau, không quay ngược
             // trúng là tan (ColVanish): engine DoCollision -> hình tan + DoVanish -> vẫn gọi chiêu tan (skill_vanishedevent) — bản đầu bỏ qua
             // nên thiên thạch Thiên Ngoại Lưu Tinh nện trúng quái thì không ra bãi lửa Nghiệp Hỏa Phàn Thành (anh 26/10)
             if (d.colVanish) return this.misEnd(m, true);
@@ -1059,7 +1090,7 @@ export function installVoCong(World) {
     // trúng 1 con: hình trúng (bám theo con đó nếu ColFollowTarget), tiếng, sự kiện va chạm
     misCollide(m, e) {
       const d = m.d;
-      if (d.a[3] && !d.range) this.vfxAt(d.a[3].spr, d.a[3], d.colFollow ? e : { x: e.x, y: e.y }, zNow(m));
+      if (d.a[3] && !d.range) this.vfxAt(d.a[3].spr, d.a[3], d.colFollow ? e : { x: e.x, y: e.y }, zNow(m), !!d.star);
       if (d.b[3] && d.multi) this.vfxAt(d.b[3].spr, d.b[3], d.colFollow ? e : { x: e.x, y: e.y }, zNow(m));
       this.misSnd(d, 3, m);
       const ce = this.evOf(m.src.id, m.src.lv, "collide");
@@ -1661,14 +1692,14 @@ export function installVoCong(World) {
     },
     // ---------- hình ----------
     // hình k (khung theo info { n, dirs, interval vòng } của đạn, hoặc theo đầu file: interval ms) bám vào e ({ x, y } hoặc người / quái)
-    vfxAt(k, info, e, h = 0) {
+    vfxAt(k, info, e, h = 0, add = false) {
       if (!k) return;
       const key = typeof k === "string" ? k : k.spr, M = this.P.vc.M.spr[key]; if (!M) return;
       const n = info && info.n ? info.n : M.n, per = info && info.interval ? info.interval * TICK : Math.max(20, M.interval || 50) / 1000;
       const k0 = (info && info.from) || 0; // vẽ tiếp từ khung k0 (đạn hết đời giữa chừng hình)
       const vlist = (this.vfx = this.vfx || []);
       if (vlist.length >= MAX_VFX) vlist.shift();
-      vlist.push({ k: key, n, k0, per, e, h, t: 0, dur: (n - k0) * per });
+      vlist.push({ k: key, n, k0, per, e, h, t: 0, dur: (n - k0) * per, add: !!add });
     },
     // vẽ: đạn đang bay + hình trúng / tan / vận công (sau thân người, trước chữ)
     // Tống Kim (anh 06/11 "20 bot giật tưng bừng, 3–9 fps"): 40 bot + quân xả chiêu 90 cùng lúc — hình đạn / trúng phủ kín màn, card đồ họa gánh không
@@ -1688,6 +1719,36 @@ export function installVoCong(World) {
       for (const m of this.mis || []) {
         if (m.t < 0 || (bo && bo.has(m))) continue;
         const d = m.d;
+        const fade = d.star && m.pierced && m.pierceEnd != null ? Math.max(0, Math.min(1, (m.pierceEnd - m.t) / (d.pierceT || 2.2))) : 1;
+        if (d.star) {
+          const s = VC.M.scale || SCALE, hOff = ((d.h || 10) + (m.z || 0)) * s;
+          const pc = ctx.globalCompositeOperation, pa = ctx.globalAlpha, lw = ctx.lineWidth, lc = ctx.lineCap, lj = ctx.lineJoin;
+          ctx.globalCompositeOperation = "lighter";
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          const drawSeg = (x1, y1, x2, y2, a) => {
+            if (a <= 0.01) return;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+            ctx.strokeStyle = `rgba(155, 130, 255, ${(0.34 * a).toFixed(3)})`; ctx.lineWidth = 13; ctx.stroke();
+            ctx.strokeStyle = `rgba(165, 215, 255, ${(0.62 * a).toFixed(3)})`; ctx.lineWidth = 6.5; ctx.stroke();
+            ctx.strokeStyle = `rgba(248, 252, 255, ${(0.92 * a).toFixed(3)})`; ctx.lineWidth = 2.6; ctx.stroke();
+          };
+          if (m.starIdx === 0 && m.t <= 6) {
+            const ba = (1 - m.t / 6) * fade;
+            ctx.fillStyle = `rgba(215, 140, 255, ${(0.28 * ba).toFixed(3)})`;
+            ctx.beginPath(); ctx.ellipse(m.x0, m.y0 - hOff, 68, 34, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = `rgba(255, 240, 255, ${(0.45 * ba).toFixed(3)})`;
+            ctx.beginPath(); ctx.ellipse(m.x0, m.y0 - hOff, 32, 16, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          if (m.turned) {
+            const a1 = fade * Math.max(0.24, 0.92 - (m.t - (d.turnT || 5.2)) * 0.06);
+            drawSeg(m.x0, m.y0 - hOff, m.vx, m.vy - hOff, a1);
+            drawSeg(m.vx, m.vy - hOff, m.x, m.y - hOff, fade * 0.96);
+          } else {
+            drawSeg(m.x0, m.y0 - hOff, m.x, m.y - hOff, fade * 0.96);
+          }
+          ctx.globalCompositeOperation = pc; ctx.globalAlpha = pa; ctx.lineWidth = lw; ctx.lineCap = lc; ctx.lineJoin = lj;
+        }
         // lớp B chỉ vẽ khi MultiShow = 1 (client: vụ nổ bẫy Địa Diệm Hỏa / Xuyên Tâm / Hàn Băng / Lôi Kích có lớp B "bz_du3" mà MultiShow 0
         // — bản đầu vẽ cả 2 lớp, anh báo "nổ 2 loại hiệu ứng")
         for (const an of [d.a[1] || d.a[0], d.multi ? d.b[1] || d.b[0] : null]) {
@@ -1698,10 +1759,10 @@ export function installVoCong(World) {
           const f = d.loop ? Math.floor(m.t / (an.interval || 1)) % per : Math.min(per - 1, Math.floor((m.t / Math.max(1, m.life)) * per));
           const dir = dirs > 1 ? dirN(Math.cos(m.a), Math.sin(m.a), dirs) : 0;
           const z = m.z || 0; // ném vòng cung: độ cao (m.lob)
-          VC.draw(ctx, an.spr, dir * per + f, m.x, m.y, d.h + z);
+          VC.draw(ctx, an.spr, dir * per + f, m.x, m.y, d.h + z, fade, 1, !!d.star);
         }
       }
-      for (const f of this.vfx || []) if (!(bo && bo.has(f))) VC.draw(ctx, f.k, Math.min(f.n - 1, (f.k0 || 0) + Math.floor(f.t / f.per)), f.e.x, f.e.y, f.h);
+      for (const f of this.vfx || []) if (!(bo && bo.has(f))) VC.draw(ctx, f.k, Math.min(f.n - 1, (f.k0 || 0) + Math.floor(f.t / f.per)), f.e.x, f.e.y, f.h, 1, 1, !!f.add);
     },
     // bùa hại đang dính của người chơi khác e trong Tống Kim (bản chọn mục tiêu cùng tên — tongkim.js datNguoi) | null
     vcBuaNguoi(e) { const T = this.tk; if (!T || e.kind !== "other" || !T.nguoi) return null; const n = T.nguoi.get(e.name); return n && n.curse && n.curse.length ? n.curse : null; },

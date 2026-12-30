@@ -670,6 +670,19 @@ if (vc.mi[418]) {
     life: 12,
     speed: 20,
   };
+  vc.mi[432] = {
+    ...structuredClone(vc.mi[418]),
+    n: "Độc Cô Cửu Kiếm",
+    move: 5,
+    colVanish: 0,
+    dmgInt: 0,
+    life: 38,
+    speed: 32,
+    star: 1,
+    turnT: 5.2,
+    turnSpd: 42,
+    pierceT: 2.2,
+  };
 }
 if (vc.mi[421]) { vc.mi[421].life = 54; vc.mi[421].dmgInt = 9; vc.mi[421].dmgR = 5; vc.mi[421].colR = 5; vc.mi[421].range = 1; vc.mi[421].colVanish = 0; } // Long Huyền: 3s AoE
 if (vc.mi[423]) { vc.mi[423].life = 54; vc.mi[423].dmgInt = 9; vc.mi[423].dmgR = 5; vc.mi[423].colR = 5; vc.mi[423].range = 1; vc.mi[423].colVanish = 0; } // Ma Vân: 3s AoE
@@ -878,7 +891,7 @@ for (const id of ALL_HS_IDS) {
   if (id === 1363) { startId = 1364; p1 = 8; p2 = 0; }
   if (id === 1364) { style = 0; startId = 0; childId = 430; form = 2; numMis = 5; p1 = 10; p2 = 0; gen = 2; genData = 2; lr = 0; radius = 480; phys = 1; }
   if (id === 1366) { childId = 0; startId = 0; }
-  if (id === 1368) { startId = 1369; }
+  if (id === 1368) { startId = 1369; childId = 432; form = 3; numMis = 9; p1 = 0; p2 = 0; gen = 0; genData = 0; }
   if (id === 1369) { style = 0; startId = 0; childId = 431; form = 3; numMis = 9; p1 = 1; p2 = 110; gen = 0; genData = 0; lr = 0; radius = 480; phys = 1; }
   if (id === 1370) { lr = 3; }
   if (id === 1376) { startId = 0; vanId = 1412; form = 6; numMis = 1; childId = 421; }
@@ -939,7 +952,7 @@ for (const id of ALL_HS_IDS) {
   if (colId && HS_META[colId]) ev.collide = colId;
   if (vanId && HS_META[vanId]) ev.vanish = vanId;
   let mis = 0, kid = 0;
-  if (style === 0 && childId) { mis = childId; if (mis !== 430 && mis !== 431) compileMissile(mis, false); }
+  if (style === 0 && childId) { mis = childId; if (mis !== 430 && mis !== 431 && mis !== 432) compileMissile(mis, false); }
   else if (childId && style !== 3 && !isSelfBuff) { kid = childId; }
   const pre = ensureSpr(str("PreCastSpr"));
   vc.sk[id] = {
