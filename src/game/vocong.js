@@ -849,11 +849,11 @@ export function installVoCong(World) {
         if (list.length >= MAX_MIS) list.shift();
         list.push(m);
       };
-      // MslsGenerate: 2 lần lượt (mỗi đạn cách genData vòng) · 5 từ giữa ra 2 bên (đạn giữa trước, mỗi cặp ra sau genData vòng)
+      // MslsGenerate: 2 lần lượt (mỗi đạn cách genData vòng) · 4 ngẫu nhiên trong genData vòng (Thương Tùng Nghênh Khách) · 5 từ giữa ra 2 bên
       // 3 thứ tự ngẫu nhiên (Vũ Đả Lê Hoa, Ngũ Lôi Chánh Pháp…: mỗi đạn ra ở 1 nhịp genData ngẫu nhiên, không trùng)
       const ordered = k.gen === 2 && k.genData > 0, mid = (n - 1) / 2;
       const perm = k.gen === 3 ? [...Array(n).keys()].sort(() => Math.random() - 0.5) : null;
-      const delay = (i) => (ordered ? i * k.genData : k.gen === 5 ? Math.round(Math.abs(i - mid)) * (k.genData || 0) : perm ? perm[i] * (k.genData || 0) : 0);
+      const delay = (i) => (ordered ? i * k.genData : k.gen === 4 ? Math.floor(Math.random() * Math.max(1, k.genData || 1)) : k.gen === 5 ? Math.round(Math.abs(i - mid)) * (k.genData || 0) : perm ? perm[i] * (k.genData || 0) : 0);
       // thời điểm ra đạn thứ no như engine KSkill::GetMissleGenerateTime (chưa cộng WaitTime): 1 cùng lúc sau genData, 2 lần lượt, 3 lần lượt
       // lệch ngẫu nhiên (+0..genData hoặc −0..genData/2), 4 ngẫu nhiên trong genData — dùng cho lưới đạn kiểu 6 / 7
       const G = k.genData || 0, rd = (x) => Math.floor(Math.random() * x);

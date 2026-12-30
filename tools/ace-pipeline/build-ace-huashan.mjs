@@ -402,7 +402,7 @@ const HS_META = {
   1354: { n: "Hi Di Kiếm Pháp", prop: "Hỗ trợ bị động", desc: "Kiếm pháp thượng thừa Hoa Sơn, tăng mạnh ngoại công vật lý." },
   1355: { n: "Thiên Thân Đảo Huyền", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 50 Kiếm Tông Hoa Sơn, gọi 4 đạo kiếm ảnh xoay quanh tấn công mục tiêu." },
   1358: { n: "Huyễn Nhãn Vân Yên", prop: "Hỗ trợ bị động", desc: "Trấn phái tâm pháp Hoa Sơn, tăng băng sát ngoại/nội công, sinh lực tối đa và tốc độ di chuyển." },
-  1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng liên hoàn 3 đợt kiếm khí tam sắc (lam – lục – ngọc), mỗi đợt 3 đạo kiếm sát nhau nối đuôi liên hoàn." },
+  1360: { n: "Thương Tùng Nghênh Khách", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 60 Kiếm Tông Hoa Sơn, phóng liên hoàn luồng 18 đạo kiếm khí tam sắc (lam – lục – ngọc) dày đặc xuyên thấu mục tiêu." },
   1363: { n: "Thái Nhạc Tam Thanh Phong", prop: "Công kích ngoại công", desc: "Tuyệt kỹ cấp 90 Kiếm Tông Hoa Sơn, phóng tam tiên kiếm khí băng sát + chí mạng. Từ cấp 11 kích hoạt tầng 2 Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm: khi đánh Thái Nhạc Tam Thanh Phong hoặc bị công kích có tỉ lệ phóng 5 đạo kiếm xuyên thấu liên hoàn kèm tăng sát thương vật lý và chí mạng." },
   1364: { n: "Đoạt Mệnh Liên Hoàn Tam Tiên Kiếm", prop: "Tầng 2 — Tự động phản kích", desc: "Tầng 2 Thái Nhạc Tam Thanh Phong." },
   1365: { n: "Tử Hà Kiếm Khí", prop: "Hỗ trợ bị động", desc: "Tâm pháp cấp 120 Hoa Sơn, tự động hộ thể hồi phục sinh lực khi nguy cấp." },
@@ -744,9 +744,9 @@ for (const id of ALL_HS_IDS) {
     }
   }
   if ([1360, 1361, 1362].includes(id)) {
-    lv.physicsenhance_p = evalAttrLevels([[[1, 35], [20, 145], [26, 185], [32, 220]]], evalMax);
-    lv.colddamage_v = evalAttrLevels([[[1, 25], [20, 180], [26, 260]], [[1, 0], [2, 0]], [[1, 35], [20, 240], [26, 340]]], evalMax);
-    lv.seriesdamage_p = evalAttrLevels([[[1, 10], [20, 45], [26, 55]]], evalMax);
+    lv.physicsenhance_p = evalAttrLevels([[[1, 15], [20, 55], [26, 70], [32, 85]]], evalMax);
+    lv.colddamage_v = evalAttrLevels([[[1, 15], [20, 70], [26, 100]], [[1, 0], [2, 0]], [[1, 20], [20, 95], [26, 135]]], evalMax);
+    lv.seriesdamage_p = evalAttrLevels([[[1, 10], [20, 35], [26, 45]]], evalMax);
   }
   if (id === 1363) {
     lv.skill_cost_v = evalAttrLevels([[[1, 30], [20, 55], [26, 62]]], evalMax);
@@ -868,9 +868,9 @@ for (const id of ALL_HS_IDS) {
   // Per-skill clean routing, forms & event chains
   if (id === 1351) { startId = 0; p1 = 18; p2 = 0; }
   if (id === 1355) { startId = 0; form = 3; numMis = 4; p1 = 1; p2 = 36; }
-  if (id === 1360) { startId = 1361; form = 0; numMis = 3; p1 = 16; p2 = 0; gen = 0; genData = 0; evDelay = 3; childId = 415; }
-  if (id === 1361) { startId = 1362; form = 0; numMis = 3; p1 = 16; p2 = 0; gen = 0; genData = 0; wait = 0; evDelay = 3; childId = 416; }
-  if (id === 1362) { startId = 0; form = 0; numMis = 3; p1 = 16; p2 = 0; gen = 0; genData = 0; wait = 0; childId = 417; }
+  if (id === 1360) { startId = 1361; form = 0; numMis = 6; p1 = 8;  p2 = 0; gen = 4; genData = 15; wait = 0; evDelay = 2; childId = 415; }
+  if (id === 1361) { startId = 1362; form = 0; numMis = 6; p1 = 5;  p2 = 0; gen = 4; genData = 15; wait = 0; evDelay = 2; childId = 416; }
+  if (id === 1362) { startId = 0;    form = 0; numMis = 6; p1 = 10; p2 = 0; gen = 4; genData = 15; wait = 0; childId = 417; }
   if (id === 1363) { startId = 1364; }
   if (id === 1364) { style = 0; startId = 0; childId = 430; form = 2; numMis = 5; p1 = 10; p2 = 0; gen = 2; genData = 2; lr = 0; radius = 480; phys = 1; }
   if (id === 1366) { childId = 0; startId = 0; }
