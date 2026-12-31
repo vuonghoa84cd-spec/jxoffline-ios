@@ -859,11 +859,33 @@ export class GameWindows {
     };
     w.cb.hide = () => { this._hideTip(); this._handDrop(); if (this.cho && this.cho.dinhGiaMo) this.cho.batDinhGia(false); };
     w.cb.show = () => { this._bagSig = null; if (this.cho) this.cho.veNut(); };
-    this._nutXep(w, () => "tui", "hành trang");
-    this._nutPhanGiai(w);
-    this._nutThanhLy(w);
+    this._bagTools(w);
   }
-  _bagPopup(anchorEl, mucs) {
+  _bagTools(w) {
+    const tools = document.createElement("div");
+    tools.className = "jw-bag-tools";
+    const addCoin = () => {
+      const c = document.createElement("i");
+      c.className = "jw-bag-coin";
+      tools.appendChild(c);
+    };
+    const mkBtn = (label, tip, fn) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "jw-bag-fbtn";
+      b.textContent = label;
+      b.title = tip;
+      b.onclick = (e) => { e.stopPropagation(); this._hideTip(); this.api.P.audio.ui("click"); fn(b); };
+      tools.appendChild(b);
+    };
+    mkBtn("Thanh lý", "Thanh lý trang bị trong túi (quần áo, vũ khí, nhẫn, hạng liên, ngọc bội… — giữ nguyên đồ đang mặc, khóa vĩnh viễn, thuốc, nguyên liệu, ngựa, mặt nạ, phi phong, ấn, trang sức)", (el) => this._moThanhLy(el));
+    addCoin();
+    mkBtn("Phân giải", "Phân giải trang bị xanh dư hoặc Bảo rương đồ xanh thành Chân Nguyên + Hộ Mạch Đơn", (el) => this._moPhanGiai(el));
+    addCoin();
+    mkBtn("Sắp xếp", "Sắp xếp hành trang: dồn các chồng cùng loại, xếp gọn theo loại (món khóa bảo hiểm để riêng)", () => this.xep("tui"));
+    w.el.appendChild(tools);
+  }
+  _bagPopup(anchorEl, mucs, dir = "up") {
     document.querySelectorAll(".jx-menu.jw-bag-menu").forEach((x) => x.remove());
     const m = document.createElement("div");
     m.className = "jx-menu jw-bag-menu";
@@ -874,102 +896,80 @@ export class GameWindows {
       d.onclick = (e) => { e.stopPropagation(); m.remove(); it.fn(); };
       m.appendChild(d);
     }
-    popup(m, anchorEl.getBoundingClientRect(), "down");
+    popup(m, anchorEl.getBoundingClientRect(), dir);
   }
-  _nutPhanGiai(w) {
-    const box = w.node("ItemBox"), s = w.def.sec.ItemBox, el = document.createElement("div");
-    el.className = "jw-i jw-xep jw-pg";
-    const rightEdge = s.x + (s.hUnits || 6) * UNIT;
-    Object.assign(el.style, { left: rightEdge - 78 - 6 - 86 + "px", top: s.y - 24 + "px", width: "86px" });
-    el.innerHTML = '<span class="jw-xepchu">Phân giải</span>';
-    el.title = "Phân giải trang bị xanh dư hoặc Bảo rương đồ xanh thành Chân Nguyên + Hộ Mạch Đơn";
-    el.onmousedown = (e) => e.preventDefault();
-    el.onclick = (e) => {
-      e.stopPropagation(); this._hideTip();
-      const api = this.api, h = api.hero(); if (!h) return;
-      if (this.hand) return api.msg("Đặt món đang cầm xuống rồi mới phân giải");
-      const DONG_CN = [0, 20, 25, 40, 70, 120, 200];
-      const tri = (o) => {
-        const x = ItemDB.item(o.k);
-        const lv = Math.max(1, (x && x.lv) || o.m || 1);
-        const cn = Math.round((DONG_CN[Math.min(6, Math.max(1, (o.d || []).length))] || 20) * (lv >= 80 ? 1.3 : lv >= 50 ? 1.1 : 1));
-        return [cn, Math.max(1, Math.round(cn / 10))];
-      };
-      const laXanh = (o) => {
-        if (!o || !o.k || o.tim || o.dt || o.vv || o.op || /^ace:/.test(o.k)) return false;
-        if (o.kbh && (o.kbh | 0) !== 1) return false;
-        const x = ItemDB.item(o.k);
-        return !!(x && !x.ace && !x.ktc && !x.thuoc && !x.phu && x.t >= 0 && x.t <= 9 && Array.isArray(o.d) && o.d.length > 0);
-      };
-      const demMuc = (maxD) => {
-        let n = 0, cn = 0, hmd = 0;
-        for (const o of h.bag || []) if (laXanh(o) && o.d.length <= maxD) { const [c, m] = tri(o); n++; cn += c; hmd += m; }
-        return { n, cn, hmd };
-      };
-      const rxN = (h.bag || []).reduce((t, o) => t + (o && o.k === "ms:1884" ? (o.n | 0) || 1 : 0), 0);
-      const r4 = demMuc(4), r5 = demMuc(5), r6 = demMuc(6);
-      const mucs = [];
-      if (r4.n) mucs.push({ label: `Đồ xanh ≤4 dòng (${r4.n} món → +${r4.cn} CN, +${r4.hmd} HMĐ)`, fn: () => api.doItem({ act: "phanGiai", all: 1, maxDong: 4 }) });
-      if (r5.n) mucs.push({ label: `Đồ xanh ≤5 dòng (${r5.n} món → +${r5.cn} CN, +${r5.hmd} HMĐ)`, fn: () => api.doItem({ act: "phanGiai", all: 1, maxDong: 5 }) });
-      if (r6.n) mucs.push({ label: `Tất cả đồ xanh (${r6.n} món → +${r6.cn} CN, +${r6.hmd} HMĐ)`, fn: () => api.doItem({ act: "phanGiai", all: 1, maxDong: 6 }) });
-      if (rxN) mucs.push({ label: `Đổi ${rxN} Bảo rương đồ xanh (+${rxN * 60} CN, +${rxN * 6} HMĐ)`, fn: () => api.doItem({ act: "phanGiai", rx: 1 }) });
-      if (!mucs.length) return api.msg("Không có đồ xanh hoặc Bảo rương đồ xanh nào để phân giải");
-      this._bagPopup(el, mucs);
+  _moPhanGiai(el) {
+    const api = this.api, h = api.hero(); if (!h) return;
+    if (this.hand) return api.msg("Đặt món đang cầm xuống rồi mới phân giải");
+    const DONG_CN = [0, 20, 25, 40, 70, 120, 200];
+    const tri = (o) => {
+      const x = ItemDB.item(o.k);
+      const lv = Math.max(1, (x && x.lv) || o.m || 1);
+      const cn = Math.round((DONG_CN[Math.min(6, Math.max(1, (o.d || []).length))] || 20) * (lv >= 80 ? 1.3 : lv >= 50 ? 1.1 : 1));
+      return [cn, Math.max(1, Math.round(cn / 10))];
     };
-    box.parentNode.appendChild(el);
+    const laXanh = (o) => {
+      if (!o || !o.k || o.tim || o.dt || o.vv || o.op || /^ace:/.test(o.k)) return false;
+      if (o.kbh && (o.kbh | 0) !== 1) return false;
+      const x = ItemDB.item(o.k);
+      return !!(x && !x.ace && !x.ktc && !x.thuoc && !x.phu && x.t >= 0 && x.t <= 9 && Array.isArray(o.d) && o.d.length > 0);
+    };
+    const demMuc = (maxD) => {
+      let n = 0, cn = 0, hmd = 0;
+      for (const o of h.bag || []) if (laXanh(o) && o.d.length <= maxD) { const [c, m] = tri(o); n++; cn += c; hmd += m; }
+      return { n, cn, hmd };
+    };
+    const rxN = (h.bag || []).reduce((t, o) => t + (o && o.k === "ms:1884" ? (o.n | 0) || 1 : 0), 0);
+    const r4 = demMuc(4), r5 = demMuc(5), r6 = demMuc(6);
+    const mucs = [];
+    if (r4.n) mucs.push({ label: `Đồ xanh ≤4 dòng (${r4.n} món → +${r4.cn} CN, +${r4.hmd} HMĐ)`, fn: () => api.doItem({ act: "phanGiai", all: 1, maxDong: 4 }) });
+    if (r5.n) mucs.push({ label: `Đồ xanh ≤5 dòng (${r5.n} món → +${r5.cn} CN, +${r5.hmd} HMĐ)`, fn: () => api.doItem({ act: "phanGiai", all: 1, maxDong: 5 }) });
+    if (r6.n) mucs.push({ label: `Tất cả đồ xanh (${r6.n} món → +${r6.cn} CN, +${r6.hmd} HMĐ)`, fn: () => api.doItem({ act: "phanGiai", all: 1, maxDong: 6 }) });
+    if (rxN) mucs.push({ label: `Đổi ${rxN} Bảo rương đồ xanh (+${rxN * 60} CN, +${rxN * 6} HMĐ)`, fn: () => api.doItem({ act: "phanGiai", rx: 1 }) });
+    if (!mucs.length) return api.msg("Không có đồ xanh hoặc Bảo rương đồ xanh nào để phân giải");
+    this._bagPopup(el, mucs, "up");
   }
-  _nutThanhLy(w) {
-    const box = w.node("ItemBox"), s = w.def.sec.ItemBox, el = document.createElement("div");
-    el.className = "jw-i jw-xep jw-tl";
-    const rightEdge = s.x + (s.hUnits || 6) * UNIT;
-    Object.assign(el.style, { left: rightEdge - 78 - 6 - 86 - 6 - 82 + "px", top: s.y - 24 + "px", width: "82px" });
-    el.innerHTML = '<span class="jw-xepchu">Thanh lý</span>';
-    el.title = "Thanh lý trang bị trong túi (quần áo, vũ khí, nhẫn, hạng liên, ngọc bội… — giữ nguyên đồ đang mặc, khóa vĩnh viễn, thuốc, nguyên liệu, ngựa, mặt nạ, phi phong, ấn, trang sức)";
-    el.onmousedown = (e) => e.preventDefault();
-    el.onclick = (e) => {
-      e.stopPropagation(); this._hideTip();
-      const api = this.api, h = api.hero(); if (!h) return;
-      if (this.hand) return api.msg("Đặt món đang cầm xuống rồi mới thanh lý");
-      if (this._gd) return api.msg("Đang giao dịch, không thể thanh lý");
-      if (this.giaoMo) return api.msg("Đang giao vật phẩm — đóng khung Giao vật phẩm rồi mới thanh lý");
-      if (this.cho && this.cho.dinhGiaMo) return api.msg("Đang định giá bày bán — tắt Định giá rồi mới thanh lý");
-      const laTrangBi = (o) => {
-        if (!o || !o.k || o.vv || o.op) return false;
-        if (o.kbh && (o.kbh | 0) !== 1) return false;
-        const x = ItemDB.item(o.k);
-        return !!(x && !x.ktc && !x.thuoc && !x.phu && x.t >= 0 && x.t <= 9);
-      };
-      const laQuy = (o) => {
-        const x = ItemDB.item(o.k);
-        return !!(o.tim || o.dt || /^ace:/.test(o.k) || (x && x.ace));
-      };
-      let nXanh = 0, nAll = 0, nQuy = 0;
-      for (const o of h.bag || []) {
-        if (!laTrangBi(o)) continue;
-        nAll++;
-        if (laQuy(o)) nQuy++;
-        else nXanh++;
-      }
-      const mucs = [];
-      if (nXanh) mucs.push({
-        label: `Xóa đồ xanh/trắng (${nXanh} món)`,
-        fn: () => api.doItem({ act: "thanhLy", mode: "xanh" }),
-      });
-      if (nAll) mucs.push({
-        label: nQuy ? `Xóa TẤT CẢ trang bị (${nAll} món, gồm ${nQuy} HK/BK/tím/DT)` : `Xóa TẤT CẢ trang bị (${nAll} món)`,
-        cls: "jw-bag-danger",
-        fn: async () => {
-          if (nQuy > 0) {
-            const ok = await this.hoi(`Xóa <color=yellow>${nAll}<color> trang bị trong túi (gồm <color=yellow>${nQuy}<color> món HK/BK/tím/Dã Tẩu)?<enter>Không thể hoàn tác. Đồ đang mặc, khóa vĩnh viễn, thuốc, nguyên liệu, ngựa, mặt nạ, phi phong, ấn, trang sức được giữ lại.`, "Xóa hết", "Hủy");
-            if (!ok) return;
-          }
-          api.doItem({ act: "thanhLy", mode: "all" });
-        },
-      });
-      if (!mucs.length) return api.msg("Không có trang bị nào (chưa khóa vĩnh viễn) trong túi để thanh lý");
-      this._bagPopup(el, mucs);
+  _moThanhLy(el) {
+    const api = this.api, h = api.hero(); if (!h) return;
+    if (this.hand) return api.msg("Đặt món đang cầm xuống rồi mới thanh lý");
+    if (this._gd) return api.msg("Đang giao dịch, không thể thanh lý");
+    if (this.giaoMo) return api.msg("Đang giao vật phẩm — đóng khung Giao vật phẩm rồi mới thanh lý");
+    if (this.cho && this.cho.dinhGiaMo) return api.msg("Đang định giá bày bán — tắt Định giá rồi mới thanh lý");
+    const laTrangBi = (o) => {
+      if (!o || !o.k || o.vv || o.op) return false;
+      if (o.kbh && (o.kbh | 0) !== 1) return false;
+      const x = ItemDB.item(o.k);
+      return !!(x && !x.ktc && !x.thuoc && !x.phu && x.t >= 0 && x.t <= 9);
     };
-    box.parentNode.appendChild(el);
+    const laQuy = (o) => {
+      const x = ItemDB.item(o.k);
+      return !!(o.tim || o.dt || /^ace:/.test(o.k) || (x && x.ace));
+    };
+    let nXanh = 0, nAll = 0, nQuy = 0;
+    for (const o of h.bag || []) {
+      if (!laTrangBi(o)) continue;
+      nAll++;
+      if (laQuy(o)) nQuy++;
+      else nXanh++;
+    }
+    const mucs = [];
+    if (nXanh) mucs.push({
+      label: `Xóa đồ xanh/trắng (${nXanh} món)`,
+      fn: () => api.doItem({ act: "thanhLy", mode: "xanh" }),
+    });
+    if (nAll) mucs.push({
+      label: nQuy ? `Xóa TẤT CẢ trang bị (${nAll} món, gồm ${nQuy} HK/BK/tím/DT)` : `Xóa TẤT CẢ trang bị (${nAll} món)`,
+      cls: "jw-bag-danger",
+      fn: async () => {
+        if (nQuy > 0) {
+          const ok = await this.hoi(`Xóa <color=yellow>${nAll}<color> trang bị trong túi (gồm <color=yellow>${nQuy}<color> món HK/BK/tím/Dã Tẩu)?<enter>Không thể hoàn tác. Đồ đang mặc, khóa vĩnh viễn, thuốc, nguyên liệu, ngựa, mặt nạ, phi phong, ấn, trang sức được giữ lại.`, "Xóa hết", "Hủy");
+          if (!ok) return;
+        }
+        api.doItem({ act: "thanhLy", mode: "all" });
+      },
+    });
+    if (!mucs.length) return api.msg("Không có trang bị nào (chưa khóa vĩnh viễn) trong túi để thanh lý");
+    this._bagPopup(el, mucs, "up");
   }
   // món ở ô (cx, cy) của lưới (túi / rương)
   _itemAt(list, cx, cy) { return list.find((b) => { const [cw, ch] = (ItemDB.item(b.k) || {}).c || [1, 1]; return cx >= b.x && cx < b.x + cw && cy >= b.y && cy < b.y + ch; }) || null; }

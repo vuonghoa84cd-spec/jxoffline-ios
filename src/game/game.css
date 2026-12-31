@@ -2636,6 +2636,9 @@ body.dt .poster .pt-goi { font-size: 11px; }
 
 
 /* ---------- Dòng nút đáy F4 Hành trang (font, màu, cỡ & viền lục nhạt khớp đúng pixel chữ "Hành trang" đầu F4, xen kẽ họa tiết tiền đồng) ---------- */
+#jxwin .jw-bag-tools { position: absolute; left: 16px; top: 389px; width: 574px; height: 24px; display: flex; align-items: center; justify-content: space-evenly; pointer-events: auto; }
+#jxwin .jw-bag-tools .jw-bag-fbtn { font-size: 15px; line-height: 22px; padding: 0 8px; }
+#jxwin .jw-bag-tools .jw-bag-coin { width: 16px; height: 16px; background-size: 16px 16px; }
 #jxwin .jw-bag-foot { position: absolute; left: 16px; top: 414px; width: 574px; height: 30px; display: flex; align-items: center; justify-content: space-evenly; pointer-events: auto; }
 #jxwin .jw-bag-fbtn { background: none; border: none; outline: none; padding: 1px 4px; color: #050705; font: 700 16px/22px Tahoma, Arial, sans-serif; text-shadow: 1px 0 0 #b8d2c2, -1px 0 0 #b8d2c2, 0 1px 0 #b8d2c2, 0 -1px 0 #b8d2c2, 1px 1px 0 #6b9680, -1px -1px 0 #6b9680, 1px -1px 0 #6b9680, -1px 1px 0 #6b9680; cursor: pointer; white-space: nowrap; }
 #jxwin .jw-bag-fbtn:hover { color: #5c0e00; text-shadow: 1px 0 0 #e6e2b8, -1px 0 0 #e6e2b8, 0 1px 0 #e6e2b8, 0 -1px 0 #e6e2b8, 1px 1px 0 #9c8f58, -1px -1px 0 #9c8f58, 1px -1px 0 #9c8f58, -1px 1px 0 #9c8f58; }

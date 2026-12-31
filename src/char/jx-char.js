@@ -51,11 +51,11 @@ export class JxChar {
     const meta = await r.json();
     if (meta.format !== "vl-jxchar-pack" || meta.version !== 2) throw new Error("jxchar.json không đúng định dạng vl-jxchar-pack v2");
     // Gói hình ngoại trang XOYO (tab XOYO riêng — mã từ 5000, không đụng mã sẵn có). Thiếu gói thì bỏ qua.
-    try { const rx = await fetch(base + "jxchar-xoyo.json?v=3501"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
+    try { const rx = await fetch(base + "jxchar-xoyo.json?v=4001"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
     // Gói hình 3 môn phái mới (Vũ Hồn, Tiêu Dao, Dương Môn — mã từ 15000, thư mục spr3/, 85 động tác + assoc thật)
-    try { const r3 = await fetch(base + "jxchar-3factions.json?v=3501"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
+    try { const r3 = await fetch(base + "jxchar-3factions.json?v=4001"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
     // Gói hình 7 bậc cao (Diệu Dương → Chiến Thần) cho 11 phái cũ (mã từ 25000, thư mục spr4/, tái dùng base/xoyo/spr3)
-    try { const r4 = await fetch(base + "jxchar-high7.json?v=3501"); if (r4.ok) JxChar.ghepXoyo(meta, await r4.json()); } catch {}
+    try { const r4 = await fetch(base + "jxchar-high7.json?v=4001"); if (r4.ok) JxChar.ghepXoyo(meta, await r4.json()); } catch {}
     return new JxChar(base, meta);
   }
 
@@ -259,34 +259,43 @@ export class JxChar {
     const F = this.meta.files[f - 1];
     return !!F && /(^|\/)(ma|fm)_lf_/.test(F[0]);
   }
-  partFile(look, part, ai) {
+  _isPlaceholder3F(look, arr, part, fi, actName = "") {
+    if (!fi || !/^(head|hair|body|lhand|rhand)$/.test(part)) return false;
+    if (look.parts[part] === 19 && /^(GuqinW|SwordShieldW|ShieldSwordW)/.test(actName)) return false;
+    const fn = (this.meta.files[fi - 1] && this.meta.files[fi - 1][0]) || "";
+    const m = part === "hair"
+      ? fn.match(/_hr_(141|144|160|120)_/i)
+      : fn.match(/_(?:bd|hd|hr|lh|rh)_(141|144|160)_/i);
+    if (!m) return false;
+    const famRe = new RegExp(`_(?:bd|hd|hr|lh|rh)_${m[1]}_`, "i");
+    const free1 = this.meta.acts.indexOf("FreeStand1");
+    const free2 = this.meta.acts.indexOf("FreeStand2");
+    const refArr = (part === "hair" && !(free1 >= 0 && arr[free1]) && !(free2 >= 0 && arr[free2]) && look.parts.body)
+      ? ((this.meta.sex[look.sex].rows.body || {})[look.parts.body] || arr)
+      : arr;
+    const f1Fn = (free1 >= 0 && refArr[free1] && this.meta.files[refArr[free1] - 1] && this.meta.files[refArr[free1] - 1][0]) || "";
+    const f2Fn = (free2 >= 0 && refArr[free2] && this.meta.files[refArr[free2] - 1] && this.meta.files[refArr[free2] - 1][0]) || "";
+    if (!f1Fn && !f2Fn) return false;
+    return !famRe.test(f1Fn) && !famRe.test(f2Fn);
+  }
+  partFileAct(look, part, ai) {
     const id = look.parts[part];
-    if (!id) return 0;
+    if (!id) return { fi: 0, actAi: ai };
     const arr = (this.meta.sex[look.sex].rows[part] || {})[id];
-    if (!arr) return 0;
+    if (!arr) return { fi: 0, actAi: ai };
     // Áo liền thân lễ phục (43–46, file thân "ma_lf_.. / fm_lf_..") ở thế đứng / chạy / ngồi: hình đã vẽ sẵn cả người (đầu, mũ, tay) và
     // không cầm vũ khí -> không chồng nón / tóc / tay / vũ khí (+ hào quang) lên (anh Khoai 13/12 "hiển thị thêm cả trang phục khác").
     // Các động tác còn lại bảng gốc dùng thân áo 19 + đủ bộ phận như thường.
-    if (part !== "body" && !/^horse|^mantle/.test(part) && this._laLienThan(look, ai)) return 0;
+    if (part !== "body" && !/^horse|^mantle/.test(part) && this._laLienThan(look, ai)) return { fi: 0, actAi: ai };
     const actName = this.meta.acts[ai] || "";
-    // Bảng gốc XOYO / high7 chèn hình tạm ma_*_141_* (Tiêu Dao) / *_160_* (Vũ Hồn) vào các động tác GuqinW*/SwordShieldW*
-    // cho mọi bộ đồ không có dáng gốc đó -> bỏ qua hình tạm để giữ đúng ngoại hình thật của bộ đồ (giống Cung).
-    const isPlaceholder3F = (fi) => {
-      if (!fi || !/^(GuqinW|SwordShieldW|ShieldSwordW)/.test(actName)) return false;
-      if (!/^(head|hair|body|lhand|rhand)$/.test(part)) return false;
-      const fn = (this.meta.files[fi - 1] && this.meta.files[fi - 1][0]) || "";
-      if (!/_(bd|hd|hr|lh|rh)_(141|160)_/.test(fn)) return false;
-      const freeAi = this.meta.acts.indexOf("FreeStand1");
-      const freeFi = freeAi >= 0 ? arr[freeAi] : 0;
-      const freeFn = (freeFi && this.meta.files[freeFi - 1] && this.meta.files[freeFi - 1][0]) || "";
-      return !/_(bd|hd|hr|lh|rh)_(141|160)_/.test(freeFn);
-    };
-    if (arr[ai] && !isPlaceholder3F(arr[ai])) return arr[ai];
+    if (arr[ai] && !this._isPlaceholder3F(look, arr, part, arr[ai], actName)) return { fi: arr[ai], actAi: ai };
+    // Tóc không bao giờ mượn hành động khác (tránh lệch chỏm tóc / đuôi tóc khi chạy hoặc cưỡi ngựa)
+    if (part === "hair") return { fi: 0, actAi: ai };
     // Tay / vai đi theo thân áo: thân có động tác này mà tay / vai không có thì là cố ý (áo liền thân lễ phục 43–46 "ma_lf / fm_lf" vẽ sẵn
     // cả tay ở thế đứng / chạy / ngồi) -> không mượn tay áo 19 (tay áo xanh chồng lên — anh Khoai 13/12)
     if (part === "lhand" || part === "rhand" || part === "shoulder") {
       const bd = look.parts.body && (this.meta.sex[look.sex].rows.body || {})[look.parts.body];
-      if (bd && bd[ai] && !/^(GuqinW|SwordShieldW|ShieldSwordW)/.test(actName)) return 0;
+      if (bd && bd[ai] && !/^(GuqinW|SwordShieldW|ShieldSwordW)/.test(actName)) return { fi: 0, actAi: ai };
     }
     // Dự phòng khi bộ phận ngoại trang (áo, vai, vũ khí, phi phong, ngựa...) thiếu riêng động tác nhảy / xuất chiêu
     let cands;
@@ -305,13 +314,13 @@ export class JxChar {
         ? ["RangeWWalk", "MeleeWWalk", "SwordShieldWWalk", "ShieldSwordWWalk", "GuqinWWalk", "BowWWalk", "FreeWalk", "NormalWalk"]
         : ["RangeWRun", "MeleeWRun", "SwordShieldWRun", "ShieldSwordWRun", "GuqinWRun", "BowWRun", "FreeRun", "NormalRun"];
     } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Magic)/.test(actName)) {
-      cands = ["SwordShieldWMagic", "ShieldSwordWMagic", "GuqinWMagic", "BowWMagic", "RangeWMagic", "MeleeWMagic", "FreeMagic", "RangeWStand", "MeleeWStand", "FreeStand2"];
+      cands = ["RangeWMagic", "MeleeWMagic", "FreeMagic", "SwordShieldWMagic", "ShieldSwordWMagic", "GuqinWMagic", "BowWMagic", "RangeWStand", "MeleeWStand", "FreeStand2"];
     } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Cut|Puncture|Chop)/.test(actName)) {
-      cands = ["SwordShieldWChop", "ShieldSwordWChop", "GuqinWCut", "BowWCut", "RangeWCut", "MeleeWCut", "RangeWPuncture", "MeleeWPuncture", "FreeAttack", "RangeWStand", "MeleeWStand"];
+      cands = ["RangeWCut", "MeleeWCut", "RangeWPuncture", "MeleeWPuncture", "FreeAttack", "SwordShieldWChop", "ShieldSwordWChop", "GuqinWCut", "BowWCut", "RangeWStand", "MeleeWStand"];
     } else if (/^(BowW|GuqinW|SwordShieldW|ShieldSwordW).*(Stand)/.test(actName)) {
       cands = ["RangeWStand", "MeleeWStand", "FreeStand3", "FreeStand2", "FreeStand1"];
     } else if (/Attack|Cut|Puncture|Pull|Pound|Chop|Throw|Magic/.test(actName)) {
-      cands = ["SwordShieldWChop", "ShieldSwordWChop", "GuqinWCut", "BowWCut", "RangeWCut", "MeleeWCut", "FreeAttack", "SwordShieldWMagic", "GuqinWMagic", "BowWMagic", "MeleeWMagic", "FreeMagic", "MeleeWStand", "RangeWStand", "DoubleWStand", "FreeStand2", "FreeStand1", "FreeStand3"];
+      cands = ["RangeWCut", "MeleeWCut", "FreeAttack", "RangeWMagic", "MeleeWMagic", "FreeMagic", "SwordShieldWChop", "ShieldSwordWChop", "GuqinWCut", "BowWCut", "SwordShieldWMagic", "GuqinWMagic", "BowWMagic", "MeleeWStand", "RangeWStand", "DoubleWStand", "FreeStand2", "FreeStand1", "FreeStand3"];
     } else if (/Run|Walk/.test(actName)) {
       cands = /Walk/.test(actName)
         ? ["RangeWWalk", "MeleeWWalk", "SwordShieldWWalk", "ShieldSwordWWalk", "GuqinWWalk", "BowWWalk", "FreeWalk", "NormalWalk", "RideWalk", "MeleeWRun", "FreeRun", "MeleeWStand", "FreeStand2", "FreeStand1"]
@@ -321,23 +330,43 @@ export class JxChar {
     }
     for (const cn of cands) {
       const ci = this.meta.acts.indexOf(cn);
-      if (ci >= 0 && arr[ci]) return arr[ci];
+      if (ci >= 0 && arr[ci] && !this._isPlaceholder3F(look, arr, part, arr[ci], cn)) return { fi: arr[ci], actAi: ci };
     }
     // Cuối cùng: giữ nguyên bất kỳ khung đứng hợp lệ nào của chính bộ phận đó để không bị mất ngoại trang
-    for (let i = 0; i < arr.length; i++) if (arr[i]) return arr[i];
-    return 0;
+    for (let i = 0; i < arr.length; i++) if (arr[i] && !this._isPlaceholder3F(look, arr, part, arr[i], this.meta.acts[i] || "")) return { fi: arr[i], actAi: i };
+    return { fi: 0, actAi: ai };
+  }
+  partFile(look, part, ai) { return this.partFileAct(look, part, ai).fi; }
+  _effActs(look, ai) {
+    const bodyRes = look.parts.body ? this.partFileAct(look, "body", ai) : { fi: 0, actAi: ai };
+    const effAi = bodyRes.fi ? bodyRes.actAi : ai;
+    const horseRes = look.parts.horsem ? this.partFileAct(look, "horsem", ai) : { fi: 0, actAi: ai };
+    const horseAi = horseRes.fi ? horseRes.actAi : ai;
+    return { effAi, horseAi };
+  }
+  _actForPart(part, ai, effAi, horseAi) {
+    if (/^(head|hair|shoulder|body|lhand|rhand)$/.test(part)) return effAi;
+    if (/^(horsef|horsem|horseb|horsefFx|horsemFx|horsebFx)$/.test(part)) return horseAi;
+    return ai;
   }
   shadowFile(look, ai) { return this.meta.sex[look.sex].shadow[ai] || 0; }
   // Bộ phận chuẩn quyết định số khung của động tác: thân, không có thì ngựa giữa, không có nữa thì bộ phận đầu tiên có file
   mainPart(look, ai) {
-    for (const p of ["body", "horsem", ...Object.keys(this.meta.parts)]) if (this.partFile(look, p, ai)) return p;
+    const { effAi, horseAi } = this._effActs(look, ai);
+    for (const p of ["body", "horsem", ...Object.keys(this.meta.parts)]) {
+      if (this.partFile(look, p, this._actForPart(p, ai, effAi, horseAi))) return p;
+    }
     return null;
   }
   // Mọi file cần để vẽ 1 động tác
   filesFor(look, ai) {
     const out = new Set();
-    for (const part of Object.keys(look.parts)) { const fi = this.partFile(look, part, ai); if (fi) out.add(fi); }
-    const sh = this.shadowFile(look, ai); if (sh) out.add(sh);
+    const { effAi, horseAi } = this._effActs(look, ai);
+    for (const part of Object.keys(look.parts)) {
+      const fi = this.partFile(look, part, this._actForPart(part, ai, effAi, horseAi));
+      if (fi) out.add(fi);
+    }
+    const sh = this.shadowFile(look, effAi); if (sh) out.add(sh);
     return [...out];
   }
 
@@ -478,7 +507,14 @@ export class JxChar {
 
   // ---------- khung + thứ tự ----------
   // Số khung mỗi hướng của động tác (theo bộ phận chuẩn)
-  frameCount(look, want) { const ai = this.actIndex(look, want), p = ai >= 0 && this.mainPart(look, ai); return p ? this.file(this.partFile(look, p, ai))[3] : 0; }
+  frameCount(look, want) {
+    const ai = this.actIndex(look, want);
+    if (ai < 0) return 0;
+    const p = this.mainPart(look, ai);
+    if (!p) return 0;
+    const { effAi, horseAi } = this._effActs(look, ai);
+    return this.file(this.partFile(look, p, this._actForPart(p, ai, effAi, horseAi)))[3];
+  }
   loops(name) { return LOOP.test(name); }
   // Khung k (0..n-1) tại thời điểm t giây. ms = ms mỗi khung (mặc định 1 vòng engine); duration (giây / lượt) thì chia đều.
   frameAt(n, name, t, ms, duration) {
@@ -551,9 +587,11 @@ export class JxChar {
   draw(ctx, look, opt) {
     const ai = this.actIndex(look, opt.act);
     if (ai < 0) return null;
-    const name = this.meta.acts[ai], main = this.mainPart(look, ai);
+    const { effAi, horseAi } = this._effActs(look, ai);
+    const name = this.meta.acts[effAi] || this.meta.acts[ai], main = this.mainPart(look, ai);
     if (!main) return null;
-    const MF = this.file(this.partFile(look, main, ai)), n = MF[3];
+    const mainAi = this._actForPart(main, ai, effAi, horseAi);
+    const MF = this.file(this.partFile(look, main, mainAi)), n = MF[3];
     const dir = (((opt.dir | 0) % 8) + 8) % 8, sc = opt.scale || 1;
     const k = opt.frame != null ? Math.max(0, Math.min(n - 1, opt.frame | 0)) : this.frameAt(n, name, opt.t, opt.ms, opt.duration);
     const g = this.row(MF, dir) * n + k;
@@ -601,11 +639,12 @@ export class JxChar {
       }
       return r;
     };
-    if (opt.shadow !== false) { const sh = this.shadowFile(look, ai); if (sh) blit(sh, false); }
-    for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
+    if (opt.shadow !== false) { const sh = this.shadowFile(look, effAi); if (sh) blit(sh, false); }
+    for (const code of opt.orderFn ? opt.orderFn(look.sex, effAi, dir, g, k) : this.order(look.sex, effAi, dir, g)) {
       const part = this.codePart[code];
       if (!part || !look.parts[part]) continue;
-      const fi = this.partFile(look, part, ai);
+      const pAi = this._actForPart(part, ai, effAi, horseAi);
+      const fi = this.partFile(look, part, pAi);
       if (!fi) { missing.push(part); continue; }
       const F = this.file(fi);
       const r = blit(fi, F[2] === 1 && F[3] !== n);
@@ -615,7 +654,7 @@ export class JxChar {
       }
       if (r && part === main) drewMain = true;
       for (const fx of this.fxOf[part] || []) {
-        const ff = this.partFile(look, fx, ai);
+        const ff = this.partFile(look, fx, pAi);
         if (!ff) continue;
         const fxCol = this.fxColor(look, fx);
         const FF = this.file(ff);

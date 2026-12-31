@@ -269,6 +269,16 @@ for (const tblDef of TABLES) {
       }
     }
     if (hasAny) {
+      // Drop placeholder-only hair rows (all entries _hr_(141|144|120)_ when rawId is not that family)
+      if (tblDef.part === "hair") {
+        const nonZero = arr.filter(Boolean).map((fi) => String(files[fi - 1]?.[0] || "").split("/").pop());
+        if (nonZero.length && nonZero.every((fn) => /_hr_(141|144|120)_/i.test(fn))) {
+          const bdArr = (outSex[tblDef.sex].rows.body || {})[String(RES_ID_OFFSET + rawId)];
+          const f1 = bdArr ? String(files[(bdArr[2] || 0) - 1]?.[0] || "") : "";
+          const f2 = bdArr ? String(files[(bdArr[3] || 0) - 1]?.[0] || "") : "";
+          if (!/_bd_(141|144|120)_/i.test(f1) && !/_bd_(141|144|120)_/i.test(f2)) continue;
+        }
+      }
       // Same-motion fill pass for armor/helm/hand rows (prevents freezing on Stand when e.g. m.head lacks Free/Melee/Ride acts)
       // IMPORTANT: keep Ride* and on-foot pools strictly isolated! Filling Ride* with on-foot _st01/_wk05 draws the helm ~35px too low
       // (buried in chest on horseback) even when the row already has a real horseback _ha03.spr at RideBowShoot.

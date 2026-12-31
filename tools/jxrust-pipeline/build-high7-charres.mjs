@@ -258,6 +258,16 @@ for (const tblDef of TABLES) {
       if (fi) { arr[ai] = fi; hasAny = true; }
     }
     if (hasAny) {
+      // Drop placeholder-only hair rows (all entries _hr_(141|144|120)_ when rawId is not that family)
+      if (tblDef.part === "hair") {
+        const nonZero = arr.filter(Boolean).map((fi) => String(files[fi - 1]?.[0] || "").split("/").pop());
+        if (nonZero.length && nonZero.every((fn) => /_hr_(141|144|120)_/i.test(fn))) {
+          const bdArr = (outSex[tblDef.sex].rows.body || {})[String(RES_ID_OFFSET + rawId)];
+          const f1 = bdArr ? String(files[(bdArr[2] || 0) - 1]?.[0] || "") : "";
+          const f2 = bdArr ? String(files[(bdArr[3] || 0) - 1]?.[0] || "") : "";
+          if (!/_bd_(141|144|120)_/i.test(f1) && !/_bd_(141|144|120)_/i.test(f2)) continue;
+        }
+      }
       if ((tblDef.group === "helm" || tblDef.group === "armor") && !tblDef.fx) {
         const isRideAct = (name) => /^Ride/.test(name);
         const motionOf = (name) => {
