@@ -707,7 +707,10 @@ export function installVoCong(World) {
       // chưa có mục tiêu hoặc điểm nhắm: tính điểm phía trước theo hướng nhân vật (p.dir) để bấm phím nóng / mobile luôn lướt.
       // mục tiêu đang đứng quá sát (< 100px, vd Mộc nhân): lướt xuyên qua mục tiêu về phía sau để vẫn thấy động tác lướt + bóng mờ và nổ tại chỗ quái
       if (s.style === 1 && k.form === 11) {
-        const reach = this.dashReach(k), minDist = Math.min(reach, 185);
+        const dashSpd = +id === 2805 ? 34 * SCALE : DASH_V * SCALE;
+        const reach = dashSpd * this.dashN(k), minDist = Math.min(reach, +id === 2805 ? 250 : 185);
+        const ck = k.kid ? this.P.vc.sk(k.kid) : null, mi = ck && ck.mis ? this.P.vc.mi(ck.mis) : null;
+        const trailAn = mi && mi.a && (mi.a[1] || mi.a[0]);
         let toPt = null, dashTgt = null, hitAt = null, hitTgt = null;
         if (target && target.alive) {
           const dx = target.x - p.x, dy = (target.y - p.y) * 2, dd = Math.hypot(dx, dy);
@@ -745,8 +748,15 @@ export function installVoCong(World) {
         }
         p.dir = dirOf(toPt[0] - p.x, (toPt[1] - p.y) * 2);
         p.cast = null; this.castPay(id, lv);
-        p.dash = { id, lv, tgt: dashTgt, to: toPt, hitAt, hitTgt, speed: DASH_V * SCALE, left: this.dashN(k) * TICK, gT: 0 };
+        const trail = trailAn ? { spr: trailAn.spr, n: trailAn.n, dirs: trailAn.dirs || 1, h: mi.h || 10, dmgR: mi.dmgR || 3, hitSpr: mi.a && mi.a[3], kid: k.kid, kl: k.kidLv > 0 ? k.kidLv : lv } : null;
+        p.dash = { id, lv, tgt: dashTgt, to: toPt, hitAt, hitTgt, speed: dashSpd, left: this.dashN(k) * TICK, gT: 0, vT: 0, trail, hitSet: new Set() };
         p.ghosts = [{ x: p.x, y: p.y, dir: p.dir, t: p.t, at: this.time }];
+        if (trail) {
+          if (this.P.vc && this.P.vc.warm) { this.P.vc.warm(id); if (k.kid) this.P.vc.warm(k.kid); }
+          // Vòng xoáy vàng bám quanh thân + vòng lửa đầu tiên tại điểm xuất phát (giống PC IMG_5834.mov)
+          this.vfxAt(trail.spr, { n: trail.n, dirs: trail.dirs, interval: 1 }, p, trail.h);
+          this.vfxAt(trail.spr, { n: Math.min(12, trail.n), dirs: trail.dirs, interval: 1 }, { x: p.x, y: p.y }, trail.h);
+        }
         p.atkT = 0; this.setAct(p, "run");
         const snd0 = this.P.vc.sound(this.hero.sex === "f" ? k.snd[1] || k.snd[0] : k.snd[0] || k.snd[1]); if (snd0) this.P.audio.play(snd0, 0.6);
         return;
@@ -891,16 +901,21 @@ export function installVoCong(World) {
     dashEnd(D) {
       const p = this.player, kk = this.P.vc.sk(D.id) || {}, kid = kk.kid, kl = kk.kidLv > 0 ? kk.kidLv : D.lv; if (!kid) return;
       const ck = this.P.vc.sk(kid) || {}, mi = (ck.mis && this.P.vc.mi(ck.mis)) || {};
+      const n = vungO(mi.dmgR);
       if (ck.mis && mi.a && (mi.a[0] || mi.a[1])) {
-        const tgt = D.tgt && D.tgt.alive ? D.tgt : null;
-        this.fire(kid, kl, { root: D.id, x: p.x, y: p.y, tgt, pt: [p.x, p.y] });
-        if (D.hitAt && ldist(p.x, p.y, D.hitAt[0], D.hitAt[1]) > 75) {
-          const ht = D.hitTgt && D.hitTgt.alive ? D.hitTgt : null;
-          this.fire(kid, kl, { root: D.id, x: D.hitAt[0], y: D.hitAt[1], tgt: ht, pt: D.hitAt });
+        const an = mi.a[1] || mi.a[0];
+        this.vfxAt(an.spr, { n: Math.min(14, an.n), dirs: an.dirs || 1, interval: 1 }, { x: p.x, y: p.y }, mi.h || 10);
+        const hs = D.hitSet || (D.hitSet = new Set());
+        for (const e of this.mobs) {
+          if (!e.alive || hs.has(e)) continue;
+          if (inVung(p.x, p.y, e, n) || (D.hitAt && inVung(D.hitAt[0], D.hitAt[1], e, n))) {
+            hs.add(e);
+            this.dashHit(D.id, D.lv, kid, kl, e);
+            if (mi.a[3]) this.vfxAt(mi.a[3].spr, mi.a[3], e, mi.h || 10);
+          }
         }
         return;
       }
-      const n = vungO(mi.dmgR);
       for (const e of this.mobs) if (e.alive && (inVung(p.x, p.y, e, n) || (D.hitAt && inVung(D.hitAt[0], D.hitAt[1], e, n)))) this.dashHit(D.id, D.lv, kid, kl, e);
     },
     // lướt trúng quái: trúng bằng chiêu con (đạn giả để dùng chung misHit: sát thương, choáng, hút máu…) + hình trúng của vũ khí
@@ -1074,6 +1089,20 @@ export function installVoCong(World) {
         } else {
           p.dir = dirOf(dx, dy); if (p.act !== "run") this.setAct(p, "run");
           if ((D.gT += dt) >= 0.03) { D.gT = 0; (p.ghosts = p.ghosts || []).push({ x: p.x, y: p.y, dir: p.dir, t: p.t, at: this.time }); } // bóng mờ (NeedShadow)
+          if (D.trail) {
+            // Dải vòng lửa vàng cuốn theo sau suốt quãng lướt + quét sát thương quái dọc đường
+            if ((D.vT = (D.vT || 0) + dt) >= 0.055) {
+              D.vT = 0;
+              this.vfxAt(D.trail.spr, { n: Math.min(12, D.trail.n), dirs: D.trail.dirs, interval: 1 }, { x: p.x, y: p.y }, D.trail.h);
+            }
+            const nCell = vungO(D.trail.dmgR);
+            for (const e of this.mobs) {
+              if (!e.alive || D.hitSet.has(e) || !inVung(p.x, p.y, e, nCell)) continue;
+              D.hitSet.add(e);
+              this.dashHit(D.id, D.lv, D.trail.kid, D.trail.kl, e);
+              if (D.trail.hitSpr) this.vfxAt(D.trail.hitSpr.spr, D.trail.hitSpr, e, D.trail.h);
+            }
+          }
         }
       }
       if (p.ghosts && p.ghosts.length) p.ghosts = p.ghosts.filter((g) => this.time - g.at < GHOST_T);
