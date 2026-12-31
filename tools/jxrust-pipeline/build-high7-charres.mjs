@@ -176,7 +176,7 @@ function ensureCharSpr(sub, rawName) {
 // JXRUST looks.rs: rawId from gold/platina/weapon tables is 1-based into npcres rows (rows[rawId - 1]).
 const actIndexOf = (name) => {
   const n = String(name || "").trim();
-  const alias = n === "JumpFly" ? "JunpFly" : n;
+  const alias = (n === "JumpFly" || n === "JunpFly") ? "Jump" : n;
   const i = ALL_ACTS.indexOf(n);
   if (i >= 0) return i;
   return ALL_ACTS.indexOf(alias);

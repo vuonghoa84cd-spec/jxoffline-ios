@@ -85,6 +85,10 @@ export class UiWindow {
     const m = def.sec.Main;
     this.el = this._box(m, "jw");
     this.el.style.display = "none";
+    this._open = false;
+    this._hideT = 0;
+    this._raf1 = 0;
+    this._raf2 = 0;
     this.it = this._items(def, this.el);
     this.pages = {};
     for (const [p, pd] of Object.entries(def.pages || {})) {
@@ -226,11 +230,32 @@ export class UiWindow {
   disable(name, on, page) { const t = this.item(name, page); if (t) { t.dis = !!on; t.el.classList.toggle("dis", t.dis); this._paint(t); } return this; }
   hideItem(name, hide, page) { const t = this.item(name, page); if (t) t.el.style.display = hide ? "none" : ""; return this; }
   page(p) { this.cur = p; for (const [k, v] of Object.entries(this.pages)) v.el.style.display = k === p ? "" : "none"; return this; }
-  get visible() { return this.el.style.display !== "none"; }
+  get visible() { return !!this._open; }
   front() { this.z = ++this.mgr.z; this.el.style.zIndex = this.z; }
   show() {
-    const moi = !this.visible;
-    if (moi) { this.el.style.display = ""; if (this.cb.show) this.cb.show(); this.keoVao(); }
+    const moi = !this._open;
+    if (moi) {
+      if (this._hideT) { clearTimeout(this._hideT); this._hideT = 0; }
+      if (this._raf1) { cancelAnimationFrame(this._raf1); this._raf1 = 0; }
+      if (this._raf2) { cancelAnimationFrame(this._raf2); this._raf2 = 0; }
+      this._open = true;
+      this.el.classList.remove("jw-closing", "jw-in");
+      this.el.classList.add("jw-pre");
+      this.el.style.display = "";
+      if (this.cb.show) this.cb.show();
+      this.keoVao();
+      if (this.mgr.onShow) this.mgr.onShow(this);
+      this._raf1 = requestAnimationFrame(() => {
+        this._raf1 = 0;
+        if (!this._open) return;
+        this._raf2 = requestAnimationFrame(() => {
+          this._raf2 = 0;
+          if (!this._open) return;
+          this.el.classList.remove("jw-pre");
+          this.el.classList.add("jw-in");
+        });
+      });
+    }
     this.front();
     if (moi && (XEP_TUI.has(this.key) || this.key === "items")) { const m = this.mgr; requestAnimationFrame(() => m.xepTui()); } // xếp cạnh túi F4
     return this;
@@ -246,6 +271,24 @@ export class UiWindow {
     if (dx) this.el.style.left = this.el.offsetLeft + dx / s + "px";
     if (dy) this.el.style.top = this.el.offsetTop + dy / s + "px";
   }
-  hide() { if (this.visible) { this.el.style.display = "none"; if (this.cb.hide) this.cb.hide(); } return this; }
+  hide() {
+    if (!this._open) return this;
+    this._open = false;
+    if (this._raf1) { cancelAnimationFrame(this._raf1); this._raf1 = 0; }
+    if (this._raf2) { cancelAnimationFrame(this._raf2); this._raf2 = 0; }
+    if (this._hideT) { clearTimeout(this._hideT); this._hideT = 0; }
+    this.el.classList.remove("jw-pre", "jw-in");
+    this.el.classList.add("jw-closing");
+    if (this.cb.hide) this.cb.hide();
+    if (this.mgr.onHide) this.mgr.onHide(this);
+    this._hideT = setTimeout(() => {
+      this._hideT = 0;
+      if (!this._open) {
+        this.el.style.display = "none";
+        this.el.classList.remove("jw-closing");
+      }
+    }, 165);
+    return this;
+  }
   toggle(on = !this.visible) { return on ? this.show() : this.hide(); }
 }

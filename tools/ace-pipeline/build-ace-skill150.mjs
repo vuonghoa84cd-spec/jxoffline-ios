@@ -292,14 +292,7 @@ function compileMissile(mid) {
     }
   }
 
-  // 1073 Thời Thặng Lục Long (mis 335): dùng sprite rồng vàng 150 gốc đầy đủ động tác (\spr\skill\150\gb\gb_150_shishengliulong_c.spr) trong updatejx08/09.pak thay cho bản rút gọn 1 khung/hướng gb_150_zhanggai_zd.spr
-  if (mid === 335) {
-    const h = ensureSpr("\\spr\\skill\\150\\gb\\gb_150_shishengliulong_c.spr");
-    if (h) {
-      const sp = vc.spr[h];
-      a[1] = { spr: h, n: sp.n, dirs: sp.dirs || 16, interval: 1 };
-    }
-  }
+  // 1073 Thời Thặng Lục Long (mis 335): giữ nguyên sprite rồng gốc XOYO/JXRUST (\spr\skill\1502\gb\gb_150_zhanggai_zd.spr — 16 khung, 16 hướng, nhẹ 17x so với shishengliulong_c 7.28MB 128 khung gây tụt FPS)
   // Bổ sung hiệu ứng nổ trúng cho 1069 Vô Ảnh Xuyên (mis 331) để luôn có nổ kể cả dưới cấp 10
   if (mid === 331 && !a[3]) {
     const h = ensureSpr("\\spr\\skill\\1502\\tm\\tm_150_daotang_bz.spr");
@@ -391,13 +384,12 @@ function compileSkill(id) {
   const entry = {
     n: (nsk && nsk.n ? nsk.n.trim() : str("SkillName")) || `Skill #${id}`,
     style,
-    form: id === 1063 || id === 1074 ? 2 : num("MisslesForm", 1), // 1063: 3 đao tỏa quạt; 1074 Bổng Huýnh: 1/2/3/4 tia tỏa quạt + mỗi tia nối đuôi 3 bổng liên tiếp
-    gen: id === 1074 ? 0 : num("MslsGenerate", 0),
-    genData: id === 1074 ? 4 : num("MslsGenerateData", 0),
-    ...(id === 1074 ? { chain: 3 } : {}),
+    form: id === 1063 ? 2 : num("MisslesForm", 1), // 1063: 3 đao tỏa quạt; 1074 Bổng Huýnh giữ nguyên XOYO/JXRUST (MisslesForm=0, MslsGenerate=5, ChildSkillNum=5, không chain)
+    gen: num("MslsGenerate", 0),
+    genData: num("MslsGenerateData", 0),
     ...(mis ? { mis } : {}),
     ...(kid ? { kid } : {}),
-    num: id === 1063 ? 3 : id === 1074 ? 4 : Math.max(1, num("ChildSkillNum", 1)),
+    num: id === 1063 ? 3 : Math.max(1, num("ChildSkillNum", 1)),
     kidLv: num("ChildSkillLevel", -1),
     base: num("BaseSkill", 1),
     anim: num("CharAnimId", 11),
@@ -414,7 +406,7 @@ function compileSkill(id) {
     ...(flyT > 0 ? { flyT } : {}),
     evLv: num("EventSkillLevel", 0),
     doHurt: num("DoHurt", 0),
-    p: id === 1063 || id === 1074 ? [4, 0] : id === 1098 ? [0, 16] : [num("Param1", 0), num("Param2", 0)],
+    p: id === 1063 ? [4, 0] : id === 1098 ? [0, 16] : [num("Param1", 0), num("Param2", 0)],
     tgt: {
       only: num("TargetOnly", 0),
       enemy: num("TargetEnemy", 1),

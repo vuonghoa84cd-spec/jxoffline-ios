@@ -1046,9 +1046,7 @@ body.dt:not(.dt-ngang).dt-nvmo #jxhud .jx-nvbang .jx-nv-dau {
 }
 body.dt:not(.dt-ngang).dt-nvmo #jxhud .jx-nvbang .jx-nv-than {
   max-height: min(260px, calc(var(--dt-day) - var(--sat) - 236px)) !important;
-  background: rgba(168, 174, 180, 0.24) !important;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: rgba(148, 156, 164, 0.30) !important;
   border-color: rgba(210, 218, 224, 0.38) !important;
 }
 body.dt:not(.dt-ngang).dt-nvmo #jxhud .jx-nvbang .jx-nv-muc {
@@ -1075,9 +1073,7 @@ body.dt.dt-ngang.dt-nvmo #jxhud .jx-nvbang .jx-nv-dau {
 }
 body.dt.dt-ngang.dt-nvmo #jxhud .jx-nvbang .jx-nv-than {
   max-height: calc(100dvh - 210px) !important;
-  background: rgba(168, 174, 180, 0.24) !important;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: rgba(148, 156, 164, 0.30) !important;
   border-color: rgba(210, 218, 224, 0.38) !important;
 }
 body.dt.dt-ngang.dt-nvmo #jxhud .jx-nvbang .jx-nv-muc {
@@ -2390,54 +2386,26 @@ body.dt .poster .pt-goi { font-size: 11px; }
 #jxwin .soi-chu { margin-top: 14px; text-align: center; font-size: 12px; color: #8f8a78; }
 #jxwin .soi-chua { display: flex; align-items: center; justify-content: center; height: 100%; padding: 4px; box-sizing: border-box; text-align: center; font: 12px/14px var(--jx); color: #8f8a78; }
 
-/* ===== Viền & Hiệu Ứng Phẩm Chất Trang Bị Chuẩn JX1 PC (Xanh / Tím / Hoàng Kim / Bạch Kim / Tuyệt Đỉnh) ===== */
+/* ===== Viền & Hiệu Ứng Phẩm Chất Trang Bị Chuẩn JX1 PC (GPU opacity only — không repaint box-shadow mỗi khung) ===== */
 .ace-q-xanh { box-shadow: inset 0 0 0 1px rgba(105, 168, 255, 0.85); }
-.ace-q-tim {
-  box-shadow: inset 0 0 0 1.5px #d16bff, inset 0 0 8px rgba(209, 107, 255, 0.55);
-  animation: aceGlowTim 2.2s ease-in-out infinite;
-}
-.ace-q-hk {
-  box-shadow: inset 0 0 0 1.5px #ffd54a, inset 0 0 10px rgba(255, 213, 74, 0.65);
-  animation: aceGlowHK 1.8s ease-in-out infinite;
-}
-.ace-q-hk::after, .ace-q-bk::after, .ace-q-td::after {
+.ace-q-tim { box-shadow: inset 0 0 0 1.5px #d16bff, inset 0 0 8px rgba(209, 107, 255, 0.52); }
+.ace-q-hk { box-shadow: inset 0 0 0 1.5px #ffd54a, inset 0 0 10px rgba(255, 213, 74, 0.62); }
+.ace-q-bk { box-shadow: inset 0 0 0 1.5px #8ef4ff, inset 0 0 11px rgba(142, 244, 255, 0.68); }
+.ace-q-td { box-shadow: inset 0 0 0 2px #ff5a36, inset 0 0 13px rgba(255, 90, 54, 0.78); }
+.ace-q-tim::after, .ace-q-hk::after, .ace-q-bk::after, .ace-q-td::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 3;
+  will-change: opacity;
+  animation: acePulseOp 1.8s ease-in-out infinite;
 }
-.ace-q-hk::after {
-  border: 1.5px solid #ffe46b;
-  background: linear-gradient(125deg, transparent 35%, rgba(255, 240, 140, 0.38) 50%, transparent 65%);
-  background-size: 240% 240%;
-  animation: aceSweep 2.2s linear infinite;
-}
-.ace-q-bk {
-  box-shadow: inset 0 0 0 1.5px #8ef4ff, inset 0 0 11px rgba(142, 244, 255, 0.72);
-  animation: aceGlowBK 1.7s ease-in-out infinite;
-}
-.ace-q-bk::after {
-  border: 1.5px solid #c2fbff;
-  background: linear-gradient(125deg, transparent 32%, rgba(210, 252, 255, 0.48) 50%, transparent 68%);
-  background-size: 240% 240%;
-  animation: aceSweep 1.8s linear infinite;
-}
-.ace-q-td {
-  box-shadow: inset 0 0 0 2px #ff5a36, inset 0 0 13px rgba(255, 90, 54, 0.82);
-  animation: aceGlowTD 1.35s ease-in-out infinite;
-}
-.ace-q-td::after {
-  border: 1.5px solid #ff8c42;
-  background: linear-gradient(125deg, transparent 30%, rgba(255, 130, 60, 0.52) 50%, transparent 70%);
-  background-size: 240% 240%;
-  animation: aceSweep 1.3s linear infinite;
-}
-@keyframes aceGlowTim { 0%,100% { box-shadow: inset 0 0 0 1.5px #c55cff, inset 0 0 6px rgba(197,92,255,.45); } 50% { box-shadow: inset 0 0 0 1.5px #e6a6ff, inset 0 0 12px rgba(220,130,255,.8); } }
-@keyframes aceGlowHK { 0%,100% { box-shadow: inset 0 0 0 1.5px #f5b82e, inset 0 0 7px rgba(255,205,60,.5); } 50% { box-shadow: inset 0 0 0 1.5px #fff08a, inset 0 0 14px rgba(255,225,95,.88); } }
-@keyframes aceGlowBK { 0%,100% { box-shadow: inset 0 0 0 1.5px #5cd6eb, inset 0 0 7px rgba(120,235,255,.55); } 50% { box-shadow: inset 0 0 0 1.5px #e0fdff, inset 0 0 15px rgba(180,250,255,.92); } }
-@keyframes aceGlowTD { 0%,100% { box-shadow: inset 0 0 0 2px #e63917, inset 0 0 9px rgba(255,70,35,.6); } 50% { box-shadow: inset 0 0 0 2px #ffae42, inset 0 0 17px rgba(255,140,60,.95); } }
-@keyframes aceSweep { 0% { background-position: 200% 0%; } 100% { background-position: -100% 100%; } }
+.ace-q-tim::after { border: 1.5px solid #e6a6ff; background: linear-gradient(125deg, transparent 35%, rgba(230, 166, 255, 0.28) 50%, transparent 65%); }
+.ace-q-hk::after { border: 1.5px solid #ffe46b; background: linear-gradient(125deg, transparent 35%, rgba(255, 240, 140, 0.36) 50%, transparent 65%); }
+.ace-q-bk::after { border: 1.5px solid #c2fbff; background: linear-gradient(125deg, transparent 32%, rgba(210, 252, 255, 0.44) 50%, transparent 68%); animation-duration: 1.6s; }
+.ace-q-td::after { border: 1.5px solid #ff8c42; background: linear-gradient(125deg, transparent 30%, rgba(255, 130, 60, 0.48) 50%, transparent 70%); animation-duration: 1.3s; }
+@keyframes acePulseOp { 0%,100% { opacity: 0.35; } 50% { opacity: 0.95; } }
 
 /* ---------- Kinh Mạch thống nhất trong F3 (12 mạch + Khí doanh + Hỗ đổi, 314×356, khớp nền x_d2747f5d.png) ---------- */
 #jxwin .akm-f3 { position: absolute; inset: 0; width: 314px; height: 356px; pointer-events: auto; font: 11px/14px var(--jx), Tahoma, sans-serif; color: #f3ead7; user-select: none; }
@@ -2881,4 +2849,175 @@ body.ipad-pc:not(.dt) .dv:not(.qt) { top: max(20px, env(safe-area-inset-top, 0px
 #ipad-pad.off .ip-dot { background: #7b8d85; box-shadow: none; }
 @media (orientation: portrait) {
   #ipad-pad .ip-joy { bottom: calc(env(safe-area-inset-bottom, 0px) + 215px); }
+}
+
+/* ---------- v48: Chuyển động mở/đóng mượt (GPU opacity + transform/translate) cho toàn bộ cửa sổ & modal ---------- */
+/* 1. Cửa sổ UiWindow (#jxwin .jw) — PC & Mobile (dienthoai.js đặt --jw-x, --jw-y, --jw-s; CSS thêm hiệu ứng --jw-dy, --jw-ds) */
+body:not(.dt) #jxwin > .jw {
+  transform: translate3d(0, var(--jw-dy, 0px), 0) scale(var(--jw-ds, 1));
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+body.dt #jxwin > .jw {
+  transform: translate3d(var(--jw-x, 0px), calc(var(--jw-y, 0px) + var(--jw-dy, 0px)), 0) scale(calc(var(--jw-s, 1) * var(--jw-ds, 1)));
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+#jxwin > .jw.jw-pre { opacity: 0; --jw-dy: 14px; --jw-ds: 0.96; pointer-events: none; transition: none !important; }
+#jxwin > .jw.jw-in { opacity: 1; --jw-dy: 0px; --jw-ds: 1; }
+#jxwin > .jw.jw-closing {
+  opacity: 0;
+  --jw-dy: 10px;
+  --jw-ds: 0.97;
+  pointer-events: none !important;
+  transition: opacity 145ms ease-in, transform 145ms ease-in !important;
+}
+
+/* 2. Bảng dưới mobile (#dt .dt-bang), khung chat (#dt .dt-chatp), bản đồ lớn (#dt .dt-bdl) */
+#dt .dt-bang {
+  display: block !important;
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+  will-change: opacity, transform;
+}
+body.dt-gon #dt .dt-bang {
+  display: block !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 145ms ease-in, transform 145ms ease-in, visibility 0s linear 145ms;
+}
+#dt .dt-chatp {
+  display: flex !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 160ms ease-in, transform 160ms ease-in, visibility 0s linear 160ms;
+  will-change: opacity, transform;
+}
+body.dt-chat #dt .dt-chatp {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto !important;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 190ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+#dt .dt-bdl {
+  display: flex !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+  translate: 0 12px;
+  transition: opacity 150ms ease-in, translate 150ms ease-in, visibility 0s linear 150ms;
+  will-change: opacity, translate;
+}
+#dt .dt-bdl.mo {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto !important;
+  translate: 0 0;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), translate 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
+/* 3. Toàn bộ modal độc lập (GM, Ngoại trang, XOYO, SK12, Bang Hội, Danh Hiệp, Hoạt động, XoyoUi...) */
+#ace-gm-modal,
+#jx-nt-modal,
+#xoyo-nt-modal,
+#jx-sk12-modal,
+#bh-modal,
+#dh-modal,
+.xo-root,
+.hdn-modal {
+  display: flex !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+  transition: opacity 145ms ease-in, visibility 0s linear 145ms;
+  will-change: opacity;
+}
+#ace-gm-modal.on,
+#jx-nt-modal.on,
+#xoyo-nt-modal.on,
+#jx-sk12-modal.on,
+#bh-modal.on,
+#dh-modal.on,
+.xo-root.on,
+.hdn-modal.on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto !important;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+#ace-gm-modal > *,
+#jx-nt-modal > *,
+#xoyo-nt-modal > *,
+#jx-sk12-modal > *,
+#bh-modal > *,
+#dh-modal > *,
+.xo-root > *,
+.hdn-modal > * {
+  translate: 0 12px;
+  scale: 0.96;
+  transition: translate 140ms ease-in, scale 140ms ease-in;
+  will-change: translate, scale;
+}
+#ace-gm-modal.on > *,
+#jx-nt-modal.on > *,
+#xoyo-nt-modal.on > *,
+#jx-sk12-modal.on > *,
+#bh-modal.on > *,
+#dh-modal.on > *,
+.xo-root.on > *,
+.hdn-modal.on > * {
+  translate: 0 0;
+  scale: 1;
+  transition: translate 190ms cubic-bezier(0.22, 1, 0.36, 1), scale 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 4. Bảng F5 mới & Thợ Rèn (giữ nguyên style.transform scale() do JS đặt — chỉ chuyển động bằng opacity + translate) */
+#f5new-win {
+  display: block !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+  translate: 0 12px;
+  transition: opacity 145ms ease-in, translate 145ms ease-in, visibility 0s linear 145ms;
+  will-change: opacity, translate;
+}
+#f5new-win.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto !important;
+  translate: 0 0;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), translate 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+#ace-tr-win {
+  display: block !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+  translate: 0 10px;
+  transition: opacity 140ms ease-in, translate 140ms ease-in, visibility 0s linear 140ms;
+  will-change: opacity, translate;
+}
+#ace-tr-win.on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto !important;
+  translate: 0 0;
+  transition: opacity 175ms cubic-bezier(0.22, 1, 0.36, 1), translate 175ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #jxwin > .jw, #dt .dt-bang, #dt .dt-chatp, #dt .dt-bdl,
+  #ace-gm-modal, #jx-nt-modal, #xoyo-nt-modal, #jx-sk12-modal, #bh-modal, #dh-modal, .xo-root, .hdn-modal,
+  #ace-gm-modal > *, #jx-nt-modal > *, #xoyo-nt-modal > *, #jx-sk12-modal > *, #bh-modal > *, #dh-modal > *, .xo-root > *, .hdn-modal > *,
+  #f5new-win, #ace-tr-win, .ace-q-tim::after, .ace-q-hk::after, .ace-q-bk::after, .ace-q-td::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

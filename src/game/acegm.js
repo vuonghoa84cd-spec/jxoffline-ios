@@ -94,14 +94,14 @@ export const AceGM = {
   async open() {
     this.on = true;
     this.ensureEl();
-    this.el.style.display = "flex";
+    this.el.classList.add("on");
     if (this.tab === "do") await this.loadList();
     else this.render();
   },
 
   close() {
     this.on = false;
-    if (this.el) this.el.style.display = "none";
+    if (this.el) this.el.classList.remove("on");
   },
 
   ensureEl() {
@@ -109,7 +109,7 @@ export const AceGM = {
     const d = document.createElement("div");
     d.id = "ace-gm-modal";
     d.style.cssText =
-      "position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));box-sizing:border-box;font-family:Tahoma,sans-serif;";
+      "position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,.68);align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));box-sizing:border-box;font-family:Tahoma,sans-serif;";
     d.innerHTML = `<div class="agm-box" style="width:min(860px,100%);max-height:calc(100dvh - 20px);overflow:auto;background:#141210;border:2px solid #d4a64a;border-radius:8px;box-shadow:0 14px 48px rgba(0,0,0,.9);color:#f3ead7;padding:12px;box-sizing:border-box;"></div>`;
     d.addEventListener("click", (e) => {
       if (e.target === d) this.close();

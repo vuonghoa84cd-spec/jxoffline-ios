@@ -55,7 +55,7 @@ export class JxChar {
     // Gói hình 3 môn phái mới (Vũ Hồn, Tiêu Dao, Dương Môn — mã từ 15000, thư mục spr3/, 85 động tác + assoc thật)
     try { const r3 = await fetch(base + "jxchar-3factions.json?v=4101"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
     // Gói hình 7 bậc cao (Diệu Dương → Chiến Thần) cho 11 phái cũ (mã từ 25000, thư mục spr4/, tái dùng base/xoyo/spr3)
-    try { const r4 = await fetch(base + "jxchar-high7.json?v=4101"); if (r4.ok) JxChar.ghepXoyo(meta, await r4.json()); } catch {}
+    try { const r4 = await fetch(base + "jxchar-high7.json?v=4801"); if (r4.ok) JxChar.ghepXoyo(meta, await r4.json()); } catch {}
     return new JxChar(base, meta);
   }
 
@@ -509,8 +509,8 @@ export class JxChar {
           const outer = b5[idx], inner = b2[idx], orig = m0[idx];
           const glow = Math.min(1, outer * 1.15 + inner * 0.75);
           if (glow < 0.01) continue;
-          const a = orig > 0.5 ? Math.min(1, glow * 0.52) : Math.min(1, glow * 1.05);
-          const hot = Math.min(0.45, inner * 0.45);
+          const a = orig > 0.5 ? Math.min(1, glow * 0.20) : Math.min(1, glow * 0.88);
+          const hot = Math.min(0.24, inner * 0.24);
           const o = dRow + x * 4;
           od[o] = Math.min(255, Math.round(cr * (1 - hot) + 255 * hot));
           od[o + 1] = Math.min(255, Math.round(cg * (1 - hot) + 255 * hot));

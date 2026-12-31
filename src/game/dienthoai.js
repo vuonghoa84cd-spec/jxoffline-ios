@@ -308,6 +308,11 @@ export class DienThoai {
     this._ngam();
     document.addEventListener("fullscreenchange", () => this._zoomToan());
     if (window.visualViewport) visualViewport.addEventListener("resize", () => this._zoomToan());
+    addEventListener("resize", () => {
+      for (const w of Object.values(this.api.P.win.wins)) { w._dtW = 0; w._dtH = 0; }
+    });
+    this.api.P.win.onShow = () => { if (this.on) this._syncNow(); };
+    this.api.P.win.onHide = () => { if (this.on) this._syncNow(); };
     document.body.classList.toggle("dt-cankhoa", !!this.canKhoa);
     document.body.style.setProperty("--dt-cc", this.canCo);
     this._cuaCan();
@@ -769,6 +774,25 @@ export class DienThoai {
   }
   // xoay dọc: giao diện điện thoại dọc; xoay ngang: điện thoại -> màn ngang (body.dt-ngang), màn to -> về giao diện máy tính (bỏ biến đổi đã đặt
   // cho cửa sổ — uiwin.js layout đặt lại). Đổi dọc <-> ngang: đặt lại hết (chế độ, chỗ cửa sổ) theo bố cục mới
+  _syncNow() {
+    if (!this.on) return;
+    const P = this.api.P, ws = P.win.open(), bang = ws.filter((x) => !GIUA.has(x.key)), H = innerHeight;
+    const mode = bang.length ? "cs" : this.chat ? "chat" : this.ngang ? (this.gh ? "luoi" : "gon") : this.gon ? "gon" : "luoi";
+    const trong = mode === "cs" && bang.length > 0 && bang.every((w) => KHUNG_TRONG.has(w.key));
+    if (this.sig.trong !== trong) { this.sig.trong = trong; document.body.classList.toggle("dt-trong", trong); }
+    this.day = this.ngang ? H : mode === "cs" || mode === "chat" ? this._dayCs(H) : mode === "luoi" ? this._dayLuoi(H) : H - TAB;
+    if (mode !== this.mode) {
+      document.body.classList.remove("dt-" + this.mode); document.body.classList.add("dt-" + mode);
+      if (mode === "chat") { this.sig.chat = null; this.sig.chatCuoi = true; } else this.el.querySelector(".dt-chatp").classList.remove("mo");
+      this.mode = mode;
+      this.el.querySelector(".dt-nutda").textContent = this.ngang && mode === "cs" ? "✕" : mode === "cs" || mode === "chat" || this.ngang ? "Đóng ✕" : "Thu gọn ▾";
+    }
+    if (this.sig.day !== this.day) {
+      this.sig.day = this.day; document.body.style.setProperty("--dt-day", this.day + "px");
+      document.body.classList.toggle("dt-thap", !this.ngang && this.day - TREN < 300);
+    }
+    this._xepCuaSo(ws, bang);
+  }
   _apDung(on, ngang) {
     const doi = this.on && on;
     this.on = on; this.ngang = !!ngang; this.neo = null;
@@ -777,7 +801,14 @@ export class DienThoai {
     this._datCo(on && !this.mt ? this.co : 1);
     if (!on || doi) {
       document.body.classList.remove("dt-" + this.mode, "dt-thap", "dt-cando", "dt-hang", "dt-noi-co", "dt-sap-co", "dt-trong"); this.mode = ""; this.sig = {}; this._thaCan(); this._thoiKeo(true);
-      for (const w of Object.values(this.api.P.win.wins)) { w.el.style.transform = ""; w.el._dtTf = ""; w.el._dtAn = false; w.el.classList.remove("dt-an"); }
+      for (const w of Object.values(this.api.P.win.wins)) {
+        w.el.style.transform = "";
+        w.el.style.removeProperty("--jw-x");
+        w.el.style.removeProperty("--jw-y");
+        w.el.style.removeProperty("--jw-s");
+        w.el._dtTf = ""; w.el._dtAn = false; w._dtW = 0; w._dtH = 0;
+        w.el.classList.remove("dt-an");
+      }
       this.hanhEl.style.display = "none"; this.thuTu.clear();
       if (!on) this._moBdl(false); // về giao diện máy tính: đóng bản đồ lớn (dọc <-> ngang: giữ, tự vẽ lại theo khung mới)
     }
@@ -791,8 +822,21 @@ export class DienThoai {
     for (const w of [...bang].reverse()) if (!this.thuTu.has(w)) this.thuTu.set(w, ++this.soMo); // mở cùng lúc: cái dưới (mở trước) trước
     for (const w of this.thuTu.keys()) if (!bang.includes(w)) this.thuTu.delete(w);
     const W = innerWidth, H = innerHeight, dat = (w, x, y, k) => {
-      const t = `translate(${Math.round(x)}px,${Math.round(y)}px) scale(${k.toFixed(4)})`;
-      if (w.el._dtTf !== t) { w.el._dtTf = t; w.el.style.transform = t; }
+      const rx = Math.round(x), ry = Math.round(y), rk = k.toFixed(4), key = `${rx}|${ry}|${rk}`;
+      if (w.el._dtTf !== key) {
+        w.el._dtTf = key;
+        w.el.style.setProperty("--jw-x", rx + "px");
+        w.el.style.setProperty("--jw-y", ry + "px");
+        w.el.style.setProperty("--jw-s", rk);
+      }
+    };
+    const co = (w) => {
+      if (!w._dtW || !w._dtH) {
+        const m = w.def && w.def.sec && w.def.sec.Main;
+        w._dtW = (m && (m.w || (m.img && m.img.w))) || w.el.offsetWidth || 1;
+        w._dtH = (m && (m.h || (m.img && m.img.h))) || w.el.offsetHeight || 1;
+      }
+      return [w._dtW, w._dtH];
     };
     const rieng = bang.length > 0 && RIENG.has(bang[0].key), trong = bang.length > 0 && bang.every((w) => KHUNG_TRONG.has(w.key)), tmNut = this.el.querySelector(".dt-tmnut"), bagNut = this.el.querySelector(".dt-nutbag");
     const CUA_TUI = new Set(["shop", "store", "itemex", "giao", "sap", "chotroi"]);
@@ -817,13 +861,13 @@ export class DienThoai {
     if (bang.length && this.ngang) {
       // màn ngang — trang chức năng: mọi cửa sổ cạnh nhau theo thứ tự mở (Hành trang: Trang bị · Túi tử mẫu · Hành trang), cao hết màn, giữa
       // khoảng từ cột thẻ tới nút ✕ góc phải (4 bảng chính dt-trong ẩn nút ✕ ngoài -> lấy tới sát mép phải)
-      const L = rieng ? [bang[0]] : bang.slice().sort((a, b) => this.thuTu.get(a) - this.thuTu.get(b)), co = (w) => [w.el.offsetWidth || 1, w.el.offsetHeight || 1];
+      const L = rieng ? [bang[0]] : bang.slice().sort((a, b) => this.thuTu.get(a) - this.thuTu.get(b));
       const x0 = RAY + 6, x1 = trong ? W - 8 : W - 48, tong = L.reduce((t, w) => t + co(w)[0], 0) + (L.length - 1) * 6, cao = Math.max(...L.map((w) => co(w)[1]));
       const k = Math.min(1.3, (x1 - x0) / tong, (H - 8) / cao), y = Math.max(4, (H - cao * k) / 2);
       let x = x0 + (x1 - x0 - tong * k) / 2;
       for (const w of L) { dat(w, x, y, k); x += (co(w)[0] + 6) * k; }
     } else if (bang.length) {
-      const yTop = this.day + (trong ? 4 : 38), cao = H - TAB - 4 - yTop, hai = rieng ? [bang[0]] : bang.slice(0, 2).sort((a, b) => this.thuTu.get(a) - this.thuTu.get(b)), co = (w) => [w.el.offsetWidth || 1, w.el.offsetHeight || 1];
+      const yTop = this.day + (trong ? 4 : 38), cao = H - TAB - 4 - yTop, hai = rieng ? [bang[0]] : bang.slice(0, 2).sort((a, b) => this.thuTu.get(a) - this.thuTu.get(b));
       const maxH = Math.max(...hai.map((w) => co(w)[1])), tong = hai.reduce((t, w) => t + co(w)[0], 0) + (hai.length - 1) * 4, k = Math.min(1.3, (W - 8) / tong, cao / maxH);
       const y0 = trong ? yTop + Math.max(0, (cao - maxH * k) / 2) : yTop;
       let x = (W - tong * k) / 2;
@@ -835,7 +879,7 @@ export class DienThoai {
     if (tmNut && tmNut.style.display !== (tmHien ? "block" : "none")) tmNut.style.display = tmHien ? "block" : "none";
     const trenSafe = TREN + this._sat();
     for (const w of ws.filter((x) => GIUA.has(x.key))) {
-      const cw = w.el.offsetWidth || 1, ch = w.el.offsetHeight || 1;
+      const [cw, ch] = co(w);
       if (this.ngang) { const k = Math.min(1.15, (W - 8) / cw, (H - 8) / ch); dat(w, (W - cw * k) / 2, (H - ch * k) / 2, k); continue; } // màn ngang: giữa màn
       const k = Math.min(1.15, (W - 4) / cw, Math.max(120, H - trenSafe - TAB - 14) / ch);
       dat(w, (W - cw * k) / 2, Math.max(trenSafe + 6, Math.min(H - TAB - ch * k - 6, (H - ch * k) / 2 - 20)), k);
