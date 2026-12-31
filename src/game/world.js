@@ -1041,7 +1041,7 @@ export class World {
       // anh 16/11: Tiếp cận tối đa = tầm chiêu xa nhất của phái (vocong.js tamPhai — số cũ lưu lớn hơn thì kẹp); đánh boss (auto.js laBoss): tự đánh hay đánh
       // tay, phái tầm xa phải vào trong BOSS_TAM rồi mới đánh (phái áp sát tầm ≤ 75 không đổi) — đòn từ xa hơn cũng không tính (hit / misHit: gầnBoss)
       const tc0 = PK ? (PK.tiepTam ? 0 : PK.tiep) : AD && AD.tiep, tc = tc0 > 0 ? Math.min(tc0, this.tamPhai()) : 0, tiep = this.auto && !p.manual && tc > 0 ? tc * SCALE : Infinity;
-      const reach = Math.min(plan ? plan.range : p.reach, tiep, PK && this.pkTam && !p.manual ? this.pkTam : Infinity, laBoss(m) ? BOSS_TAM * SCALE : Infinity); // PK: còn bùa hại chưa ra thì tới tầm bùa trước (pkHai)
+      const reach = Math.min(plan ? plan.range : p.reach, plan && plan.dash ? Infinity : tiep, PK && this.pkTam && !p.manual ? this.pkTam : Infinity, laBoss(m) ? BOSS_TAM * SCALE : Infinity); // PK: còn bùa hại chưa ra thì tới tầm bùa trước (pkHai); chiêu lướt (form 11): không kẹp theo Tiếp cận
       // trong tầm là đánh — đạn (võ công, ám khí) bay qua vật cản nên không cần đường thẳng trống (bản trước phải chạy vòng tìm góc trống).
       // Đứng trong khu an toàn: chưa đánh — con ở ngoài thì đi ra khỏi cổng rồi mới đánh (như client: qua trap cổng mới sang trạng thái chiến
       // đấu); con cũng ở trong khu an toàn thì bỏ, báo

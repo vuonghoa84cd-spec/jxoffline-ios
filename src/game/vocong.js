@@ -589,6 +589,7 @@ export function installVoCong(World) {
     // Đảm bảo nhân vật không bao giờ đứng ở mép AttackRadius mà đạn bay hết đời trước khi chạm quái (0 sát thương). null = đạn sinh trực tiếp tại mục tiêu (form 6 / move 7).
     zoneReach(id, lv = this.skLv(id)) {
       let k = this.P.vc && this.P.vc.sk(id);
+      if (!k || (k.style === 1 && k.form === 11)) return null;
       const rootId = id;
       let ckId = id;
       for (let i = 0; k && !k.mis && k.kid && i < 3; i++) { ckId = k.kid; k = this.P.vc.sk(k.kid); }
@@ -673,7 +674,8 @@ export function installVoCong(World) {
       if (!c.ok && c.horse === 1 && this.auto && !p.manual) { if (this.doiNgua(false)) return this.atkPlan(); return { id: want, lv, range, block: true }; } // chưa đủ 3 giây từ lần lên ngựa: đứng chờ
       if (!c.ok && c.horse && p.once !== want) { this.skMsg(c.why); return { id: want, lv, range, block: true }; }
       if (!c.ok) { if (p.once === want && !c.cd) { p.once = null; this.skMsg(c.why); } else if (c.mp) this.skMsg(c.why); return null; }
-      return { id: want, lv, range };
+      const rkPlan = s.style === 1 && this.P.vc.sk(want);
+      return { id: want, lv, range, ...(rkPlan && rkPlan.form === 11 ? { dash: true } : {}) };
     },
     skMsg(t) { if (this.onSkMsg && (this.time - (this._skMsgT || -9) > 3 || t !== this._skMsgL)) { this._skMsgT = this.time; this._skMsgL = t; this.onSkMsg(t); } },
     // bắt đầu ra chiêu id (đã đứng trong tầm): động tác đánh / thi pháp, hình vận công + tiếng hô; đạn ra ở HIT_AT của động tác (castFire)
@@ -702,16 +704,50 @@ export function installVoCong(World) {
       // chiêu, 960 ở cấp 20). Tầm chiêu ("Phạm vi hiệu quả") chỉ là khoảng cách được ra chiêu; cú lướt chạy DASH_V, lâu nhất dashN vòng
       // (10 vòng = 310 đơn vị), tới nơi / vướng vật cản / hết vòng thì đánh ngay tại chỗ (động tác 0 khung, không vung — dashEnd). Không cần
       // mục tiêu: lướt về điểm nhắm; có bóng mờ (NeedShadow)
-      // chưa có mục tiêu hoặc điểm nhắm: tính điểm phía trước theo hướng nhân vật (p.dir) để bấm phím nóng / mobile luôn lướt
+      // chưa có mục tiêu hoặc điểm nhắm: tính điểm phía trước theo hướng nhân vật (p.dir) để bấm phím nóng / mobile luôn lướt.
+      // mục tiêu đang đứng quá sát (< 100px, vd Mộc nhân): lướt xuyên qua mục tiêu về phía sau để vẫn thấy động tác lướt + bóng mờ và nổ tại chỗ quái
       if (s.style === 1 && k.form === 11) {
-        let toPt = target && target.alive ? [target.x, target.y] : point;
-        if (!toPt) {
-          const R = this.dashReach(k), ang = (p.dir * Math.PI) / 4;
-          toPt = [p.x - Math.sin(ang) * R, p.y + (Math.cos(ang) * R) / 2];
+        const reach = this.dashReach(k), minDist = Math.min(reach, 185);
+        let toPt = null, dashTgt = null, hitAt = null, hitTgt = null;
+        if (target && target.alive) {
+          const dx = target.x - p.x, dy = (target.y - p.y) * 2, dd = Math.hypot(dx, dy);
+          if (dd >= 100) {
+            toPt = [target.x, target.y];
+            dashTgt = target;
+          } else {
+            const ang = (p.dir * Math.PI) / 4;
+            let ux = dd > 4 ? dx / dd : -Math.sin(ang), uy = dd > 4 ? dy / dd : Math.cos(ang);
+            let dist = minDist;
+            let tx = p.x + ux * dist, ty = p.y + (uy * dist) / 2;
+            while (dist >= 60 && !this.map.walkable(tx, ty)) { dist -= 25; tx = p.x + ux * dist; ty = p.y + (uy * dist) / 2; }
+            if (!this.map.walkable(tx, ty)) {
+              // trước mặt vướng tường: thử lùi ngược lại
+              ux = -ux; uy = -uy; dist = minDist;
+              tx = p.x + ux * dist; ty = p.y + (uy * dist) / 2;
+              while (dist >= 60 && !this.map.walkable(tx, ty)) { dist -= 25; tx = p.x + ux * dist; ty = p.y + (uy * dist) / 2; }
+            }
+            toPt = this.map.walkable(tx, ty) ? [tx, ty] : [target.x, target.y];
+            hitAt = [target.x, target.y];
+            hitTgt = target;
+          }
+        } else if (!point) {
+          const ang = (p.dir * Math.PI) / 4;
+          toPt = [p.x - Math.sin(ang) * reach, p.y + (Math.cos(ang) * reach) / 2];
+        } else {
+          const dx = point[0] - p.x, dy = (point[1] - p.y) * 2, dd = Math.hypot(dx, dy);
+          if (dd < 80) {
+            const ang = (p.dir * Math.PI) / 4;
+            const ux = dd > 4 ? dx / dd : -Math.sin(ang), uy = dd > 4 ? dy / dd : Math.cos(ang);
+            toPt = [p.x + ux * minDist, p.y + (uy * minDist) / 2];
+          } else {
+            toPt = point;
+          }
         }
+        p.dir = dirOf(toPt[0] - p.x, (toPt[1] - p.y) * 2);
         p.cast = null; this.castPay(id, lv);
-        p.dash = { id, lv, tgt: target && target.alive ? target : null, to: toPt, speed: DASH_V * SCALE, left: this.dashN(k) * TICK, gT: 0 };
-        p.ghosts = []; p.atkT = 0; this.setAct(p, "run");
+        p.dash = { id, lv, tgt: dashTgt, to: toPt, hitAt, hitTgt, speed: DASH_V * SCALE, left: this.dashN(k) * TICK, gT: 0 };
+        p.ghosts = [{ x: p.x, y: p.y, dir: p.dir, t: p.t, at: this.time }];
+        p.atkT = 0; this.setAct(p, "run");
         const snd0 = this.P.vc.sound(this.hero.sex === "f" ? k.snd[1] || k.snd[0] : k.snd[0] || k.snd[1]); if (snd0) this.P.audio.play(snd0, 0.6);
         return;
       }
@@ -857,11 +893,15 @@ export function installVoCong(World) {
       const ck = this.P.vc.sk(kid) || {}, mi = (ck.mis && this.P.vc.mi(ck.mis)) || {};
       if (ck.mis && mi.a && (mi.a[0] || mi.a[1])) {
         const tgt = D.tgt && D.tgt.alive ? D.tgt : null;
-        this.fire(kid, kl, { root: D.id, x: p.x, y: p.y, tgt, pt: tgt ? [tgt.x, tgt.y] : D.to });
+        this.fire(kid, kl, { root: D.id, x: p.x, y: p.y, tgt, pt: [p.x, p.y] });
+        if (D.hitAt && ldist(p.x, p.y, D.hitAt[0], D.hitAt[1]) > 75) {
+          const ht = D.hitTgt && D.hitTgt.alive ? D.hitTgt : null;
+          this.fire(kid, kl, { root: D.id, x: D.hitAt[0], y: D.hitAt[1], tgt: ht, pt: D.hitAt });
+        }
         return;
       }
       const n = vungO(mi.dmgR);
-      for (const e of this.mobs) if (e.alive && inVung(p.x, p.y, e, n)) this.dashHit(D.id, D.lv, kid, kl, e);
+      for (const e of this.mobs) if (e.alive && (inVung(p.x, p.y, e, n) || (D.hitAt && inVung(D.hitAt[0], D.hitAt[1], e, n)))) this.dashHit(D.id, D.lv, kid, kl, e);
     },
     // lướt trúng quái: trúng bằng chiêu con (đạn giả để dùng chung misHit: sát thương, choáng, hút máu…) + hình trúng của vũ khí
     dashHit(id, lv, kid, kl, e) {
@@ -875,8 +915,11 @@ export function installVoCong(World) {
       const d = this.P.vc.mi(k.mis); if (!d) return;
       const s = this.skDef(id), A = lvAttrs(s, lv);
       const Ar = o.root && o.root !== id ? lvAttrs(this.skDef(o.root), lv) : null;
+      const rk = this.P.vc.sk(o.root), rootIsDash = rk && rk.style === 1 && rk.form === 11;
       const n = Math.max(1, (A.skill_misslenum_v && A.skill_misslenum_v[0]) || k.num || 1);
-      const speed = ((A.missle_speed_v && A.missle_speed_v[0]) || (Ar && Ar.missle_speed_v && Ar.missle_speed_v[0]) || d.speed || 0) * SCALE;
+      // Chiêu lướt (form 11, vd Long Diệu Xung Phong 2805): missle_speed_v trên chiêu gốc là tốc độ LƯỚT của nhân vật,
+      // không được truyền cho đạn nổ con (MI 529 speed=1) kẻo vòng sáng bắn vút đi xa khỏi chỗ đáp
+      const speed = ((A.missle_speed_v && A.missle_speed_v[0]) || (!rootIsDash && Ar && Ar.missle_speed_v && Ar.missle_speed_v[0]) || d.speed || 0) * SCALE;
       const life = (A.missle_lifetime_v && A.missle_lifetime_v[0]) || (Ar && Ar.missle_lifetime_v && Ar.missle_lifetime_v[0]) || d.life || 1;
       const tx = o.pt ? o.pt[0] : o.x + 1, ty = o.pt ? o.pt[1] : o.y, a0 = Math.atan2((ty - o.y) * 2, tx - o.x) || 0;
       const src = { id, lv, root: o.root, k, enemy: !!(s && s.target.enemy), depth: o.depth || 0, lap: o.lap || 1, who: o.who || null, once: o.once || null, ao: !!o.ao, goc: o.goc || null, ptA: o.ptA || null, tkA: o.tkA || null, isAuto: !!o.isAuto,
@@ -884,7 +927,7 @@ export function installVoCong(World) {
         fe: A.skill_flyevent || (k.ev && k.ev.fly ? [1, k.flyT || 10, k.ev.fly] : null) }; // fe: sự kiện bay (misStep — tính sẵn) // ptA: phân thân / bot ra chiêu (nhanvatmay.js — ptTrung; tkbot.js — tkTrung); tkA: đòn Tống Kim
       // chiêu cận chiến đánh nhiều đòn (Thiên Vương…): MỌI đạn của 1 nhát dùng chung sổ "đã trúng" -> mỗi con chỉ ăn 1 lần / nhát (anh 28/10
       // lần 3: Phá Thiên Trảm 1 nhát ra 3 đạn xếp hàng, cả 3 trúng 1 con thành 3 số sát thương — "vô địch quá"; Truy Phong Quyết 3 đạn xòe cũng vậy)
-      const rk = this.P.vc.sk(o.root), chung = rk && rk.style === 1 && rk.form === 12 ? new Map() : null;
+      const chung = rk && rk.style === 1 && rk.form === 12 ? new Map() : null;
       const mk = (x, y, a, delay = 0, idx = 0) => {
         const m = { src, d, x, y, x0: x, y0: y, a, speed, life, t: -delay, tgt: o.tgt || null, hit: chung || new Map(o.skip && d.move !== 0 ? [[o.skip, Infinity]] : []), n: 0 };
         if (d.star) { m.tx = tx; m.ty = ty; m.starIdx = idx; }
@@ -1030,7 +1073,7 @@ export function installVoCong(World) {
           if (p.hp > 0) { if (dd > 0) p.dir = dirOf(dx, dy); this.dashEnd(D); this.setAct(p, "stand"); }
         } else {
           p.dir = dirOf(dx, dy); if (p.act !== "run") this.setAct(p, "run");
-          if ((D.gT += dt) >= 0.05) { D.gT = 0; (p.ghosts = p.ghosts || []).push({ x: p.x, y: p.y, dir: p.dir, t: p.t, at: this.time }); } // bóng mờ (NeedShadow)
+          if ((D.gT += dt) >= 0.03) { D.gT = 0; (p.ghosts = p.ghosts || []).push({ x: p.x, y: p.y, dir: p.dir, t: p.t, at: this.time }); } // bóng mờ (NeedShadow)
         }
       }
       if (p.ghosts && p.ghosts.length) p.ghosts = p.ghosts.filter((g) => this.time - g.at < GHOST_T);
