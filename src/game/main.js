@@ -3056,7 +3056,7 @@ function moChoDt() {
 function doItem(b) {
   if (!hero) return Promise.resolve(false);
   if (b.act === "xep" && b.kho === "tui") return xepTui(b);
-  return Net.doItem(hero.slot | 0, b).then((j) => { applyServer(j); if (j.msg) P.hud.msg(j.msg); P.audio.ui("click"); return true; })
+  return Net.doItem(hero.slot | 0, b).then((j) => { applyServer(j); if (KinhMach && KinhMach.on) try { KinhMach.refreshFromHero(); } catch {} if (j.msg) P.hud.msg(j.msg); P.audio.ui("click"); return true; })
     .catch((e) => { if (e.ma !== "het-phien" && !e.boQua) P.hud.msg(e.message); return false; }); // boQua: bấm Hủy ở khung mật khẩu cấp 2
 }
 // Sắp xếp hành trang (anh 06/11 — máy chủ may-chu/do.js act xep dồn chồng thuốc: chồng bị dồn mất mã u). Thuốc đã uống mà chưa báo (pending.uong

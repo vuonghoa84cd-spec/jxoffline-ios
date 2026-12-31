@@ -2158,6 +2158,28 @@ function lam(h, b, key, tk) { // tk: tài khoản (api.js /api/do) — việc đ
       const res = require("./kinh-mach.js").addKinhMach(h, tongCn, tongHmd);
       return { msg: `Phân giải ${dem} đồ xanh (≤ ${maxDong} dòng): nhận +${res.added.toLocaleString("vi-VN")} Chân Nguyên, +${res.addedHmd} Hộ Mạch Đơn` };
     }
+    case "thanhLy": {
+      const mode = b.mode === "all" ? "all" : "xanh";
+      const laTrangBiTl = (o) => {
+        if (!o || !o.k || o.vv || o.op) return false;
+        if (o.kbh && (o.kbh | 0) !== KBH_TAM) return false;
+        const x = BY.get(o.k);
+        if (!x || x.ktc || x.thuoc || x.phu || x.t < 0 || x.t > 9) return false;
+        if (mode === "xanh") {
+          if (o.tim || o.dt || /^ace:/.test(o.k) || x.ace) return false;
+        }
+        return true;
+      };
+      let dem = 0;
+      for (let idx = h.bag.length - 1; idx >= 0; idx--) {
+        if (laTrangBiTl(h.bag[idx])) {
+          h.bag.splice(idx, 1);
+          dem++;
+        }
+      }
+      if (!dem) loi(mode === "all" ? "Không có trang bị nào (chưa khóa vĩnh viễn) trong túi để thanh lý" : "Không có trang bị xanh/trắng nào trong túi để thanh lý");
+      return { msg: `Đã thanh lý ${dem} trang bị${mode === "all" ? " trong hành trang" : " xanh/trắng"}` };
+    }
   }
   loi("Không rõ việc");
 }

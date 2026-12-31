@@ -861,11 +861,26 @@ export class GameWindows {
     w.cb.show = () => { this._bagSig = null; if (this.cho) this.cho.veNut(); };
     this._nutXep(w, () => "tui", "hành trang");
     this._nutPhanGiai(w);
+    this._nutThanhLy(w);
+  }
+  _bagPopup(anchorEl, mucs) {
+    document.querySelectorAll(".jx-menu.jw-bag-menu").forEach((x) => x.remove());
+    const m = document.createElement("div");
+    m.className = "jx-menu jw-bag-menu";
+    for (const it of mucs) {
+      const d = document.createElement("div");
+      d.textContent = it.label;
+      if (it.cls) d.className = it.cls;
+      d.onclick = (e) => { e.stopPropagation(); m.remove(); it.fn(); };
+      m.appendChild(d);
+    }
+    popup(m, anchorEl.getBoundingClientRect(), "down");
   }
   _nutPhanGiai(w) {
     const box = w.node("ItemBox"), s = w.def.sec.ItemBox, el = document.createElement("div");
-    el.className = "jw-i jw-xep";
-    Object.assign(el.style, { left: s.x + (s.hUnits || 6) * UNIT - 116 + "px", top: s.y - 12 + "px", width: "62px", backgroundImage: `url(${this.W.base}img/xep_the.png)` });
+    el.className = "jw-i jw-xep jw-pg";
+    const rightEdge = s.x + (s.hUnits || 6) * UNIT;
+    Object.assign(el.style, { left: rightEdge - 78 - 6 - 86 + "px", top: s.y - 24 + "px", width: "86px" });
     el.innerHTML = '<span class="jw-xepchu">Phân giải</span>';
     el.title = "Phân giải trang bị xanh dư hoặc Bảo rương đồ xanh thành Chân Nguyên + Hộ Mạch Đơn";
     el.onmousedown = (e) => e.preventDefault();
@@ -876,7 +891,8 @@ export class GameWindows {
       const DONG_CN = [0, 20, 25, 40, 70, 120, 200];
       const tri = (o) => {
         const x = ItemDB.item(o.k);
-        const cn = Math.round((DONG_CN[Math.min(6, Math.max(1, (o.d || []).length))] || 20) * ((x && x.lv ? x.lv : o.m || 1) >= 80 ? 1.3 : (x && x.lv ? x.lv : o.m || 1) >= 50 ? 1.1 : 1));
+        const lv = Math.max(1, (x && x.lv) || o.m || 1);
+        const cn = Math.round((DONG_CN[Math.min(6, Math.max(1, (o.d || []).length))] || 20) * (lv >= 80 ? 1.3 : lv >= 50 ? 1.1 : 1));
         return [cn, Math.max(1, Math.round(cn / 10))];
       };
       const laXanh = (o) => {
@@ -898,8 +914,60 @@ export class GameWindows {
       if (r6.n) mucs.push({ label: `Tất cả đồ xanh (${r6.n} món → +${r6.cn} CN, +${r6.hmd} HMĐ)`, fn: () => api.doItem({ act: "phanGiai", all: 1, maxDong: 6 }) });
       if (rxN) mucs.push({ label: `Đổi ${rxN} Bảo rương đồ xanh (+${rxN * 60} CN, +${rxN * 6} HMĐ)`, fn: () => api.doItem({ act: "phanGiai", rx: 1 }) });
       if (!mucs.length) return api.msg("Không có đồ xanh hoặc Bảo rương đồ xanh nào để phân giải");
-      const rr = el.getBoundingClientRect();
-      popup(rr.left, rr.bottom + 2, mucs);
+      this._bagPopup(el, mucs);
+    };
+    box.parentNode.appendChild(el);
+  }
+  _nutThanhLy(w) {
+    const box = w.node("ItemBox"), s = w.def.sec.ItemBox, el = document.createElement("div");
+    el.className = "jw-i jw-xep jw-tl";
+    const rightEdge = s.x + (s.hUnits || 6) * UNIT;
+    Object.assign(el.style, { left: rightEdge - 78 - 6 - 86 - 6 - 82 + "px", top: s.y - 24 + "px", width: "82px" });
+    el.innerHTML = '<span class="jw-xepchu">Thanh lý</span>';
+    el.title = "Thanh lý trang bị trong túi (quần áo, vũ khí, nhẫn, hạng liên, ngọc bội… — giữ nguyên đồ đang mặc, khóa vĩnh viễn, thuốc, nguyên liệu, ngựa, mặt nạ, phi phong, ấn, trang sức)";
+    el.onmousedown = (e) => e.preventDefault();
+    el.onclick = (e) => {
+      e.stopPropagation(); this._hideTip();
+      const api = this.api, h = api.hero(); if (!h) return;
+      if (this.hand) return api.msg("Đặt món đang cầm xuống rồi mới thanh lý");
+      if (this._gd) return api.msg("Đang giao dịch, không thể thanh lý");
+      if (this.giaoMo) return api.msg("Đang giao vật phẩm — đóng khung Giao vật phẩm rồi mới thanh lý");
+      if (this.cho && this.cho.dinhGiaMo) return api.msg("Đang định giá bày bán — tắt Định giá rồi mới thanh lý");
+      const laTrangBi = (o) => {
+        if (!o || !o.k || o.vv || o.op) return false;
+        if (o.kbh && (o.kbh | 0) !== 1) return false;
+        const x = ItemDB.item(o.k);
+        return !!(x && !x.ktc && !x.thuoc && !x.phu && x.t >= 0 && x.t <= 9);
+      };
+      const laQuy = (o) => {
+        const x = ItemDB.item(o.k);
+        return !!(o.tim || o.dt || /^ace:/.test(o.k) || (x && x.ace));
+      };
+      let nXanh = 0, nAll = 0, nQuy = 0;
+      for (const o of h.bag || []) {
+        if (!laTrangBi(o)) continue;
+        nAll++;
+        if (laQuy(o)) nQuy++;
+        else nXanh++;
+      }
+      const mucs = [];
+      if (nXanh) mucs.push({
+        label: `Xóa đồ xanh/trắng (${nXanh} món)`,
+        fn: () => api.doItem({ act: "thanhLy", mode: "xanh" }),
+      });
+      if (nAll) mucs.push({
+        label: nQuy ? `Xóa TẤT CẢ trang bị (${nAll} món, gồm ${nQuy} HK/BK/tím/DT)` : `Xóa TẤT CẢ trang bị (${nAll} món)`,
+        cls: "jw-bag-danger",
+        fn: async () => {
+          if (nQuy > 0) {
+            const ok = await this.hoi(`Xóa <color=yellow>${nAll}<color> trang bị trong túi (gồm <color=yellow>${nQuy}<color> món HK/BK/tím/Dã Tẩu)?<enter>Không thể hoàn tác. Đồ đang mặc, khóa vĩnh viễn, thuốc, nguyên liệu, ngựa, mặt nạ, phi phong, ấn, trang sức được giữ lại.`, "Xóa hết", "Hủy");
+            if (!ok) return;
+          }
+          api.doItem({ act: "thanhLy", mode: "all" });
+        },
+      });
+      if (!mucs.length) return api.msg("Không có trang bị nào (chưa khóa vĩnh viễn) trong túi để thanh lý");
+      this._bagPopup(el, mucs);
     };
     box.parentNode.appendChild(el);
   }
@@ -1589,8 +1657,10 @@ export class GameWindows {
   // kho() = "tui" | 0 | 1–3 | "tm" | null. Chỉ xếp khi bấm nút (túi không bao giờ tự xếp — anh 25/10); không hỏi lại
   _nutXep(w, kho, ten) {
     const box = w.node("ItemBox"), s = w.def.sec.ItemBox, el = document.createElement("div");
-    el.className = "jw-i jw-xep";
-    Object.assign(el.style, { left: s.x + (s.hUnits || 6) * UNIT - 50 + "px", top: s.y - 12 + "px", backgroundImage: `url(${this.W.base}img/xep_the.png)` });
+    const isBag = (s.hUnits || 6) >= 12;
+    const bw = isBag ? 78 : 74;
+    el.className = "jw-i jw-xep" + (isBag ? "" : " jw-xep-sm");
+    Object.assign(el.style, { left: s.x + (s.hUnits || 6) * UNIT - bw + "px", top: s.y - (isBag ? 24 : 22) + "px", width: bw + "px" });
     el.innerHTML = '<span class="jw-xepchu">Sắp xếp</span>';
     el.title = `Sắp xếp ${ten}: dồn các chồng cùng loại, xếp gọn theo loại (món khóa bảo hiểm để riêng)`; // _tipChu: khung chú thích của client
     el.onmousedown = (e) => e.preventDefault();

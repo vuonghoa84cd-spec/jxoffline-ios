@@ -211,8 +211,14 @@ html, body, button, input, select { font-family: var(--font); }
   font: 13px/13px var(--jx); font-style: normal; color: #fff; text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000, 1px 1px #000, -1px -1px #000; }
 #jxhud .jx-inback { background-repeat: no-repeat; pointer-events: none; }
 #jxhud .jx-input { background: transparent; border: 0; outline: 0; padding: 0; font: 13px/15px var(--jx); caret-color: #fff; }
-.jx-menu { position: fixed; z-index: 6; background: rgba(8,14,12,.92); border: 1px solid #3c6e58; box-shadow: 0 0 0 1px #000, 0 6px 18px rgba(0,0,0,.7);
+.jx-menu { position: fixed; z-index: 20; background: rgba(8,14,12,.94); border: 1px solid #3c6e58; box-shadow: 0 0 0 1px #000, 0 6px 18px rgba(0,0,0,.7);
   font: 13px/13px var(--jx); color: #fff; padding: 4px 0; min-width: 150px; }
+.jx-menu.jw-bag-menu { font: 14px/20px var(--jx), Tahoma, sans-serif; padding: 3px 0; min-width: 210px; }
+.jx-menu.jw-bag-menu div { padding: 6px 14px; }
+.jx-menu.jw-bag-menu div.jw-bag-danger { color: #ff9c8a; }
+.jx-menu.jw-bag-menu div.jw-bag-danger:hover { background: #4b231d; color: #ffe0d6; }
+body.dt .jx-menu.jw-bag-menu { font: 15px/20px var(--jx), Tahoma, sans-serif; }
+body.dt .jx-menu.jw-bag-menu div { padding: 10px 16px; }
 .jx-menu div { padding: 4px 12px; cursor: pointer; white-space: nowrap; }
 .jx-menu div:hover { background: #1f4a3a; color: rgb(255,217,78); }
 /* menu người chơi (Ctrl + chuột phải / điện thoại chạm giữ người chơi — main.js menuNguoi): dòng tên không bấm được */
@@ -672,15 +678,27 @@ body.bc-dang-keo, body.bc-dang-keo * { cursor: move !important; user-select: non
 #jxwin .jw-btn:active .jw-escchu { text-shadow: none; }
 #jxwin .jw-escchu b { display: none; padding: 1px 3px; border-radius: 2px; font: bold 11px/13px Tahoma, sans-serif; color: #fff; background: rgb(200,30,30); text-shadow: none; }
 #jxwin .co-moi .jw-escchu b { display: inline-block; }
-/* nút Sắp xếp túi / rương (anh 06/11 — windows.js _nutXep): thẻ client 50 × 12 (img/xep_the.png — cong-cu/dung-nut-sap-xep.mjs, 3 khung ngang: khung 1 =
-   thường, 0 = nhấn, 2 = rê chuột như BtnPage của ini), chữ màu như số của thẻ (thường 131,181,153 · nhấn 156,156,156 · rê trắng). Điện thoại: chạm rộng hơn thẻ */
-#jxwin .jw-xep { width: 50px; height: 12px; background-repeat: no-repeat; background-position: -50px 0; cursor: pointer; z-index: 3; }
-#jxwin .jw-xep:hover { background-position: -100px 0; }
-#jxwin .jw-xep:active { background-position: 0 0; }
-#jxwin .jw-xepchu { position: absolute; inset: 0; text-align: center; white-space: nowrap; pointer-events: none; font: 13px/12px "VK Sans Serif 13", "IBM Plex Mono", monospace; color: rgb(131,181,153); }
+/* nút Thanh lý / Phân giải / Sắp xếp túi & rương (windows.js _nutXep / _nutPhanGiai / _nutThanhLy): tăng cỡ nút & chữ rõ ràng trên cả PC và mobile */
+#jxwin .jw-xep { width: 78px; height: 22px; box-sizing: border-box; cursor: pointer; z-index: 3;
+  background: linear-gradient(180deg, #274437 0%, #15261f 100%); border: 1px solid #6b8e78; border-radius: 3px;
+  box-shadow: 0 1px 0 #000, inset 0 1px 0 rgba(200,240,220,.18); }
+#jxwin .jw-xep.jw-xep-sm { height: 20px; }
+#jxwin .jw-xep:hover { background: linear-gradient(180deg, #325a48 0%, #1c332a 100%); border-color: #95bfa4; }
+#jxwin .jw-xep:active { background: linear-gradient(180deg, #13221c 0%, #1f382d 100%); }
+#jxwin .jw-xepchu { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; pointer-events: none;
+  font: 700 14px/20px var(--jx), Tahoma, sans-serif; color: #e8f6ec; text-shadow: 0 1px 1px #000; }
+#jxwin .jw-xep.jw-xep-sm .jw-xepchu { font-size: 13px; line-height: 18px; }
 #jxwin .jw-xep:hover .jw-xepchu { color: #fff; }
-#jxwin .jw-xep:active .jw-xepchu { color: rgb(156,156,156); }
-body.dt #jxwin .jw-xep::before { content: ""; position: absolute; inset: -8px -4px -3px; }
+#jxwin .jw-xep:active .jw-xepchu { color: #b8c9be; }
+#jxwin .jw-xep.jw-pg { border-color: #a48b45; }
+#jxwin .jw-xep.jw-pg:hover { border-color: #d6ba68; }
+#jxwin .jw-xep.jw-pg .jw-xepchu { color: #ffe89e; }
+#jxwin .jw-xep.jw-tl { background: linear-gradient(180deg, #4b231d 0%, #2b120f 100%); border-color: #a85648;
+  box-shadow: 0 1px 0 #000, inset 0 1px 0 rgba(255,200,180,.16); }
+#jxwin .jw-xep.jw-tl:hover { background: linear-gradient(180deg, #622d25 0%, #3a1915 100%); border-color: #d97e6e; }
+#jxwin .jw-xep.jw-tl:active { background: linear-gradient(180deg, #240f0c 0%, #3d1c17 100%); }
+#jxwin .jw-xep.jw-tl .jw-xepchu { color: #ffd4c8; }
+body.dt #jxwin .jw-xep::before { content: ""; position: absolute; inset: -6px -3px -3px; }
 #jxhud .jx-btn.co-moi::after { content: ""; position: absolute; right: 1px; top: 1px; width: 7px; height: 7px; border-radius: 50%; background: rgb(230,40,40); box-shadow: 0 0 0 1px #000; pointer-events: none; }
 
 /* con trỏ chuột của client (assets/ui/hud/cursor, ui\ui3\公共.ini CursorList) — src/game/main.js đặt --jxcur; ô gõ chữ giữ con trỏ chữ */

@@ -1406,10 +1406,14 @@ function grad([r, g, b]) {
   return `linear-gradient(${k(1.35)} 0%, ${k(1)} 45%, ${k(0.62)} 100%)`;
 }
 
-// Đặt menu bật lên cạnh 1 phần tử ("up": bên trên, "down": bên dưới); bấm ra ngoài thì đóng
+// Đặt menu bật lên cạnh 1 phần tử ("up": bên trên, "down": bên dưới, tự lật/kẹp trong màn hình); bấm ra ngoài thì đóng
 export function popup(m, anchor, dir = "up") {
   document.body.appendChild(m);
-  m.style.left = Math.max(4, Math.min(innerWidth - m.offsetWidth - 4, anchor.left)) + "px";
-  m.style.top = (dir === "up" ? anchor.top - m.offsetHeight - 4 : anchor.bottom + 4) + "px";
+  const w = m.offsetWidth, h = m.offsetHeight;
+  let top = dir === "up" ? anchor.top - h - 4 : anchor.bottom + 4;
+  if (dir === "down" && top + h > innerHeight - 4 && anchor.top - h - 4 >= 4) top = anchor.top - h - 4;
+  else if (dir === "up" && top < 4 && anchor.bottom + 4 + h <= innerHeight - 4) top = anchor.bottom + 4;
+  m.style.left = Math.max(4, Math.min(innerWidth - w - 4, anchor.left)) + "px";
+  m.style.top = Math.max(4, Math.min(innerHeight - h - 4, top)) + "px";
   setTimeout(() => addEventListener("pointerdown", function off(e) { if (!m.contains(e.target)) { m.remove(); removeEventListener("pointerdown", off); } }), 0);
 }
