@@ -5192,7 +5192,7 @@ function applyBright() {
   const baseB = 0.5 + (S.bright ?? 50) / 100;
   const hasGL = !!(gl2 && gl2.ok && gl2.canvas);
   const allowSvgSharp = true; // điện thoại cũng lọc nét như PC (anh Khoai 13/12 "Có" — trước: tắt trên máy cảm ứng)
-  const SHARP_K = [0, 0.55, 1.05, 1.55];
+  const SHARP_K = [0, 0.22, 0.42, 0.68];
   if (S.dgvOn !== false) {
     const b = baseB * ((S.dgvBright ?? 102) / 100);
     const sat = (S.dgvColor ?? 115) / 100;

@@ -127,8 +127,9 @@ void main() {
       float edgeK = clamp(wSum * 0.25, 0.0, 1.0);
       vec3 diff = cRgb - avg;
       float lumaDiff = abs(dot(diff, vec3(0.299, 0.587, 0.114)));
-      float casK = uSharp * edgeK * (1.0 - smoothstep(0.25, 0.65, lumaDiff) * 0.45);
-      cRgb = clamp(cRgb + diff * casK, mn * 0.88, min(vec3(1.0), mx * 1.12));
+      float core = smoothstep(0.045, 0.14, lumaDiff);
+      float casK = uSharp * edgeK * core * (1.0 - smoothstep(0.28, 0.65, lumaDiff) * 0.50);
+      cRgb = clamp(cRgb + diff * casK, mn * 0.94, min(vec3(1.0), mx * 1.06));
     }
   }
   vec3 rgb = clamp(uCM * cRgb + uCO, 0.0, 1.0);
@@ -197,8 +198,9 @@ void main() {
       float edgeK = clamp(wSum * 0.25, 0.0, 1.0);
       vec3 diff = cRgb - avg;
       float lumaDiff = abs(dot(diff, vec3(0.299, 0.587, 0.114)));
-      float casK = uSharp * edgeK * (1.0 - smoothstep(0.25, 0.65, lumaDiff) * 0.45);
-      cRgb = clamp(cRgb + diff * casK, mn * 0.88, min(vec3(1.0), mx * 1.12));
+      float core = smoothstep(0.045, 0.14, lumaDiff);
+      float casK = uSharp * edgeK * core * (1.0 - smoothstep(0.28, 0.65, lumaDiff) * 0.50);
+      cRgb = clamp(cRgb + diff * casK, mn * 0.94, min(vec3(1.0), mx * 1.06));
     }
   }
   vec3 rgb = clamp(uCM * cRgb + uCO, 0.0, 1.0);
@@ -252,7 +254,7 @@ export class GL2SpriteBatcher {
     this.gl = gl;
 
     this._colorAdj = [1.05, 1.06, 1.24];
-    this._sharp = 0.55;
+    this._sharp = 0.22;
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.lost = true; this.ok = false; });
     canvas.addEventListener("webglcontextrestored", () => {
       this.lost = false;
