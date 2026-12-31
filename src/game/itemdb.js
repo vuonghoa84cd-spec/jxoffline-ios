@@ -174,7 +174,7 @@ export const ItemDB = {
       json("assets/data/dong-xanh.json?v=3501").catch(() => ({ rows: [] })),
       jsonBen("assets/data/xoyo-items.json?v=1211").catch(() => ({ items: {} })),
       jsonBen("assets/data/p5-items.json?v=1713").catch(() => ({ items: {} })),
-      json("assets/data/hinh-xoyo-hk.json?v=3501").catch(() => ({ items: {} }))]).then(([p, g, attr, th, vp, ktc, ace, mer, hq, tt, ml, dx, xi, p5i, hxk]) => {
+      json("assets/data/hinh-xoyo-hk.json?v=4601").catch(() => ({ items: {} }))]).then(([p, g, attr, th, vp, ktc, ace, mer, hq, tt, ml, dx, xi, p5i, hxk]) => {
       this.dx = dx || { rows: [] };
       this.pack = p; this.by = new Map(p.items.map((x) => [x.k, x]));
       for (const [k, x] of Object.entries(th.items)) this.by.set(k, { ...x, k, thuoc: 1 });
