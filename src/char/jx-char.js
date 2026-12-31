@@ -166,6 +166,7 @@ export class JxChar {
     this._sheets = new Map(); // chỉ số file -> { canvas, rects }
     this._load = new Map();   // chỉ số file -> { p, failed }
     this._tint = new Map();   // "file|màu" -> tấm hiệu ứng đã nhuộm
+    this._selfGlow = new Map(); // "file|màu" -> { canvas, rects } hào quang ôm đúng tâm vũ khí
   }
 
   // ---------- kiểu dáng ----------
@@ -366,7 +367,107 @@ export class JxChar {
       closeSheet(oldS);
       const pref = oldFi + "|";
       for (const [k, c] of this._tint) if (k.startsWith(pref)) { if (c && typeof c.close === "function") try { c.close(); } catch {} this._tint.delete(k); }
+      for (const [k, sg] of this._selfGlow) if (k.startsWith(pref)) { if (sg && sg.canvas && typeof sg.canvas.close === "function") try { sg.canvas.close(); } catch {} this._selfGlow.delete(k); }
     }
+  }
+  // Hào quang tự sinh từ đúng bóng vũ khí (đệm PAD px 4 phía + blur 2 tầng): vũ khí luôn nằm chính giữa tâm hào quang
+  // cho các vũ khí mượn vệt sáng cổ điển (_rf_002..007_) vốn lệch tâm/lệch góc.
+  _selfGlowSheet(fi, S, color) {
+    const col = color == null ? 0xeaf4ff : color;
+    const key = fi + "|" + col;
+    let out = this._selfGlow.get(key);
+    if (out) return out;
+    const PAD = 6, MAX_W = 2048;
+    let px = 0, py = 0, shelf = 0, W = 1;
+    const paddedRects = S.rects.map((r) => {
+      if (!r || !r.w || !r.h) return { x: 0, y: 0, w: 0, h: 0, ox: 0, oy: 0 };
+      const pw = r.w + PAD * 2, ph = r.h + PAD * 2;
+      if (px > 0 && px + pw > MAX_W) { py += shelf; px = 0; shelf = 0; }
+      const pr = { x: px, y: py, w: pw, h: ph, ox: r.ox - PAD, oy: r.oy - PAD };
+      px += pw; shelf = Math.max(shelf, ph); W = Math.max(W, px);
+      return pr;
+    });
+    const H = Math.max(1, py + shelf);
+    const makeCanvas = (w, h) => (typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h }));
+    const sc = makeCanvas(S.canvas.width, S.canvas.height);
+    const sg = sc.getContext("2d", { willReadFrequently: true });
+    sg.drawImage(S.canvas, 0, 0);
+    const srcW = S.canvas.width, srcData = sg.getImageData(0, 0, srcW, S.canvas.height).data;
+    const dst = makeCanvas(W, H);
+    const dg = dst.getContext("2d");
+    const outImg = dg.createImageData(W, H), od = outImg.data;
+    const cr = (col >> 16) & 255, cg = (col >> 8) & 255, cb = col & 255;
+
+    const blur1D = (src, w, h, rad, horiz, dstArr) => {
+      const span = rad * 2 + 1;
+      if (horiz) {
+        for (let y = 0; y < h; y++) {
+          const row = y * w;
+          let sum = 0;
+          for (let dx = -rad; dx <= rad; dx++) {
+            const x = dx < 0 ? 0 : dx >= w ? w - 1 : dx;
+            sum += src[row + x];
+          }
+          for (let x = 0; x < w; x++) {
+            dstArr[row + x] = sum / span;
+            const xAdd = x + rad + 1, xSub = x - rad;
+            sum += src[row + (xAdd >= w ? w - 1 : xAdd)] - src[row + (xSub < 0 ? 0 : xSub)];
+          }
+        }
+      } else {
+        for (let x = 0; x < w; x++) {
+          let sum = 0;
+          for (let dy = -rad; dy <= rad; dy++) {
+            const y = dy < 0 ? 0 : dy >= h ? h - 1 : dy;
+            sum += src[y * w + x];
+          }
+          for (let y = 0; y < h; y++) {
+            dstArr[y * w + x] = sum / span;
+            const yAdd = y + rad + 1, ySub = y - rad;
+            sum += src[(yAdd >= h ? h - 1 : yAdd) * w + x] - src[(ySub < 0 ? 0 : ySub) * w + x];
+          }
+        }
+      }
+    };
+
+    for (let i = 0; i < S.rects.length; i++) {
+      const r = S.rects[i], pr = paddedRects[i];
+      if (!r || !r.w || !r.h) continue;
+      const pw = pr.w, ph = pr.h, sz = pw * ph;
+      const m0 = new Float32Array(sz), tmp = new Float32Array(sz), b2 = new Float32Array(sz), b5 = new Float32Array(sz);
+      for (let y = 0; y < r.h; y++) {
+        const sRow = ((r.y + y) * srcW + r.x) * 4;
+        const dRow = (y + PAD) * pw + PAD;
+        for (let x = 0; x < r.w; x++) m0[dRow + x] = srcData[sRow + x * 4 + 3] / 255;
+      }
+      blur1D(m0, pw, ph, 2, true, tmp);
+      blur1D(tmp, pw, ph, 2, false, b2);
+      blur1D(m0, pw, ph, 5, true, tmp);
+      blur1D(tmp, pw, ph, 5, false, b5);
+      blur1D(b5, pw, ph, 5, true, tmp);
+      blur1D(tmp, pw, ph, 5, false, b5);
+      for (let y = 0; y < ph; y++) {
+        const dRow = ((pr.y + y) * W + pr.x) * 4;
+        const mRow = y * pw;
+        for (let x = 0; x < pw; x++) {
+          const idx = mRow + x;
+          const outer = b5[idx], inner = b2[idx], orig = m0[idx];
+          const glow = Math.min(1, outer * 1.15 + inner * 0.75);
+          if (glow < 0.01) continue;
+          const a = orig > 0.5 ? Math.min(1, glow * 0.52) : Math.min(1, glow * 1.05);
+          const hot = Math.min(0.45, inner * 0.45);
+          const o = dRow + x * 4;
+          od[o] = Math.min(255, Math.round(cr * (1 - hot) + 255 * hot));
+          od[o + 1] = Math.min(255, Math.round(cg * (1 - hot) + 255 * hot));
+          od[o + 2] = Math.min(255, Math.round(cb * (1 - hot) + 255 * hot));
+          od[o + 3] = Math.round(a * 255);
+        }
+      }
+    }
+    dg.putImageData(outImg, 0, 0);
+    out = { canvas: dst.transferToImageBitmap ? dst.transferToImageBitmap() : dst, rects: paddedRects };
+    this._selfGlow.set(key, out);
+    return out;
   }
   async ensure(look, want) {
     const ai = this.actIndex(look, want);
@@ -513,7 +614,38 @@ export class JxChar {
         top = Math.min(top, (r.oy - ay0) * fsc0);
       }
       if (r && part === main) drewMain = true;
-      for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
+      for (const fx of this.fxOf[part] || []) {
+        const ff = this.partFile(look, fx, ai);
+        if (!ff) continue;
+        const fxCol = this.fxColor(look, fx);
+        const FF = this.file(ff);
+        const useSelfGlow =
+          (part === "rweapon" || part === "lweapon") &&
+          look.parts[part] >= 5000 &&
+          /_(rf|lf)_00[2-7]_/.test(FF[0]) &&
+          !/_(rw|lw)_000_/.test(F[0]) &&
+          r && r.w >= 6 && r.h >= 6 &&
+          this._sheets.get(fi);
+        if (useSelfGlow) {
+          const sg = this._selfGlowSheet(fi, this._sheets.get(fi), fxCol);
+          const pr = sg.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
+          if (pr && pr.w && pr.h) {
+            const ax = F.length > 4 ? F[4] : this.meta.anchor[0], ay = F.length > 4 ? F[5] : this.meta.anchor[1];
+            const fsc = sc * (F.length > 6 ? F[6] : 1);
+            const dx = Math.round(opt.x + (pr.ox - ax) * fsc), dy = Math.round(opt.y + (pr.oy - ay) * fsc), dw = pr.w * fsc, dh = pr.h * fsc;
+            const prevComp = ctx.globalCompositeOperation, a0 = ctx.globalAlpha, G = FX_GLOW;
+            const song = 0.5 + 0.5 * Math.sin((performance.now() / 1000) * Math.PI * 2 * G.hz);
+            ctx.globalCompositeOperation = "lighter";
+            ctx.drawImage(sg.canvas, pr.x, pr.y, pr.w, pr.h, dx, dy, dw, dh);
+            ctx.globalAlpha = a0 * (G.sang + G.nhay * song);
+            ctx.drawImage(sg.canvas, pr.x, pr.y, pr.w, pr.h, dx, dy, dw, dh);
+            ctx.globalAlpha = a0;
+            ctx.globalCompositeOperation = prevComp;
+          }
+        } else {
+          blit(ff, true, { color: fxCol });
+        }
+      }
     }
     ctx.globalAlpha = pa;
     ctx.imageSmoothingEnabled = ps;
