@@ -51,11 +51,11 @@ export class JxChar {
     const meta = await r.json();
     if (meta.format !== "vl-jxchar-pack" || meta.version !== 2) throw new Error("jxchar.json không đúng định dạng vl-jxchar-pack v2");
     // Gói hình ngoại trang XOYO (tab XOYO riêng — mã từ 5000, không đụng mã sẵn có). Thiếu gói thì bỏ qua.
-    try { const rx = await fetch(base + "jxchar-xoyo.json?v=3401"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
+    try { const rx = await fetch(base + "jxchar-xoyo.json?v=3501"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
     // Gói hình 3 môn phái mới (Vũ Hồn, Tiêu Dao, Dương Môn — mã từ 15000, thư mục spr3/, 85 động tác + assoc thật)
-    try { const r3 = await fetch(base + "jxchar-3factions.json?v=3401"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
+    try { const r3 = await fetch(base + "jxchar-3factions.json?v=3501"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
     // Gói hình 7 bậc cao (Diệu Dương → Chiến Thần) cho 11 phái cũ (mã từ 25000, thư mục spr4/, tái dùng base/xoyo/spr3)
-    try { const r4 = await fetch(base + "jxchar-high7.json?v=3401"); if (r4.ok) JxChar.ghepXoyo(meta, await r4.json()); } catch {}
+    try { const r4 = await fetch(base + "jxchar-high7.json?v=3501"); if (r4.ok) JxChar.ghepXoyo(meta, await r4.json()); } catch {}
     return new JxChar(base, meta);
   }
 
@@ -64,10 +64,13 @@ export class JxChar {
     const off = meta.files.length;
     const pref = px.prefix ? String(px.prefix) : "";
     for (const f of px.files) {
-      if (pref && f && typeof f[0] === "string" && !f[0].startsWith("@") && !f[0].startsWith("^")) {
-        meta.files.push(["^" + pref + f[0], ...f.slice(1)]);
+      if (!Array.isArray(f)) { meta.files.push(f); continue; }
+      const name = pref && typeof f[0] === "string" && !f[0].startsWith("@") && !f[0].startsWith("^") ? "^" + pref + f[0] : f[0];
+      // Phòng vệ: một số SPR JXRUST (Cổ Cầm, Vũ Hồn, Nghĩa Hiệp nữ) ghi header dirs=1 dù chứa 8 hướng xếp nối tiếp
+      if (f[2] === 1 && f[1] >= 16 && f[1] % 8 === 0) {
+        meta.files.push([name, f[1], 8, f[1] / 8, ...f.slice(4)]);
       } else {
-        meta.files.push(f);
+        meta.files.push(name === f[0] ? f : [name, ...f.slice(1)]);
       }
     }
     // Mở rộng danh sách động tác (vd 10 động tác Cung BowW*..RideBowShoot)
@@ -91,11 +94,18 @@ export class JxChar {
       }
     }
     for (const [sx, S] of Object.entries(px.sex || {})) {
-      const R = meta.sex[sx] && meta.sex[sx].rows;
+      const targetS = meta.sex[sx];
+      const R = targetS && targetS.rows;
       if (!R) continue;
       for (const [part, m] of Object.entries(S.rows || {})) {
         const dst = (R[part] = R[part] || {});
         for (const [id, arr] of Object.entries(m)) if (!dst[id]) dst[id] = arr.map((v) => (v ? v + off : 0));
+      }
+      if (S.fxColor) {
+        const dstFx = (targetS.fxColor = targetS.fxColor || {});
+        for (const [fxPart, map] of Object.entries(S.fxColor)) {
+          dstFx[fxPart] = { ...(dstFx[fxPart] || {}), ...map };
+        }
       }
     }
     // Vá bổ sung tư thế Cổ Cầm / Thuẫn Đao / Cung cho đồ tân thủ #19 (không làm mất hình cũ)
@@ -257,15 +267,27 @@ export class JxChar {
     // không cầm vũ khí -> không chồng nón / tóc / tay / vũ khí (+ hào quang) lên (anh Khoai 13/12 "hiển thị thêm cả trang phục khác").
     // Các động tác còn lại bảng gốc dùng thân áo 19 + đủ bộ phận như thường.
     if (part !== "body" && !/^horse|^mantle/.test(part) && this._laLienThan(look, ai)) return 0;
-    if (arr[ai]) return arr[ai];
+    const actName = this.meta.acts[ai] || "";
+    // Bảng gốc XOYO / high7 chèn hình tạm ma_*_141_* (Tiêu Dao) / *_160_* (Vũ Hồn) vào các động tác GuqinW*/SwordShieldW*
+    // cho mọi bộ đồ không có dáng gốc đó -> bỏ qua hình tạm để giữ đúng ngoại hình thật của bộ đồ (giống Cung).
+    const isPlaceholder3F = (fi) => {
+      if (!fi || !/^(GuqinW|SwordShieldW|ShieldSwordW)/.test(actName)) return false;
+      if (!/^(head|hair|body|lhand|rhand)$/.test(part)) return false;
+      const fn = (this.meta.files[fi - 1] && this.meta.files[fi - 1][0]) || "";
+      if (!/_(bd|hd|hr|lh|rh)_(141|160)_/.test(fn)) return false;
+      const freeAi = this.meta.acts.indexOf("FreeStand1");
+      const freeFi = freeAi >= 0 ? arr[freeAi] : 0;
+      const freeFn = (freeFi && this.meta.files[freeFi - 1] && this.meta.files[freeFi - 1][0]) || "";
+      return !/_(bd|hd|hr|lh|rh)_(141|160)_/.test(freeFn);
+    };
+    if (arr[ai] && !isPlaceholder3F(arr[ai])) return arr[ai];
     // Tay / vai đi theo thân áo: thân có động tác này mà tay / vai không có thì là cố ý (áo liền thân lễ phục 43–46 "ma_lf / fm_lf" vẽ sẵn
     // cả tay ở thế đứng / chạy / ngồi) -> không mượn tay áo 19 (tay áo xanh chồng lên — anh Khoai 13/12)
     if (part === "lhand" || part === "rhand" || part === "shoulder") {
       const bd = look.parts.body && (this.meta.sex[look.sex].rows.body || {})[look.parts.body];
-      if (bd && bd[ai]) return 0;
+      if (bd && bd[ai] && !/^(GuqinW|SwordShieldW|ShieldSwordW)/.test(actName)) return 0;
     }
     // Dự phòng khi bộ phận ngoại trang (áo, vai, vũ khí, phi phong, ngựa...) thiếu riêng động tác nhảy / xuất chiêu
-    const actName = this.meta.acts[ai] || "";
     let cands;
     if (actName === "Jump") {
       cands = look.riding

@@ -100,8 +100,9 @@ const missingSample = [];
 function parseSprHeader(buf) {
   if (!buf || buf.length < 32 || buf.toString("ascii", 0, 4) !== "SPR\0") return null;
   const frames = buf.readUInt16LE(12);
-  const dirs = buf.readUInt16LE(16) || 1;
-  const perDir = Math.max(1, Math.round(frames / dirs));
+  let dirs = buf.readUInt16LE(16) || 1;
+  let perDir = Math.max(1, Math.round(frames / dirs));
+  if (dirs === 1 && frames >= 16 && frames % 8 === 0) { dirs = 8; perDir = frames / 8; }
   return [frames, dirs, perDir];
 }
 

@@ -127,7 +127,7 @@ const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
   static async load(base = BASE) {
-    const r = await fetch(base + "vocong.json?v=3401");
+    const r = await fetch(base + "vocong.json?v=3501");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     return new VoCongPack(base, await r.json());
   }

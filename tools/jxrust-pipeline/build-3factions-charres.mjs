@@ -119,8 +119,9 @@ function ensureCharSpr(sub, rawName) {
       const buf = fs.readFileSync(bp);
       if (buf.length >= 32 && buf.toString("ascii", 0, 4) === "SPR\0") {
         const n = Math.max(1, buf.readUInt16LE(12));
-        const dirs = Math.max(1, buf.readUInt16LE(16));
-        const perDir = Math.max(1, Math.floor(n / dirs));
+        let dirs = Math.max(1, buf.readUInt16LE(16));
+        let perDir = Math.max(1, Math.floor(n / dirs));
+        if (dirs === 1 && n >= 16 && n % 8 === 0) { dirs = 8; perDir = n / 8; }
         files.push([`@${reuseTag}`, n, dirs, perDir]);
         const fi = files.length;
         fileIdxByKey.set(relKey, fi);
@@ -149,8 +150,9 @@ function ensureCharSpr(sub, rawName) {
   }
   const W = buf.readUInt16LE(4);
   const n = Math.max(1, buf.readUInt16LE(12));
-  const dirs = Math.max(1, buf.readUInt16LE(16));
-  const perDir = Math.max(1, Math.floor(n / dirs));
+  let dirs = Math.max(1, buf.readUInt16LE(16));
+  let perDir = Math.max(1, Math.floor(n / dirs));
+  if (dirs === 1 && n >= 16 && n % 8 === 0) { dirs = 8; perDir = n / 8; }
   let entry;
   if (W >= 300) {
     const scale = 240 / W;
