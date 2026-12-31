@@ -1608,6 +1608,12 @@ export class World {
     if (dst.kind === "hero" && dst.dmg2mana > 0 && dmg.v > 0 && dst.hp > 0) dst.mp = Math.min(dst.mpMax, dst.mp + Math.floor((Math.min(dmg.v, dst.hp) * dst.dmg2mana) / 100));
     // Quái máu chung do máy chủ quyết định (boss thế giới, nhím, Vượt Ải, quái canh): không trừ trùng dst.hp cục bộ để tránh tụt lố rồi giật ngược lên khi đồng bộ máy chủ
     if (!(dst.kind === "mob" && (dst.btg || dst.nhim || dst.vaDoi || dst.mcv))) dst.hp -= dmg.v;
+    // lock_life (Vũ Hồn 1982 Vũ Mục Di Thư): khi đang bật bùa khóa sinh lực, HP không giảm thấp hơn ngưỡng lock_life[0]
+    if (dst.kind === "hero" && dst.buffs && dst.buffs.size) {
+      let floorHp = 0;
+      for (const b of dst.buffs.values()) if (b.until > this.time && b.attrs && b.attrs.lock_life && b.attrs.lock_life[0] > floorHp) floorHp = b.attrs.lock_life[0];
+      if (floorHp > 0) dst.hp = Math.max(dst.hp, Math.min(dst.hpMax, floorHp));
+    }
     this.text(dst, String(dmg.v), dst.kind === "hero" ? "#ff6b5b" : dmg.pet ? (dmg.crit ? "#ffe066" : "#7ee8ff") : dmg.reflect ? "#ffa94d" : dmg.poison ? "#8bff6a" : dmg.crit ? "#ffd54a" : "#ffffff", dmg.crit);
     if (dst.kind === "mob") {
       // Vượt Ải tổ đội: máy chủ bãi quyết con nào đuổi ai (vadoi.js chonMuc) — đánh trúng không tự lao vào / kéo nhóm ở máy mình

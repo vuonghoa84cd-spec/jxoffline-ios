@@ -647,9 +647,35 @@ for (const mid of [578, 579, 580]) {
   if (vc.mi[mid]) vc.mi[mid].life = Math.max(vc.mi[mid].life || 0, 10);
 }
 if (skData.skills[1967]?.lv?.missle_lifetime_v) {
-  skData.skills[1967].lv.missle_lifetime_v = skData.skills[1967].lv.missle_lifetime_v.map((r) => [
-    Math.max(r[0] || 0, 10), r[1] || 0, r[2] || 0,
-  ]);
+  skData.skills[1967].lv.missle_lifetime_v = skData.skills[1967].lv.missle_lifetime_v.map(() => [12, 0, 0]);
+}
+if (skData.skills[1967]?.lv?.skill_attackradius) {
+  skData.skills[1967].lv.skill_attackradius = skData.skills[1967].lv.skill_attackradius.map(() => [260, 0, 0]);
+  skData.skills[1967].radius = 260;
+}
+if (vc.mi[540]) {
+  vc.mi[540].range = 1; vc.mi[540].colR = 3; vc.mi[540].colVanish = 0; vc.mi[540].loop = 0;
+  vc.mi[540].life = Math.max(vc.mi[540].life || 0, 12);
+  if (vc.mi[540].a?.[1]) vc.mi[540].a[1].interval = 1;
+}
+if (skData.skills[1963]?.lv?.missle_lifetime_v) {
+  skData.skills[1963].lv.missle_lifetime_v = skData.skills[1963].lv.missle_lifetime_v.map(() => [10, 0, 0]);
+}
+if (skData.skills[1963]?.lv?.skill_attackradius) {
+  skData.skills[1963].lv.skill_attackradius = skData.skills[1963].lv.skill_attackradius.map(() => [180, 0, 0]);
+  skData.skills[1963].radius = 180;
+}
+if (vc.mi[523]) {
+  vc.mi[523].range = 1;
+  if (vc.mi[523].a?.[1]) vc.mi[523].a[1].interval = 1;
+}
+if (vc.mi[543]) { vc.mi[543].life = 20; vc.mi[543].loop = 0; }
+if (vc.mi[541]) { vc.mi[541].range = 1; vc.mi[541].colR = 2; vc.mi[541].life = 12; }
+if (vc.mi[542]) { vc.mi[542].range = 1; }
+if (vc.spr["67b5fc4cf5"]) { vc.spr["67b5fc4cf5"].cx = 69; vc.spr["67b5fc4cf5"].cy = 60; }
+if (skData.skills[1971]?.lv?.lifemax_p && skData.skills[1971]?.lv?.lifemax_yan_p) {
+  delete skData.skills[1971].lv.lifemax_p;
+  if (Array.isArray(skData.skills[1971].lvKeys)) skData.skills[1971].lvKeys = skData.skills[1971].lvKeys.filter((k) => k !== "lifemax_p");
 }
 
 // Update tip.learn & tooltip templates

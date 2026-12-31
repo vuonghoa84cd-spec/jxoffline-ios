@@ -170,8 +170,11 @@ function themDiem(h, b) {
   }
   if (+b.skillPts) {
     const n = addNum(b.skillPts, -500, 5000);
-    h.kyNangThem = Math.max(0, (h.kyNangThem | 0) + n);
-    h.skPts = Math.max(0, (h.skPts | 0) + n);
+    const curExtra = Math.max(h.kyNangThem | 0, h.mt | 0);
+    h.kyNangThem = Math.max(0, curExtra + n);
+    const spent = DO.diemDaDung(h);
+    const skTotal = Math.max(0, (h.lvl || 1) - 1) + Math.max(h.mt | 0, h.kyNangThem | 0);
+    h.skPts = Math.max(0, skTotal - spent);
     kq.push(`+${n} Kỹ năng`);
   }
   if (+b.danhVong) {

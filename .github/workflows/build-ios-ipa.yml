@@ -76,6 +76,28 @@ jobs:
             mkdir -p "$(dirname "$DEST/$f")"
             cp "$f" "$DEST/$f"
           done
+          for f in \
+            assets/web/icon/item/equip/cap/obj-ma-cap146.png \
+            assets/web/icon/item/equip/cap/obj-ma-cap147.png \
+            assets/web/icon/item/equip/bangle/obj-bangle123.png \
+            assets/web/icon/item/equip/bangle/obj-bangle124.png \
+            assets/web/icon/item/equip/sash/obj-sash123.png \
+            assets/web/icon/item/equip/sash/obj-sash124.png \
+            assets/web/icon/item/equip/armor/obj-ma-cloth146.png \
+            assets/web/icon/item/equip/armor/obj-ma-cloth147.png \
+            assets/web/icon/item/equip/boots/obj-shoes146.png \
+            assets/web/icon/item/equip/boots/obj-shoes147.png \
+            assets/web/icon/item/equip/weapon/obj-lyre05.png \
+            assets/web/icon/item/equip/weapon/obj-sword56.png \
+            assets/web/icon/item/equip/weapon/obj-shield07.png; do
+            if [ -f "$f" ]; then
+              mkdir -p "$(dirname "$DEST/$f")"
+              cp "$f" "$DEST/$f"
+            else
+              echo "ERROR: Missing icon file: $f" >&2
+              exit 1
+            fi
+          done
           echo "Staged bundle size:"
           du -sh "$DEST"
 

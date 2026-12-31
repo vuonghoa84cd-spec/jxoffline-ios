@@ -127,7 +127,7 @@ const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
   static async load(base = BASE) {
-    const r = await fetch(base + "vocong.json?v=3501");
+    const r = await fetch(base + "vocong.json?v=3701");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     return new VoCongPack(base, await r.json());
   }
@@ -948,8 +948,35 @@ export function installVoCong(World) {
     vcUpdate(dt) {
       if (this.vcLater && this.vcLater.length) { const now = this.time, due = this.vcLater.filter((x) => x.at <= now); this.vcLater = this.vcLater.filter((x) => x.at > now); for (const x of due) x.fn(); }
       const p = this.player;
-      // bùa hết giờ (hoặc trọng thương) -> bỏ, tính lại chỉ số
-      if (p.buffs.size) { let ch = false; for (const [id, b] of p.buffs) if (b.until <= this.time || p.hp <= 0) { p.buffs.delete(id); ch = true; } if (ch) this.refreshStats(false); }
+      // bùa hết giờ (hoặc trọng thương) -> bỏ, tính lại chỉ số; Vũ Mục Di Thư (1982) hết hạn kích cast_when_buff_removed -> Trung Vu Lưu Phong (1984/1991) hồi máu
+      if (p.buffs.size) {
+        let ch = false;
+        const expired = [];
+        for (const [id, b] of p.buffs) {
+          if (b.until <= this.time || p.hp <= 0) {
+            if (b.until <= this.time && p.hp > 0) expired.push([id, b]);
+            p.buffs.delete(id); ch = true;
+          }
+        }
+        if (ch) this.refreshStats(false);
+        for (const [id, b] of expired) {
+          const cw = lvAttrs(this.skDef(id), b.lv).cast_when_buff_removed;
+          if (!cw || !cw[0]) continue;
+          const castId = cw[0] | 0, lvSrcId = cw[2] | 0, clv = lvSrcId ? this.skLv(lvSrcId) : b.lv;
+          if (!(clv > 0)) continue;
+          const cA = lvAttrs(this.skDef(castId), clv);
+          if (cA.resume_life_p && cA.resume_life_p[0] > 0) {
+            const heal = Math.round((p.hpMax * cA.resume_life_p[0]) / 100);
+            if (heal > 0) {
+              p.hp = Math.min(p.hpMax, p.hp + heal);
+              this.text(p, `+${heal}`, "#7cff7c");
+            }
+            const csk = this.P.vc && this.P.vc.sk(castId);
+            const cst = csk && csk.state && this.P.vc.st(csk.state);
+            this.vfxAt((cst && cst.spr) || "2450594b19", null, p, 0);
+          }
+        }
+      }
       // bùa hại người phe kia trên mình (p.tkBua) gắn / hết / bị xóa -> tính lại chỉ số (world.js bonus cộng dòng tốc chạy, tốc đánh, hồi phục, phản đòn — anh 17/11)
       const buaK = p.tkBua && p.tkBua.length ? p.tkBua.filter((c) => c.until > this.time).map((c) => `${c.id}:${c.lv}:${c.until}`).join(",") : "";
       if (buaK !== (p.buaK || "")) { p.buaK = buaK; this.refreshStats(false); }
@@ -1071,8 +1098,19 @@ export function installVoCong(World) {
       const fe = m.src.fe !== undefined ? m.src.fe : lvAttrs(this.skDef(m.src.id), m.src.lv).skill_flyevent || (m.src.k.ev && m.src.k.ev.fly ? [1, m.src.k.flyT || 10, m.src.k.ev.fly] : null);
       // anh 17/11 ("tốc đánh đường môn cao mà cảm giác đánh chậm lắm, bão vũ"): như engine KMissle (fly event khi (m_nCurrentLife − m_nStartLifeTime) % FlyEventTime == 0)
       // phát NGAY khung bay đầu tiên rồi mỗi fe[1] khung — trước chỉ phát ở mốc fe[1]: Bạo Vũ Lê Hoa (sống 36, mỗi 30) mất đợt mưa đầu, còn 1 đợt và trễ 1,7 giây
-      if (fe && fe[0] && fe[2] && fe[1] > 0 && (!m.fe0 || Math.floor(m.t / fe[1]) > Math.floor(t0 / fe[1])) && (m.fe0 = 1)) this.fire(fe[2], this.evLv(m), { ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: m.x, y: m.y, tgt: m.tgt, pt: [m.x + Math.cos(m.a), m.y + Math.sin(m.a) / 2], depth: m.src.depth + 1, who: m.src.who, once: m.src.once, luot: m.src.luot });
-      if (high) { /* đang rơi trên cao */ } else if (m.src.enemy && (m.src.k.show || m.src.ao)) {
+      // Riêng chiêu đã có cùng sự kiện ở ev.start (vd Vũ Hồn 1965 -> 1966): bỏ phát trùng khung 0 để khỏi chồng 2 vòng lửa
+      if (fe && fe[0] && fe[2] && fe[1] > 0 && (!m.fe0 || Math.floor(m.t / fe[1]) > Math.floor(t0 / fe[1]))) {
+        const skipStartDup = !m.fe0 && m.src.k.ev && m.src.k.ev.start === fe[2];
+        m.fe0 = 1;
+        if (!skipStartDup) this.fire(fe[2], this.evLv(m), { ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: m.x, y: m.y, tgt: m.tgt, pt: [m.x + Math.cos(m.a), m.y + Math.sin(m.a) / 2], depth: m.src.depth + 1, who: m.src.who, once: m.src.once, luot: m.src.luot });
+      }
+      if (high) { /* đang rơi trên cao */ } else if (!m.src.enemy && !m.src.ao && !m.src.who && !moving && d.range && !d.colVanish) {
+        // vùng bùa lợi đồng đội / bản thân đứng yên (vd Vũ Hồn 1965 Thỉnh Anh Đề Nhuệ Lữ): làm mới bùa mỗi dmgInt khung khi đứng trong vùng
+        const di = d.dmgInt > 0 ? d.dmgInt : 10, k0 = Math.floor(t0 / di), k1 = Math.floor(m.t / di);
+        if ((t0 <= 0 || k1 > k0) && this.player.hp > 0 && inVung(m.x, m.y, this.player, vungO(d.dmgR))) {
+          this.buffOn(m.src.id, m.src.lv);
+        }
+      } else if (m.src.enemy && (m.src.k.show || m.src.ao)) {
         // chiêu "(ảnh động)" (ClientSend 2 — Phong Quyển Tàn Tuyết, Thiên Tế Tấn Lôi): chỉ vẽ, sát thương ở đạn chính. Chạm quái thì hiện
         // hình trúng / tan như đạn thật. Bản đầu tính sát thương cả 16 đạn ảnh động (Phong Quyển ~45 000 ở cấp 10)
         if (d.colVanish) for (const e of this.vcDich(m)) if (e.alive && inCells(m.x, m.y, e, Math.max(1, d.colR))) { this.misCollide(m, e); return this.misEnd(m, false); }
@@ -1122,10 +1160,12 @@ export function installVoCong(World) {
     // chính xác") -> 27/10 anh thấy chiêu vùng gần như đánh đơn (quái ở đây đứng thưa hơn client) nên nới lại
     misArea(m, x, y) {
       const n = vungO(m.d.dmgR);
+      let hitN = 0;
       for (const e of this.vcDich(m)) {
         if (!e.alive || !inVung(x, y, e, n)) continue;
         const last = m.hit.get(e); if (last != null && !(m.d.dmgInt > 0 && !MOT_LAN_DAN.has(m.src.root) && m.t - last >= m.d.dmgInt)) continue;
         m.hit.set(e, m.t); this.misHit(m, e);
+        if (m.d.a[3] && m.d.move === 0 && hitN < 4) { this.vfxAt(m.d.a[3].spr, m.d.a[3], e, zNow(m)); hitN++; }
       }
       if (m.d.a[3] && m.d.move !== 0) this.vfxAt(m.d.a[3], m.d.a[3], { x, y }, zNow(m));
     },
@@ -1145,8 +1185,9 @@ export function installVoCong(World) {
       // đạn đứng yên chạy hình 1 lần (tia sét Ngũ Lôi Chánh Pháp, Lôi Động Cửu Thiên, Bình Địa Hám Lôi) trúng quái ngay khung đầu là tan:
       // client vẫn chiếu hết hình đạn tại chỗ (đạn chỉ bị xóa khi mọi hình đã chạy xong — KMissle::Paint) -> chiếu nốt hình bay; bản trước
       // tan liền nên chỉ thấy chớp nổ, không thấy sét đánh xuống (anh 26/10)
-      const d = m.d;
+      const d = m.d, moving = d.move !== 0 && m.speed > 0;
       if (d.move === 0 && !d.loop && !m.fall && d.a[1] && m.t < m.life / 2) this.vfxAt(d.a[1].spr, d.a[1], { x: m.x, y: m.y }, zNow(m));
+      else if (moving && d.colVanish && d.a[1] && (d.a[1].dirs || 1) === 1 && m.t < 2.5) this.vfxAt(d.a[1].spr, { n: Math.min(6, d.a[1].n || 6), interval: 1 }, { x: m.x, y: m.y }, zNow(m));
       if (vanish) {
         if (m.d.a[2]) this.vfxAt(m.d.a[2].spr, m.d.a[2], { x: m.x, y: m.y }, zNow(m));
         if (m.d.b[2] && m.d.multi) this.vfxAt(m.d.b[2].spr, m.d.b[2], { x: m.x, y: m.y }, zNow(m));

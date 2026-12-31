@@ -155,7 +155,38 @@ function resolveIconRel(rawSprPath, fallbackDir = null) {
   const asPng = norm.replace(/\.spr$/i, ".png");
   const dst = path.join(ICON_ROOT, asPng);
   if (fs.existsSync(dst)) return asPng;
-  const buf = lib.readSprCascade(paks, Buffer.from(rawSprPath || "", "latin1"));
+  // Try basename match across existing assets/web/icon/item/equip/** first (avoids novice fallbacks)
+  const baseName = path.basename(asPng).toLowerCase();
+  const findExistingByBase = (rootDir, target) => {
+    if (!fs.existsSync(rootDir)) return null;
+    for (const ent of fs.readdirSync(rootDir, { withFileTypes: true })) {
+      const p = path.join(rootDir, ent.name);
+      if (ent.isDirectory()) {
+        const hit = findExistingByBase(p, target);
+        if (hit) return hit;
+      } else if (ent.name.toLowerCase() === target) {
+        return path.relative(ICON_ROOT, p).replace(/\\/g, "/");
+      }
+    }
+    return null;
+  };
+  const sibling = findExistingByBase(path.join(ICON_ROOT, "item/equip"), baseName);
+  if (sibling) return sibling;
+  const rawStr = String(rawSprPath || "");
+  const tryPaths = [rawStr, rawStr.toLowerCase()];
+  if (/\\weapon\\/i.test(rawStr)) {
+    tryPaths.push(rawStr.replace(/\\weapon\\/i, "\\closeweapon\\"));
+    tryPaths.push(rawStr.replace(/\\weapon\\/i, "\\closeweapon\\").toLowerCase());
+  }
+  if (/\\closeweapon\\/i.test(rawStr)) {
+    tryPaths.push(rawStr.replace(/\\closeweapon\\/i, "\\weapon\\"));
+    tryPaths.push(rawStr.replace(/\\closeweapon\\/i, "\\weapon\\").toLowerCase());
+  }
+  let buf = null;
+  for (const tp of tryPaths) {
+    buf = lib.readSprCascade(paks, Buffer.from(tp, "latin1"));
+    if (buf) break;
+  }
   if (buf) {
     const png = lib.sprFrame0ToPng(buf);
     if (png) {
