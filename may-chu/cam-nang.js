@@ -6,6 +6,7 @@
 "use strict";
 
 const DO = require("./do");
+const RT = require("./res-test");
 const KM = () => require("./kinh-mach");
 const XHD = () => require("./hoat-dong-ngay");
 
@@ -88,6 +89,12 @@ function lam(h, b, key) {
     h.disableTownP = 0;
     return { ok: 1, msg: "Đã sửa lỗi Thần Hành Phù!", tt: thongTin(h, key) };
   }
+
+  // --- Kiểm tra Res (5 chế độ + 2 vật phẩm mũi tên res:prev / res:next) ---
+  if (viec === "res-info") return { ok: 1, resTest: RT.info(h), tt: thongTin(h, key) };
+  if (viec === "res-give") return { ...RT.giveItems(h), tt: thongTin(h, key) };
+  if (viec === "res-cfg") return { ...RT.setConfig(h, b), tt: thongTin(h, key) };
+  if (viec === "res-step") return { ...RT.step(h, (b && b.dir) < 0 ? -1 : 1), tt: thongTin(h, key) };
 
   // --- DisposeItem ---
   if (viec === "huy-vat-pham") {

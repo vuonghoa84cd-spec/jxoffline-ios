@@ -172,6 +172,8 @@ export const AceGM = {
     } else if (this.tab === "do") {
       const quickItems = [
         ["ace:ms:4903", 1, "Cẩm Nang Đồng Hành"],
+        ["res:prev", 1, "Res ◀ Lùi"],
+        ["res:next", 1, "Res ▶ Tiến"],
         ["ace:qk:417", 1000, "1000 Tiền Đồng"],
         ["ace:ms:3203", 1000, "1000 Hộ Mạch Đơn"],
         ["ace:ms:1181", 10, "Hội Quán Linh Dược Lộ"],

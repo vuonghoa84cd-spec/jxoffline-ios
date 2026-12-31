@@ -89,7 +89,9 @@ jobs:
             assets/web/icon/item/equip/boots/obj-shoes147.png \
             assets/web/icon/item/equip/weapon/obj-lyre05.png \
             assets/web/icon/item/equip/weapon/obj-sword56.png \
-            assets/web/icon/item/equip/weapon/obj-shield07.png; do
+            assets/web/icon/item/equip/weapon/obj-shield07.png \
+            assets/web/icon/item/res_prev.png \
+            assets/web/icon/item/res_next.png; do
             if [ -f "$f" ]; then
               mkdir -p "$(dirname "$DEST/$f")"
               cp "$f" "$DEST/$f"

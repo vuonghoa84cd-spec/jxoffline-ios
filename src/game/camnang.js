@@ -8,6 +8,7 @@ import { richText } from "./npcdlg.js";
 export const CamNang = {
   api: null,
   tt: null,
+  rt: null,
   on: false,
 
   init(api) {
@@ -20,6 +21,8 @@ export const CamNang = {
     try {
       const r = await Net.call("POST", "cam-nang", { o: h.slot | 0, viec, ...body });
       if (r && r.tt) this.tt = r.tt;
+      if (r && r.resTest) this.rt = r.resTest;
+      if (r && r.rideOn && this.api.rideOn) this.api.rideOn();
       if (r && (r.nv || r.tui) && this.api.sync) this.api.sync(r);
       if (r && r.tele && this.api.tele) this.api.tele(r.tele.z, r.tele.x, r.tele.y);
       if (r && r.msg && this.api.toast) this.api.toast(r.msg);
@@ -74,6 +77,7 @@ export const CamNang = {
       `<color=green>Điểm Danh Vọng:<color> <color=orange>${so(t.danhVong)}<color><enter>` +
       `<color=green>Điểm Hoạt Động:<color> <color=orange>${t.diemHoatDong || 0}/100<color> <color=cyan>(Hành Hiệp Lệnh: ${so(t.hanhHiepLenh)})<color>`;
     this.say(txt, [
+      ["<color=cyan>Kiểm tra Res (Trang bị / Ngựa / Phi phong / Danh hiệu / Vòng sáng)<color>", () => this.showResTest()],
       ...(this.api && this.api.isAdmin && this.api.isAdmin() ? [["<color=yellow>Thử nghiệm máy chủ (Test Game)<color>", () => { this.close(); if (this.api && this.api.openGM) this.api.openGM(); }]] : []),
       ["Bạn Đồng Hành (Thú cưng)", () => { this.close(); if (this.api && this.api.openThuCung) this.api.openThuCung(); }],
       ["Nhận trạng thái Phi Chiến Đấu", async () => { await this.goi("phichiendau"); this.close(); }],
@@ -101,5 +105,57 @@ export const CamNang = {
     });
     opts.push(["Quay lại Cẩm Nang", () => this.showMain()], ["Kết thúc đối thoại.", null]);
     this.say(bag.length ? "Chọn vật phẩm trong hành trang muốn hủy vĩnh viễn:" : "Hành trang đang trống.", opts);
+  },
+
+  async showResTest(skipFetch = false) {
+    if (!skipFetch) await this.goi("res-info");
+    const r = this.rt || { mode: "equip", modeLabel: "Trang bị", fac: -2, facName: "Phái hiện tại", loaiBo: "", idx: -1, total: 0, curLabel: "—" };
+    const pos = r.idx >= 0 ? `${r.idx + 1}/${r.total}` : `0/${r.total}`;
+    const boTag = r.mode === "equip" ? ` · ${r.facName}${r.loaiBo ? ` (${r.loaiBo.toUpperCase()})` : " (HK+BK)"}` : "";
+    const txt =
+      `<color=yellow>Kiểm Tra Res<color><enter>` +
+      `<color=green>Chế độ:<color> <color=cyan>${r.modeLabel}${boTag}<color><enter>` +
+      `<color=green>Vị trí:<color> <color=orange>${pos}<color><enter>` +
+      `<color=green>Đang xem:<color> ${r.curLabel}<enter>` +
+      `Nhận 2 vật phẩm mũi tên rồi gắn vào phím tắt 1–9 để lướt nhanh (không tiêu hao).`;
+    this.say(txt, [
+      ["<color=yellow>» Nhận 2 vật phẩm mũi tên (◀ Lùi / ▶ Tiến)<color>", async () => { await this.goi("res-give"); this.showResTest(true); }],
+      ["Chế độ: Trang bị (14 phái · đủ 10 món)", () => this.showResEquipFac()],
+      ["Chế độ: Ngựa (Cổ điển + XOYO)", async () => { await this.goi("res-cfg", { mode: "horse" }); this.showResTest(true); }],
+      ["Chế độ: Phi phong (1–11 + Gỡ)", async () => { await this.goi("res-cfg", { mode: "mantle" }); this.showResTest(true); }],
+      ["Chế độ: Danh hiệu (380 + Gỡ)", async () => { await this.goi("res-cfg", { mode: "title" }); this.showResTest(true); }],
+      ["Chế độ: Vòng sáng (XOYO + Danh hiệu)", async () => { await this.goi("res-cfg", { mode: "halo" }); this.showResTest(true); }],
+      ["▶ Tiến +1 ngay", async () => { await this.goi("res-step", { dir: 1 }); this.showResTest(true); }],
+      ["◀ Lùi -1 ngay", async () => { await this.goi("res-step", { dir: -1 }); this.showResTest(true); }],
+      ["↺ Về đầu danh sách", async () => { await this.goi("res-cfg", { mode: r.mode, fac: r.fac, loaiBo: r.loaiBo }); this.showResTest(true); }],
+      ["← Quay lại Cẩm Nang", () => this.showMain()],
+    ]);
+  },
+
+  showResEquipFac() {
+    const PHAI = [
+      "Thiếu Lâm", "Thiên Vương", "Đường Môn", "Ngũ Độc", "Nga My", "Thúy Yên", "Cái Bang",
+      "Thiên Nhẫn", "Võ Đang", "Côn Lôn", "Hoa Sơn", "Vũ Hồn", "Tiêu Dao", "Dương Môn",
+    ];
+    const opts = [
+      ["<color=yellow>Phái hiện tại<color>", () => this.showResEquipType(-2, "Phái hiện tại")],
+      ["<color=cyan>Tất cả 14 phái (mọi đường)<color>", () => this.showResEquipType(-1, "Tất cả 14 phái")],
+      ...PHAI.map((n, i) => [n, () => this.showResEquipType(i, n)]),
+      ["← Quay lại Kiểm tra Res", () => this.showResTest(true)],
+    ];
+    this.say("<color=yellow>Kiểm Tra Res — Trang Bị<color><enter>Chọn môn phái muốn lướt qua:", opts);
+  },
+
+  showResEquipType(fac, label) {
+    const chon = async (loaiBo) => {
+      await this.goi("res-cfg", { mode: "equip", fac, loaiBo });
+      this.showResTest(true);
+    };
+    this.say(`<color=yellow>Trang Bị: ${label}<color><enter>Chọn loại bộ muốn kiểm tra:`, [
+      ["Tất cả bộ (Hoàng Kim + Bạch Kim)", () => chon("")],
+      ["Chỉ Hoàng Kim (HK / HKMP)", () => chon("hk")],
+      ["Chỉ Bạch Kim (BK)", () => chon("bk")],
+      ["← Chọn phái khác", () => this.showResEquipFac()],
+    ]);
   },
 };

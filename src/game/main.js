@@ -3084,6 +3084,20 @@ async function dungVat(b, them = {}) {
   if (D && D.loai === "p5") { const { loai, ...b } = D; return ViemDe.goi({ ...b, z: world && world.zone ? world.zone.id : 0 }); } // vật phẩm phần 5 (Bạn Đồng Hành: Thiệp đồng hành, trái cây — may-chu/thu-cung.js)
   if (D && D.loai === "tinPhong") return ViemDe.goi({ hd: "ts", viec: "goiBd", z: world && world.zone ? world.zone.id : 0 }); // Võ Lâm Truyền Nhân Tín Phong — Trùng Sinh 7 (wulinren_xinfeng.lua)
   if (D && D.loai === "camNang") return CamNang.open(); // Cẩm Nang Đồng Hành 1:1 ACEV5 (ace:ms:4903)
+  if (D && D.loai === "resStep") { // Kiểm tra Res (res:prev / res:next — không tiêu hao, gắn được phím tắt 1–9)
+    if (dungVat._resBusy) return;
+    dungVat._resBusy = true;
+    Net.call("POST", "cam-nang", { o: hero.slot | 0, viec: "res-step", dir: D.dir })
+      .then((r) => {
+        if (r && r.rideOn && hero) hero.rideOff = false;
+        if (r && (r.nv || r.tui)) aceBridge.sync(r);
+        if (hero) syncRanged(hero);
+        if (r && r.msg && P && P.hud) P.hud.msg(r.msg, [130, 235, 255], true);
+      })
+      .catch((e) => { if (P && P.hud) P.hud.canh((e && e.message) || "Lỗi kiểm tra Res"); })
+      .finally(() => { dungVat._resBusy = false; });
+    return;
+  }
   if (D && D.loai === "thanHanhPhu") { // Thần Hành Phù 1:1 ACEV5 (ace:ms:1266 — thanhanhphu.lua / shenxingfu.lua)
     if (!NPCD || !P || !P.maps) return;
     const moThp = () => {
@@ -5835,6 +5849,7 @@ const aceBridge = {
   npcd: () => NPCD,
   isAdmin: () => devOn(),
   openGM: () => { if (devOn()) dev.toggle(true); },
+  rideOn: () => { if (hero) hero.rideOff = false; },
   openKinhMach: () => {
     if (GW) {
       const st = GW.W.get("status");

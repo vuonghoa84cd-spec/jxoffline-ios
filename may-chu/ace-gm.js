@@ -662,4 +662,4 @@ function lam(tk, h, b) {
   return { ok: 0, msg: "Không rõ lệnh ace-test." };
 }
 
-module.exports = { lam };
+module.exports = { lam, suiteIndex, taoMonAce };
