@@ -72,8 +72,14 @@ const GIUA = new Set(["hoi", "info2", "msgsel", "describe", "soluong", "nhapchu"
   "dinhgia", "loirao", "tienDo", "bhTao", "bhBoNhiem", "bhDanhHieu", "ldkq", "dnkq", "kham"]); // kham: khung Khảm Nạm Thủy Tinh nhỏ gọn 180x290 — hiện giữa màn hình thay vì ép cạnh Hành trang 606px
 // cửa sổ hiện một mình trong bảng dưới (che cửa sổ đang mở): chọn chân dung — anh 29/10: trước xếp cạnh khung Nhân vật, cả 2 co nhỏ
 const RIENG = new Set(["portrait", "other", "soido"]);
-// 4 bảng chính đã có khung + tiêu đề + nút Đóng riêng: chỉ hiện khung bên trong, bỏ lớp nền tối/hoa văn và thanh tiêu đề ngoài
-const KHUNG_TRONG = new Set(["status", "skills", "items", "trothu", "tumau"]);
+// Các bảng đã có khung + tiêu đề + nút Đóng riêng: chỉ hiện khung bên trong, bỏ lớp nền tối/hoa văn và thanh tiêu đề ngoài
+const KHUNG_TRONG = new Set([
+  "status", "skills", "items", "trothu", "tumau",
+  "task", "team", "friend", "market", "chotroi",
+  "options", "system", "phanthan", "faction", "huongdan",
+  "giupdo", "tin", "other", "soido", "portrait",
+  "shop", "store", "itemex", "giao", "sap", "bhDs",
+]);
 const HE = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"], HE_MAU = ["#f3d35b", "#6fd46a", "#5fb8ff", "#ff6a3a", "#c8965a"];
 const BTN = (f, n = 3) => ({ src: A + "ui/hud/btn/" + f + ".png", n }); // nút client: dải n khung (thường / nhấn / rê chuột)
 const IMG = (p) => ({ src: A + p, n: 1 });
@@ -243,6 +249,7 @@ export class DienThoai {
 <div class="dt-zbtn dt-zplus" data-a="zin" title="Thu gần tầm nhìn (+)">+</div>
 <div class="dt-zbtn dt-zminus" data-a="zout" title="Mở rộng tầm nhìn (−)">−</div>
 <div class="dt-tmnut" data-a="tumau"><i></i><span>Túi tử mẫu</span></div>
+<span class="dt-nutbag" data-a="bag" style="display:none"></span>
 <div class="dt-tin"></div>
 <div class="dt-nutt" data-a="chat">${ic("chat", 20)}Chat</div>
 <div class="dt-moidoi" data-a="moidoi" style="display:none"><i style="background-image:url('${A}ui/hud/btn/tin_doi.png')"></i><b></b><div class="dt-moip" data-a="moip" style="display:none"></div></div>
@@ -254,7 +261,7 @@ export class DienThoai {
 <div class="dt-mo" data-a="hang"><i></i></div>
 <div class="dt-bdl"><div class="dt-bdl-dau"><span></span><em></em><b data-a="bdl">✕</b></div><div class="dt-bdl-cv"><canvas></canvas></div></div>
 <div class="dt-bang">
-  <div class="dt-dau"><span class="dt-bien"></span><span class="dt-dau-r"><span class="dt-nutbag" data-a="bag" style="display:none"></span><span class="dt-nutda" data-a="gon"></span></span></div>
+  <div class="dt-dau"><span class="dt-bien"></span><span class="dt-dau-r"><span class="dt-nutda" data-a="gon"></span></span></div>
   <div class="dt-luoi">${LUOI.map(([t, k], i) => `<div class="dt-o" data-a="l${i}"><div class="dt-khung">${ic(k, 36)}<b class="dt-so"></b></div><span>${t}</span></div>`).join("")}</div>
   <div class="dt-viec"></div>
 </div>
@@ -795,6 +802,11 @@ export class DienThoai {
       if (coShop) {
         bagNut.textContent = moTui ? "Ẩn Hành trang" : "+ Hành trang";
         bagNut.classList.toggle("on", moTui);
+        if (this.ngang) {
+          Object.assign(bagNut.style, { top: "6px", right: "8px", left: "" });
+        } else {
+          Object.assign(bagNut.style, { top: Math.max(4, Math.round(this.day + 4)) + "px", right: "8px", left: "" });
+        }
       }
     }
     let tmHien = false;

@@ -182,7 +182,7 @@ export const AceGM = {
         ["ace:qk:2045", 100, "100 Kim Loại Hiếm"],
         ["ace:qk:2054", 50, "50 Tuyệt Đỉnh Tri Thức"],
       ];
-      const per = this.nhom === "bo" ? 30 : 40;
+      const per = this.nhom === "bo" ? 100 : 40;
       const maxPage = Math.max(0, Math.ceil(this.total / per) - 1);
       const hCur = (this.api && this.api.hero && this.api.hero()) || {};
       const boDkOn = !!(hCur.ace && hCur.ace.gmBoDk);

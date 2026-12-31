@@ -997,6 +997,7 @@ body.dt.dt-trong #dt .dt-bang::before, body.dt.dt-trong #dt .dt-dau { display: n
 #dt .dt-bien, #dt .dt-nutda, #dt .dt-nutbag { height: 24px; color: #1b1a16; background: linear-gradient(#cfcec1, #9d9c90 55%, #7d7c71); border: 1px solid #23231f; box-shadow: inset 0 1px 0 #efeee2; white-space: nowrap; }
 #dt .dt-dau-r { display: flex; align-items: center; gap: 5px; }
 #dt .dt-nutbag { padding: 0 8px; line-height: 22px; font-size: 12px; cursor: pointer; }
+#dt > .dt-nutbag { position: fixed; z-index: 1005; pointer-events: auto; box-shadow: inset 0 1px 0 #efeee2, 0 2px 8px rgba(0,0,0,.75); }
 #dt .dt-nutbag.on { background: linear-gradient(#f0d278, #b88e2e 55%, #8c6718); color: #140f05; }
 #dt .dt-bien { position: relative; padding: 0 24px; font: 16px/23px "VK Sans Serif 16", monospace; }
 #dt .dt-bien::before, #dt .dt-bien::after { content: ""; position: absolute; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(#77766c 30%, #3b3a34 72%); box-shadow: 0 0 0 1px #23231f; }

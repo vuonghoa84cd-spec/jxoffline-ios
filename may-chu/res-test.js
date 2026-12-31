@@ -70,21 +70,26 @@ function getEquipList(h, rt) {
     f = hf;
   }
   let list = all.filter((s) => {
-    if (rt.loaiBo && s.loaiBo !== rt.loaiBo) return false;
+    if (loaiMatch(s, rt.loaiBo) === false) return false;
     if (f >= 0) return s.facs.includes(f);
     return true;
   });
   // Dự phòng: nếu phái hiện tại không có bộ khớp lọc -> trả toàn bộ 14 phái
-  if (!list.length) list = all.filter((s) => !rt.loaiBo || s.loaiBo === rt.loaiBo);
+  if (!list.length) list = all.filter((s) => loaiMatch(s, rt.loaiBo));
   list = list.slice().sort((a, b) => {
     if (f < 0 && (a.facs[0] !== b.facs[0])) return a.facs[0] - b.facs[0];
-    return (a.loaiBo === b.loaiBo ? 0 : a.loaiBo === "hk" ? -1 : 1)
+    return ((a.tierRank ?? 99) - (b.tierRank ?? 99))
+      || (a.loaiBo === b.loaiBo ? 0 : a.loaiBo === "hk" ? -1 : 1)
       || ((GR_ORDER[a.gr] ?? 9) - (GR_ORDER[b.gr] ?? 9))
-      || (a.lvMin - b.lvMin)
       || (a.sid - b.sid)
       || String(a.ten).localeCompare(String(b.ten), "vi");
   });
   return list;
+}
+function loaiMatch(s, loaiBo) {
+  if (!loaiBo) return true;
+  if (loaiBo === "hk") return s.loaiBo === "hk" || !!s.hkAlias;
+  return s.loaiBo === loaiBo;
 }
 
 function getHorseList() {

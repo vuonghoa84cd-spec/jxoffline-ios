@@ -12,6 +12,27 @@ const KEEP_TAG_PREFIX = /^\[(Thiên Tứ|Tinh Xảo|Huyền Kim)\]/i;
 const cleanSetPart = (s) => String(s || "").replace(/^\[[^\]]+\]\s*/, "").replace(/^Đồ phổ Hoàng Kim\s*-\s*/i, "").trim();
 const idNumOf = (k) => Number(String(k || "").split(":").pop()) || 0;
 const GR_ORDER = { hkmp: 0, hk: 1, tuyetdinh: 2, bachkim: 3 };
+const TIER_ORDER = [
+  "Thanh Câu", "Vân Lộc", "Thương Lang", "Huyền Viên", "Tử Mãng",
+  "Kim Ô", "Bạch Hổ", "Xích Lân", "Minh Phượng", "Đằng Long",
+  "Tinh Sương", "Nguyệt Khuyết", "Nhật Diệu",
+  "Diệu Dương", "Anh Hào", "Thiên Mệnh", "Nghĩa Hiệp", "Tuấn Kiệt", "Hùng Chủ", "Chiến Thần",
+];
+function tierRankOf(ten, sk) {
+  const clean = String(ten || "").replace(/^\[[^\]]+\]\s*/, "").trim();
+  for (let i = 0; i < TIER_ORDER.length; i++) if (clean.startsWith(TIER_ORDER[i])) return i + 1;
+  if (/^(g|p):([1-9]|[12]\d|3[0-5]|6\d|7\d|8[0-2])$/.test(String(sk || ""))) return 0;
+  return 99;
+}
+function isPvMidNoGold(sk, facs) {
+  if (!facs || !facs.length) return false;
+  if (facs.every((f) => f >= 10)) return false;
+  if (String(sk || "").startsWith("pv:")) return true;
+  const m = /^p:(\d+)$/.exec(String(sk || ""));
+  if (!m) return false;
+  const id = +m[1];
+  return id >= 83 && id <= 312;
+}
 
 let ALL_CACHE = null;
 let SUITE_CACHE = null;
@@ -86,12 +107,14 @@ function suiteIndex() {
     const ten = deriveSetName(list);
     const icItem = list.find((x) => x.t === 0 || x.t === 1) || list.find((x) => x.t === 2) || list[0];
     const fn = fold(ten + " " + sk + " " + list.map((x) => x.n).join(" "));
-    out.push({ sk, ten, gr, loaiBo, facs, chung, lvMin, lvMax, n: list.length, ic: (icItem && icItem.ic) || "", items: list, fn, sid: idNumOf(sk) });
+    const tierRank = tierRankOf(ten, sk);
+    const hkAlias = loaiBo === "bk" && isPvMidNoGold(sk, facs) ? 1 : 0;
+    out.push({ sk, ten, gr, loaiBo, hkAlias, facs, chung, lvMin, lvMax, n: list.length, ic: (icItem && icItem.ic) || "", items: list, fn, sid: idNumOf(sk), tierRank });
   }
   out.sort((a, b) =>
+    (a.tierRank - b.tierRank) ||
     (a.loaiBo === b.loaiBo ? 0 : a.loaiBo === "hk" ? -1 : 1) ||
     ((GR_ORDER[a.gr] ?? 9) - (GR_ORDER[b.gr] ?? 9)) ||
-    (a.lvMin - b.lvMin) ||
     (a.sid - b.sid) ||
     String(a.ten).localeCompare(String(b.ten), "vi")
   );
@@ -534,14 +557,17 @@ function tayTuyNhanh(h, b) {
 function danhBo(b) {
   const fac = b && b.fac !== "" && b.fac != null ? Number(b.fac) : -1;
   const loaiBo = String((b && b.loaiBo) || "");
-  const chung = b && (b.chung === 0 || b.chung === "0" || b.chung === false) ? 0 : 1;
+  const chung = b && b.chung !== undefined && b.chung !== null && b.chung !== ""
+    ? ((b.chung === 0 || b.chung === "0" || b.chung === false) ? 0 : 1)
+    : (fac >= 0 ? 0 : 1);
   const qf = fold((b && b.q) || "");
   const words = qf ? qf.split(/\s+/).filter(Boolean) : [];
   const page = Math.max(0, (b && b.page) | 0);
-  const per = 30;
+  const per = 100;
 
   let list = suiteIndex().filter((s) => {
-    if (loaiBo && s.loaiBo !== loaiBo) return false;
+    if (loaiBo === "hk" && s.loaiBo !== "hk" && !s.hkAlias) return false;
+    if (loaiBo === "bk" && s.loaiBo !== "bk") return false;
     if (fac >= 0 && !s.facs.includes(fac) && !(chung && s.chung)) return false;
     if (words.length && !words.every((w) => s.fn.includes(w))) return false;
     return true;
@@ -550,9 +576,9 @@ function danhBo(b) {
   if (fac >= 0) {
     list = list.slice().sort((a, b) =>
       (a.chung === b.chung ? 0 : a.chung ? 1 : -1) ||
+      ((a.tierRank ?? 99) - (b.tierRank ?? 99)) ||
       (a.loaiBo === b.loaiBo ? 0 : a.loaiBo === "hk" ? -1 : 1) ||
       ((GR_ORDER[a.gr] ?? 9) - (GR_ORDER[b.gr] ?? 9)) ||
-      (a.lvMin - b.lvMin) ||
       (a.sid - b.sid)
     );
   }
