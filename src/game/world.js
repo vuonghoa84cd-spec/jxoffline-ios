@@ -1585,6 +1585,7 @@ export class World {
     const pt = !!(src && src.pt);
     if (pt && dst.kind === "mob" && dst.dummy) return;
     if (this.dev.god && dst.kind === "hero") dmg = { v: 0 };
+    if (dst.kind === "hero" && (dst.invincUntil || 0) > this.time && !dmg.poison) return this.text(dst, "Vô địch", "#ffe066");
     // quái máu chung ở máy chủ (boss thế giới / siêu boss, nhím, quái chung, Vượt Ải / Viêm Đế, quái canh, Phong Hỏa): gửi gấp đôi máu tối đa — máy chủ (quản trị đã mở khóa an toàn)
     // bỏ hạn mức sát thương / giây, cắt theo máu còn (anh 18/11). Trước: chỉ trừ máu ở máy mình, máy chủ cắt theo giây nên boss máu chung không chết 1 đòn
     else if (this.dev.oneHit && dst.kind === "mob") { const chung = !!(dst.btg || dst.nhim || dst.vaDoi || dst.mcv); dmg = { v: Math.max(1, Math.ceil(chung ? Math.max(dst.hp || 0, dst.hpMax || 0) * 2 : dst.hp)), crit: true }; }

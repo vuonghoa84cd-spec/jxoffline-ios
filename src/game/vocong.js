@@ -127,7 +127,7 @@ const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
   static async load(base = BASE) {
-    const r = await fetch(base + "vocong.json?v=3701");
+    const r = await fetch(base + "vocong.json?v=3801");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     return new VoCongPack(base, await r.json());
   }
@@ -435,7 +435,12 @@ export function addAttrs(B, attrs, hoan = false) {
       case "lifereplenish_v": B.lifeRegen += x; break;
       case "manareplenish_v": B.manaRegen += x; break;
       case "manareplenish_p": B.manaRegenPct += x; break;
-      case "addblockrate": B.blockRate += x; break;
+      case "addblockrate": case "block_rate": B.blockRate += x; break;
+      case "anti_block_rate": B.antiBlock += x; break;
+      case "ignoreskill_p": B.ignoreSkill = (B.ignoreSkill || 0) + x; break;
+      case "strength_v": B.str += x; break;
+      case "dexterity_v": B.dex += x; break;
+      case "energy_v": B.eng += x; break;
       case "coldenhance_p": B.enh.cold = (B.enh.cold || 0) + x; break;
       case "fireenhance_p": B.enh.fire = (B.enh.fire || 0) + x; break;
       case "lightingenhance_p": B.enh.light = (B.enh.light || 0) + x; break;
@@ -480,7 +485,7 @@ export const emptyB = () => ({ str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0,
   elem: {}, elemMagic: {}, elemMagicPct: {}, hoanElem: {}, hoanMagic: {}, enh: {}, atkSpeed: 0, castSpeed: 0, moveSpeed: 0, ar: 0, arPct: 0, def: 0, lifeRegen: 0, manaRegen: 0, lifeSteal: 0, manaSteal: 0,
   thorns: 0, thornsPct: 0, rangeReturnPct: 0, poisonRetPct: 0, phanBua: 0, lifeRegenPct: 0, luck: 0, ignoreDef: 0, crit: 0, lifePct: 0, manaPct: 0, manaShield: 0, noiHoThan: 0, sorb: 0, vsSeries: {}, fromSeries: {},
   skillPct: 0, addDmgPct: 0, dmg2mana: 0, doHurt: 0, khangGiat: 0, khangChoang: 0,
-  feEnhance: 0, feResist: 0, antiSorb: 0, blockRate: 0, antiBlock: 0, critResist: 0, critFx: 0, reduceCd: 0, expPct: 0, physMagicPct: 0, returnRes: 0, manaRegenPct: 0, tgDoc: 0, tgCham: 0, boQua: { phys: 0, poison: 0, cold: 0, fire: 0, light: 0 },
+  feEnhance: 0, feResist: 0, antiSorb: 0, blockRate: 0, antiBlock: 0, ignoreSkill: 0, critResist: 0, critFx: 0, reduceCd: 0, expPct: 0, physMagicPct: 0, returnRes: 0, manaRegenPct: 0, tgDoc: 0, tgCham: 0, boQua: { phys: 0, poison: 0, cold: 0, fire: 0, light: 0 },
   tgph: 0, tglc: 0, tgc: 0, tgtd: 0, boQuaDoc: 0 });
 export function mergeB(a, b) {
   const o = emptyB();
@@ -812,9 +817,9 @@ export function installVoCong(World) {
       const s = this.skDef(id), A = lvAttrs(s, lv), evLv = (A.skill_eventskilllevel && A.skill_eventskilllevel[0]) || lv, st = this.evOf(id, lv, "start");
       if (st) {
         const es = this.skDef(st), eA = es ? lvAttrs(es, evLv) : null;
-        if (es && es.style === 2) {
-          // Bùa trạng thái đi kèm chiêu chủ động (vd Dương Môn 2806 -> 2834 Huyễn Thần Quyết chim vẫy cánh state 330, 2841 -> 2825 Long Cương Quyết state 323):
-          // bật ngay khi ra chiêu để biểu tượng hiện ổn định suốt thời gian tác dụng (kể cả lúc chưa trúng quái / đang chạy), không bị bỏ qua vì có autoattackskill
+        if (es && (es.style === 2 || (es.target && !es.target.enemy && eA && eA.invincibility))) {
+          // Bùa trạng thái đi kèm chiêu chủ động (vd Dương Môn 2806 -> 2834 Huyễn Thần Quyết, 2841 -> 2825 Long Cương Quyết,
+          // Tiêu Dao 2129 Thập Bộ Nhất Sát -> 2131 vô địch 10 khung): bật ngay khi ra chiêu
           if (!o.ao && !o.who && !o.ptA) this.buffOn(st, evLv);
         } else if (!eA || (!eA.autoattackskill && !eA.autoreplyskill)) {
           if (k.evDelay > 0) this.later(k.evDelay * TICK, () => this.fire(st, evLv, { ...sub, x: goc.x, y: goc.y }));
@@ -1259,6 +1264,7 @@ export function installVoCong(World) {
         else if (root && this.skLv(root) > 0 && this.evOf(root, this.skLv(root), "start")) this.trigAuto("autoattackskill", e, root, root, false);
       }
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
+      if (A.frozen_action && A.frozen_action[0] > 0 && A.frozen_action[1] > 0) e.stunUntil = Math.max(e.stunUntil || 0, this.time + A.frozen_action[1] * TICK);
       this.p5TrangThai(e);
       if (r.cold > 0) this.slowMob(e, this.quaiVC ? this.khungCham(A) : null);
       if (e.vaDoi && this.onVaTT) this.onVaTT(e); // Vượt Ải tổ đội: choáng / chậm vừa gây chuyển cho máy khác cùng ải (vadoi.js)
@@ -1562,6 +1568,7 @@ export function installVoCong(World) {
     curseOn(e, id, lv, A) {
       const dur = Math.max(0, ...Object.values(A).map((v) => (v[1] > 0 ? v[1] : 0)));
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
+      if (A.frozen_action && A.frozen_action[0] > 0 && A.frozen_action[1] > 0) e.stunUntil = Math.max(e.stunUntil || 0, this.time + A.frozen_action[1] * TICK);
       this.p5TrangThai(e);
       if (e.vaDoi && this.onVaTT) this.onVaTT(e);
       if (!dur) return;
@@ -1682,6 +1689,7 @@ export function installVoCong(World) {
       const p = this.player, q = m.src.who, V = (m.src.once && m.src.once.V) || (q && q.vc), C = this.quaiVC; if (!V || !C || p.hp <= 0) return;
       if (q && q.sk && !q.skMinhDanh) return; // siêu boss (anh 18/11): chiêu chỉ trúng người đã đánh nó (bosstg.js daDanh)
       if (m.src.once) { if (m.src.once.done) return; m.src.once.done = true; }
+      if (p.ignoreSkill > 0 && Math.random() * 100 < Math.min(80, p.ignoreSkill)) { this.text(p, "Né chiêu", "#9fd8ff"); return; }
       // quân Phong Hỏa hạng cao: sát thương chiêu × st (ganChieuDs)
       const d = mobDamageHe(V.st > 0 && V.st !== 1 && q && Array.isArray(q.dmg) ? { ...q, dmg: [q.dmg[0] * V.st, q.dmg[1] * V.st] } : q, p, V.he);
       if (!d.miss) this.guard(q, p, d);
@@ -1813,6 +1821,7 @@ export function installVoCong(World) {
       // ẩn thân (dòng hide [1, vòng] — Thúy Yên Ngự Tuyết Ẩn, anh 26/10 "chiêu tàng hình lỗi": bản đầu bỏ qua dòng này): quái không thấy, thôi
       // đuổi; ra chiêu / đánh là hiện hình (engine KNpc::DoSkill: m_Hide.nTime = 0)
       if (A.hide && A.hide[1] > 0) this.player.hideUntil = this.time + A.hide[1] * TICK;
+      if (A.invincibility && A.invincibility[1] > 0) this.player.invincUntil = Math.max(this.player.invincUntil || 0, this.time + A.invincibility[1] * TICK);
       this.refreshStats(false);
     },
     // thời gian tác dụng (giây) của bùa id ở cấp đang học: p2 dài nhất các dòng chỉ số

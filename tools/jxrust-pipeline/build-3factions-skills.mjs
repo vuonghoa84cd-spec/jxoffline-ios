@@ -677,6 +677,18 @@ if (skData.skills[1971]?.lv?.lifemax_p && skData.skills[1971]?.lv?.lifemax_yan_p
   delete skData.skills[1971].lv.lifemax_p;
   if (Array.isArray(skData.skills[1971].lvKeys)) skData.skills[1971].lvKeys = skData.skills[1971].lvKeys.filter((k) => k !== "lifemax_p");
 }
+// v38 3-faction overrides (Vũ Hồn Đao, Tiêu Dao Cầm, Dương Môn Cung/Thương, exact-dupe cleanup)
+if (vc.mi[580]) { vc.mi[580].loop = 0; if (vc.mi[580].a?.[1]) vc.mi[580].a[1].interval = 1; }
+if (vc.mi[575]) { vc.mi[575].loop = 0; vc.mi[575].life = 20; }
+for (const mid of [645, 647, 536, 529, 538]) if (vc.mi[mid]) vc.mi[mid].range = 1;
+if (vc.spr["1247988a5c"]) { vc.spr["1247988a5c"].cx = 160; vc.spr["1247988a5c"].cy = 160; }
+for (const [id, bk, yk] of [[1980,"attackspeed_v","attackspeed_yan_v"],[1982,"fasthitrecover_v","fasthitrecover_yan_v"],[1970,"attackspeed_v","attackspeed_yan_v"],[1970,"castspeed_v","castspeed_yan_v"],[2122,"lifemax_v","lifemax_yan_v"],[2123,"lifemax_p","lifemax_yan_p"]]) {
+  const s = skData.skills[id];
+  if (s?.lv?.[bk] && s?.lv?.[yk] && JSON.stringify(s.lv[bk]) === JSON.stringify(s.lv[yk])) {
+    delete s.lv[bk];
+    if (Array.isArray(s.lvKeys)) s.lvKeys = s.lvKeys.filter((k) => k !== bk);
+  }
+}
 
 // Update tip.learn & tooltip templates
 tipData.learn = Array.from(new Set([...(tipData.learn || []).map(Number), ...learnableSet]));

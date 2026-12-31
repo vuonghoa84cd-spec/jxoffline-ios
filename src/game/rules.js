@@ -38,7 +38,7 @@ export const DEATH = { expPermille: 10, expCap: 500000, goldPermille: 50 };
 export const RES_KEYS = ["fire", "cold", "light", "poison", "phys"]; // thứ tự = assets/data/mobstats.json res
 const ELEM_KEYS = ["poison", "cold", "fire", "light"];
 const NO_BONUS = { str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0, stamina: 0, res: {}, resAll: 0, wdmg: null, dmgAdd: 0, dmgPct: 0, elem: {}, elemMagicPct: {}, addDmgPct: 0, atkSpeed: 0,
-  moveSpeed: 0, ar: 0, arPct: 0, def: 0, lifeRegen: 0, manaRegenPct: 0, lifeSteal: 0, thorns: 0, luck: 0, ignoreDef: 0, antiBlock: 0, tgDoc: 0, tgCham: 0 };
+  moveSpeed: 0, ar: 0, arPct: 0, def: 0, lifeRegen: 0, manaRegenPct: 0, lifeSteal: 0, thorns: 0, luck: 0, ignoreDef: 0, antiBlock: 0, ignoreSkill: 0, tgDoc: 0, tgCham: 0 };
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -266,7 +266,7 @@ export function heroStats(hero, chr, B = NO_BONUS) {
     // dòng xanh: hút sinh lực / nội lực % (chỉ đòn ngoại công — World.land, vocong.js), "Phục hồi thể lực mỗi nửa giây" (World.updateHero)
     hutSinh: B.hutSinh || 0, hutNoi: B.hutNoi || 0, stRegen: B.stRegen || 0,
     // Chỉ số Kinh Mạch 1:1 ACEV5 (Hóa giải sát thương, Kháng trọng kích, Xuyên hấp thụ, Cường hóa/Kháng ngũ hành, Giảm hồi chiêu)
-    blockRate: B.blockRate || 0, antiBlock: B.antiBlock || 0, critResist: B.critResist || 0, critFx: B.critFx || 0, antiSorb: B.antiSorb || 0, physMagicPct: B.physMagicPct || 0, returnRes: B.returnRes || 0,
+    blockRate: B.blockRate || 0, antiBlock: B.antiBlock || 0, ignoreSkill: B.ignoreSkill || 0, critResist: B.critResist || 0, critFx: B.critFx || 0, antiSorb: B.antiSorb || 0, physMagicPct: B.physMagicPct || 0, returnRes: B.returnRes || 0,
     // Phần 5: gây / kháng choáng, thụ thương (itemdb.js STAT_LINE — vocong.js p5TrangThai, misHitHero, giatHero)
     doStun: B.doStun || 0, khangChoang: B.khangChoang || 0, doHurt: B.doHurt || 0, khangGiat: B.khangGiat || 0, tgChoang: B.tgChoang || 0, tgGiat: B.tgGiat || 0, tgDoc: B.tgDoc || 0, tgCham: B.tgCham || 0,
     feEnhance: B.feEnhance || 0, feResist: B.feResist || 0, reduceCd: B.reduceCd || 0,

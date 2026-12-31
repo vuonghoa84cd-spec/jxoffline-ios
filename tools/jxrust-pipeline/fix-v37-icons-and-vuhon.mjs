@@ -62,7 +62,7 @@ const newlyExtracted = [];
 const extractedSet = new Set();
 
 for (const [k, it] of Object.entries(ace.items || {})) {
-  const m = /^ace:(ge|pe):(ym|xy|wh|h7|hs):(\d+)$/.exec(k);
+  const m = /^ace:(ge|pe):(ym|xy|wh|h7):(\d+)$/.exec(k);
   if (!m) continue;
   const tbl = m[1] === "pe" ? peRows : geRows;
   const row = tbl[Number(m[3])];
@@ -130,7 +130,7 @@ for (const [k, it] of Object.entries(ace.items || {})) {
 let postMismatch = 0;
 let postMissingFile = 0;
 for (const [k, it] of Object.entries(ace.items || {})) {
-  const m = /^ace:(ge|pe):(ym|xy|wh|h7|hs):(\d+)$/.exec(k);
+  const m = /^ace:(ge|pe):(ym|xy|wh|h7):(\d+)$/.exec(k);
   if (!m) continue;
   const tbl = m[1] === "pe" ? peRows : geRows;
   const row = tbl[Number(m[3])];
