@@ -1384,7 +1384,7 @@ function mountHud() {
       gotoZone(z, { chung: !!chung && laQc(z) });
     },
     moLich: () => HD && HD.open(0), moBauCua: () => BC && BC.open(), moVd: (a) => ViemDe.link(a), moSuKien12: () => SuKien12 && SuKien12.open(),
-    doi: () => doiTt, boCuc, dangKeo: () => !!P.hud.dangKeo, dt: () => DT, ipad: () => IPAD, ipadDpr: getIpadDpr, setIpadDpr, hz: () => rafHz, khungNen: () => khungNen, datKhungNen, snapCam,
+    doi: () => doiTt, boCuc, dangKeo: () => !!P.hud.dangKeo, dt: () => DT, ipad: () => IPAD, ipadDpr: getIpadDpr, setIpadDpr, phoneDpr: getPhoneDpr, setPhoneDpr, resInfo: () => ({ w: cv.width, h: cv.height, dpr, rawDpr: window.devicePixelRatio || 1 }), hz: () => rafHz, khungNen: () => khungNen, datKhungNen, snapCam,
     skills: skillsUsable, skillsChanged: () => { if (world) world.refreshStats(false); skillHud(); },
     // anh 03/11: thẻ con Boss Hoàng Kim (trạng thái boss), Về thành (thành có bản đồ), Tiện ích → Nhiệm vụ ngày (tulam.js — mở khóa bằng Xu)
     bossTg: () => BossTG.b, phLich: () => PhongHoa.lich || null, coBai: (id) => P.maps.zones.some((z) => z.id === id), tl: () => hero && TuLam.tl(hero) && { ...TuLam.tl(hero), gia: (hero.tl && hero.tl.gia) || { dt: 10, st: 5 } },
@@ -5192,25 +5192,28 @@ function applyBright() {
   const baseB = 0.5 + (S.bright ?? 50) / 100;
   const hasGL = !!(gl2 && gl2.ok && gl2.canvas);
   const allowSvgSharp = true; // điện thoại cũng lọc nét như PC (anh Khoai 13/12 "Có" — trước: tắt trên máy cảm ứng)
+  const SHARP_K = [0, 0.55, 1.05, 1.55];
   if (S.dgvOn !== false) {
     const b = baseB * ((S.dgvBright ?? 102) / 100);
     const sat = (S.dgvColor ?? 115) / 100;
     const con = (S.dgvContrast ?? 105) / 100;
-    const sh = allowSvgSharp ? (S.dgvSharp === 2 ? 2 : S.dgvSharp === 1 ? 1 : 0) : 0;
+    const sh = allowSvgSharp ? (S.dgvSharp === 3 ? 3 : S.dgvSharp === 2 ? 2 : S.dgvSharp === 1 ? 1 : 0) : 0;
     if (hasGL) {
-      // Đẩy sáng/tương phản/độ tươi thẳng vào Fragment Shader WebGL2 (0ms chi phí compositor, màu tươi sâu hơn CSS filter)
+      // Đẩy sáng/tương phản/độ tươi + lọc nét CAS thẳng vào Fragment Shader WebGL2 (không qua SVG filter CSS nặng compositor)
       if (gl2.setColorAdj) gl2.setColorAdj(b * 1.03, con * 1.03, sat * 1.12);
+      if (gl2.setSharp) gl2.setSharp(SHARP_K[sh] || 0);
       cv.style.filter = "";
-      if (sh === 2) { ensureDgvSvg(); gl2.canvas.style.filter = "url(#dgvSharp2)"; }
-      else gl2.canvas.style.filter = "";
+      gl2.canvas.style.filter = "";
     } else {
-      if (sh) ensureDgvSvg();
+      const shSvg = sh === 3 ? 2 : sh;
+      if (shSvg) ensureDgvSvg();
       const colorFlt = `brightness(${b.toFixed(3)}) saturate(${sat.toFixed(2)}) contrast(${con.toFixed(2)})`;
-      cv.style.filter = sh ? `${colorFlt} url(#dgvSharp${sh})` : colorFlt;
+      cv.style.filter = shSvg ? `${colorFlt} url(#dgvSharp${shSvg})` : colorFlt;
     }
   } else {
     if (hasGL) {
       if (gl2.setColorAdj) gl2.setColorAdj(baseB, 1.0, 1.08);
+      if (gl2.setSharp) gl2.setSharp(0);
       cv.style.filter = "";
       gl2.canvas.style.filter = "";
     } else {
@@ -5422,9 +5425,18 @@ function setIpadDpr(v) {
   try { localStorage.setItem("vl_ipadDpr", String(n)); } catch {}
   resize();
 }
+function getPhoneDpr() {
+  try { const v = +localStorage.getItem("vl_phoneDpr"); if (v === 2 || v === 3) return v; } catch {}
+  return 3;
+}
+function setPhoneDpr(v) {
+  const n = v === 2 ? 2 : 3;
+  try { localStorage.setItem("vl_phoneDpr", String(n)); } catch {}
+  resize();
+}
 function resize() {
   const isPad = laIpad();
-  const maxDpr = (isPad && typeof window !== "undefined" && window.__JX_IOS_APP__) ? getIpadDpr() : 2;
+  const maxDpr = (isPad && typeof window !== "undefined" && window.__JX_IOS_APP__) ? getIpadDpr() : getPhoneDpr();
   dpr = Math.min(maxDpr, window.devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;
   cv.width = Math.round(vw * dpr * rs); cv.height = Math.round(vh * dpr * rs);
   if (gl2 && gl2.ok) gl2.resize(cv.width, cv.height);

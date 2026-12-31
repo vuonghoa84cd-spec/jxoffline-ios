@@ -535,7 +535,7 @@ export class DienThoai {
     const vw = W / B.k, vh = Hh / B.k;
     B.vx = B.iw > vw ? Math.max(0, Math.min(B.iw - vw, B.vx)) : (B.iw - vw) / 2;
     B.vy = B.ih > vh ? Math.max(0, Math.min(B.ih - vh, B.vy)) : (B.ih - vh) / 2;
-    const dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(Hh * dpr);
+    const dpr = Math.min(3, devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(Hh * dpr);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     const g = cv.getContext("2d"), k = B.k * dpr, X = (x) => (x * s - B.vx) * k, Y = (y) => (y * s - B.vy) * k;
     g.fillStyle = "#000"; g.fillRect(0, 0, cw, ch);
@@ -931,7 +931,7 @@ export class DienThoai {
       const lop = ms == null || ms >= 400 ? "mat" : ms >= 150 ? "cham" : "";
       if (el.dataset.lop !== lop) { el.dataset.lop = lop; el.classList.toggle("mat", lop === "mat"); el.classList.toggle("cham", lop === "cham"); }
     }
-    const mm = this.el.querySelector(".dt-mm"), cv = this.mmCv, dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(mm.clientWidth * dpr), ch = Math.round(mm.clientHeight * dpr);
+    const mm = this.el.querySelector(".dt-mm"), cv = this.mmCv, dpr = Math.min(3, devicePixelRatio || 1), cw = Math.round(mm.clientWidth * dpr), ch = Math.round(mm.clientHeight * dpr);
     if (cw > 0 && ch > 0) {
       if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
       const g = cv.getContext("2d"); g.imageSmoothingEnabled = true; g.drawImage(H.mmCv, 0, 0, cw, ch);

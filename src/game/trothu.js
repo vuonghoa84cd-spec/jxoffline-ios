@@ -943,6 +943,18 @@ export class TroThu {
           return this._row(el, chu);
         };
         out.push(co(1, "100% (như cũ)"), co(0.9, "90%"), co(0.85, "85%"), co(0.8, "80%"));
+        if (this.api.phoneDpr && this.api.setPhoneDpr) {
+          const curP = this.api.phoneDpr();
+          const mkP = (v, chu) => {
+            const el = document.createElement("i"); el.className = "tt-o" + (curP === v ? " on" : ""); el.dataset.click = 1;
+            el.onclick = () => { this.api.setPhoneDpr(v); P.audio.ui("click"); this.render(); };
+            return this._row(el, chu);
+          };
+          out.push(this._h("Độ nét màn hình (DPR)", "3x dùng toàn bộ điểm ảnh Retina của iPhone (14 Pro…) cho chữ, viền nhân vật và zoom xa nét căng. Nếu Tống Kim đông bot ấm máy thì hạ về 2x. Nhớ ở máy này"));
+          out.push(mkP(3, "3x (Native Retina — siêu nét)"), mkP(2, "2x (Mát máy / tiết kiệm pin)"));
+          const ri = this.api.resInfo && this.api.resInfo();
+          if (ri) out.push(this._row(this._in(), this._x(`Đang vẽ: ${ri.w}×${ri.h} px (DPR ${ri.dpr}x / máy ${ri.rawDpr}x)`)));
+        }
       }
       // anh 30/10 lần 2: "black shark cũ thấy game trên web mobile khá hao pin và nóng máy"; 31/10: "máy mạnh thì không giới hạn, mặc định 60"
       // (dienthoai.js datKhung, main.js loop)
@@ -1029,7 +1041,7 @@ export class TroThu {
         "Màu", this._n(dgv, "c", 80, 160, 34, () => { S.dgvColor = dgv.c; applyDgv(); }),
         "T.phản", this._n(dgv, "ct", 80, 140, 34, () => { S.dgvContrast = dgv.ct; applyDgv(); }),
       ));
-      const shS = this._s(dgv, "sh", [[0, "Tắt"], [1, "Nhẹ (Lanczos)"], [2, "Rõ"]], () => { S.dgvSharp = +dgv.sh; applyDgv(); });
+      const shS = this._s(dgv, "sh", [[0, "Tắt"], [1, "Nhẹ (GPU CAS)"], [2, "Rõ (GPU CAS+)"], [3, "Siêu nét (GPU CAS++)"]], () => { S.dgvSharp = +dgv.sh; applyDgv(); });
       out.push(this._row("Lọc nét ảnh:", shS));
     }
     // Ngày / Đêm & Thời tiết giống JX1 PC (world.js veMoiTruong)

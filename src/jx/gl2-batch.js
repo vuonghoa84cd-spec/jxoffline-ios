@@ -70,52 +70,138 @@ precision mediump float;
 uniform sampler2D uTex[8];
 uniform mat3 uCM;
 uniform float uCO;
+uniform float uSharp;
 in vec2 vUv;
 in float vAlpha;
 flat in int vTex;
 out vec4 outColor;
-void main() {
-  vec4 c;
-  switch (vTex) {
-    case 0: c = texture(uTex[0], vUv); break;
-    case 1: c = texture(uTex[1], vUv); break;
-    case 2: c = texture(uTex[2], vUv); break;
-    case 3: c = texture(uTex[3], vUv); break;
-    case 4: c = texture(uTex[4], vUv); break;
-    case 5: c = texture(uTex[5], vUv); break;
-    case 6: c = texture(uTex[6], vUv); break;
-    default: c = texture(uTex[7], vUv); break;
+vec4 sampleT(int t, vec2 uv) {
+  switch (t) {
+    case 0: return texture(uTex[0], uv);
+    case 1: return texture(uTex[1], uv);
+    case 2: return texture(uTex[2], uv);
+    case 3: return texture(uTex[3], uv);
+    case 4: return texture(uTex[4], uv);
+    case 5: return texture(uTex[5], uv);
+    case 6: return texture(uTex[6], uv);
+    default: return texture(uTex[7], uv);
   }
+}
+ivec2 sizeT(int t) {
+  switch (t) {
+    case 0: return textureSize(uTex[0], 0);
+    case 1: return textureSize(uTex[1], 0);
+    case 2: return textureSize(uTex[2], 0);
+    case 3: return textureSize(uTex[3], 0);
+    case 4: return textureSize(uTex[4], 0);
+    case 5: return textureSize(uTex[5], 0);
+    case 6: return textureSize(uTex[6], 0);
+    default: return textureSize(uTex[7], 0);
+  }
+}
+void main() {
+  vec4 c = sampleT(vTex, vUv);
   // a <= 0.004 -> 0 (giống ngưỡng discard cũ); max() tránh chia 0
   float a = c.a * vAlpha * step(0.0045, c.a);
   a *= step(0.0045, a);
-  vec3 rgb = clamp(uCM * (c.rgb / max(c.a, 0.0045)) + uCO, 0.0, 1.0);
+  vec3 cRgb = c.rgb / max(c.a, 0.0045);
+  if (uSharp > 0.001 && a > 0.0045) {
+    vec2 ts = 1.0 / max(vec2(sizeT(vTex)), vec2(1.0));
+    vec4 tN = sampleT(vTex, vUv + vec2(0.0, -ts.y));
+    vec4 tS = sampleT(vTex, vUv + vec2(0.0, ts.y));
+    vec4 tE = sampleT(vTex, vUv + vec2(ts.x, 0.0));
+    vec4 tW = sampleT(vTex, vUv + vec2(-ts.x, 0.0));
+    float wN = step(0.1, tN.a) * tN.a;
+    float wS = step(0.1, tS.a) * tS.a;
+    float wE = step(0.1, tE.a) * tE.a;
+    float wW = step(0.1, tW.a) * tW.a;
+    float wSum = wN + wS + wE + wW;
+    if (wSum > 0.25) {
+      vec3 rN = tN.rgb / max(tN.a, 0.0045);
+      vec3 rS = tS.rgb / max(tS.a, 0.0045);
+      vec3 rE = tE.rgb / max(tE.a, 0.0045);
+      vec3 rW = tW.rgb / max(tW.a, 0.0045);
+      vec3 avg = (rN * wN + rS * wS + rE * wE + rW * wW) / wSum;
+      vec3 mn = min(cRgb, min(min(rN, rS), min(rE, rW)));
+      vec3 mx = max(cRgb, max(max(rN, rS), max(rE, rW)));
+      float edgeK = clamp(wSum * 0.25, 0.0, 1.0);
+      vec3 diff = cRgb - avg;
+      float lumaDiff = abs(dot(diff, vec3(0.299, 0.587, 0.114)));
+      float casK = uSharp * edgeK * (1.0 - smoothstep(0.25, 0.65, lumaDiff) * 0.45);
+      cRgb = clamp(cRgb + diff * casK, mn * 0.88, min(vec3(1.0), mx * 1.12));
+    }
+  }
+  vec3 rgb = clamp(uCM * cRgb + uCO, 0.0, 1.0);
   outColor = vec4(rgb * a, a);
 }` : `#version 300 es
 precision mediump float;
 uniform sampler2D uTex[8];
 uniform mat3 uCM; // sáng*tương phản*bão hoà gộp thành 1 ma trận (ra-soat-1312: cùng công thức, ít phép tính hơn mỗi điểm ảnh)
 uniform float uCO;
+uniform float uSharp;
 in vec2 vUv;
 in float vAlpha;
 in float vTex;
 out vec4 outColor;
+vec4 sampleT(int t, vec2 uv) {
+  switch (t) {
+    case 0: return texture(uTex[0], uv);
+    case 1: return texture(uTex[1], uv);
+    case 2: return texture(uTex[2], uv);
+    case 3: return texture(uTex[3], uv);
+    case 4: return texture(uTex[4], uv);
+    case 5: return texture(uTex[5], uv);
+    case 6: return texture(uTex[6], uv);
+    default: return texture(uTex[7], uv);
+  }
+}
+ivec2 sizeT(int t) {
+  switch (t) {
+    case 0: return textureSize(uTex[0], 0);
+    case 1: return textureSize(uTex[1], 0);
+    case 2: return textureSize(uTex[2], 0);
+    case 3: return textureSize(uTex[3], 0);
+    case 4: return textureSize(uTex[4], 0);
+    case 5: return textureSize(uTex[5], 0);
+    case 6: return textureSize(uTex[6], 0);
+    default: return textureSize(uTex[7], 0);
+  }
+}
 void main() {
   int idx = int(vTex + 0.5);
-  vec4 c;
-  if (idx == 0) c = texture(uTex[0], vUv);
-  else if (idx == 1) c = texture(uTex[1], vUv);
-  else if (idx == 2) c = texture(uTex[2], vUv);
-  else if (idx == 3) c = texture(uTex[3], vUv);
-  else if (idx == 4) c = texture(uTex[4], vUv);
-  else if (idx == 5) c = texture(uTex[5], vUv);
-  else if (idx == 6) c = texture(uTex[6], vUv);
-  else c = texture(uTex[7], vUv);
+  vec4 c = sampleT(idx, vUv);
   if (c.a <= 0.004) discard;
   // Toàn bộ texture (kể cả ImageBitmap) đều là premultiplied alpha -> tách về straight RGB trước khi chỉnh màu, rồi premult lại 1 lần chuẩn Canvas 2D
-  vec3 rgb = clamp(uCM * (c.rgb / c.a) + uCO, 0.0, 1.0);
+  vec3 cRgb = c.rgb / c.a;
   float a = c.a * vAlpha;
   if (a <= 0.004) discard;
+  if (uSharp > 0.001) {
+    vec2 ts = 1.0 / max(vec2(sizeT(idx)), vec2(1.0));
+    vec4 tN = sampleT(idx, vUv + vec2(0.0, -ts.y));
+    vec4 tS = sampleT(idx, vUv + vec2(0.0, ts.y));
+    vec4 tE = sampleT(idx, vUv + vec2(ts.x, 0.0));
+    vec4 tW = sampleT(idx, vUv + vec2(-ts.x, 0.0));
+    float wN = step(0.1, tN.a) * tN.a;
+    float wS = step(0.1, tS.a) * tS.a;
+    float wE = step(0.1, tE.a) * tE.a;
+    float wW = step(0.1, tW.a) * tW.a;
+    float wSum = wN + wS + wE + wW;
+    if (wSum > 0.25) {
+      vec3 rN = tN.rgb / max(tN.a, 0.0045);
+      vec3 rS = tS.rgb / max(tS.a, 0.0045);
+      vec3 rE = tE.rgb / max(tE.a, 0.0045);
+      vec3 rW = tW.rgb / max(tW.a, 0.0045);
+      vec3 avg = (rN * wN + rS * wS + rE * wE + rW * wW) / wSum;
+      vec3 mn = min(cRgb, min(min(rN, rS), min(rE, rW)));
+      vec3 mx = max(cRgb, max(max(rN, rS), max(rE, rW)));
+      float edgeK = clamp(wSum * 0.25, 0.0, 1.0);
+      vec3 diff = cRgb - avg;
+      float lumaDiff = abs(dot(diff, vec3(0.299, 0.587, 0.114)));
+      float casK = uSharp * edgeK * (1.0 - smoothstep(0.25, 0.65, lumaDiff) * 0.45);
+      cRgb = clamp(cRgb + diff * casK, mn * 0.88, min(vec3(1.0), mx * 1.12));
+    }
+  }
+  vec3 rgb = clamp(uCM * cRgb + uCO, 0.0, 1.0);
   outColor = vec4(rgb * a, a);
 }`;
 
@@ -166,6 +252,7 @@ export class GL2SpriteBatcher {
     this.gl = gl;
 
     this._colorAdj = [1.05, 1.06, 1.24];
+    this._sharp = 0.55;
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.lost = true; this.ok = false; });
     canvas.addEventListener("webglcontextrestored", () => {
       this.lost = false;
@@ -193,6 +280,7 @@ export class GL2SpriteBatcher {
       this._uRes = gl.getUniformLocation(prog, "uRes");
       this._uCM = gl.getUniformLocation(prog, "uCM");
       this._uCO = gl.getUniformLocation(prog, "uCO");
+      this._uSharp = gl.getUniformLocation(prog, "uSharp");
       this._uColorAdj = this._uCM;
 
       gl.useProgram(prog);
@@ -261,12 +349,22 @@ export class GL2SpriteBatcher {
     }
   }
 
+  setSharp(val = 0) {
+    const v = Number.isFinite(val) ? Math.max(0, Math.min(2.0, val)) : 0;
+    this._sharp = v;
+    if (this.ok && !this.lost && this._uSharp) {
+      this.gl.useProgram(this._prog);
+      this.gl.uniform1f(this._uSharp, v);
+    }
+  }
+
   // rgb' = mix(lum, (rgb*b - 0.5)*c + 0.5, s)  ==  M*rgb + o  (affine, tổng hệ số lum = 1)
   _napMau() {
     const [b, c, s] = this._colorAdj || [1.05, 1.06, 1.24], k = b * c, w = [0.299, 0.587, 0.114], m = new Float32Array(9);
     for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) m[j * 3 + i] = k * ((i === j ? s : 0) + (1 - s) * w[j]);
     this.gl.uniformMatrix3fv(this._uCM, false, m);
     this.gl.uniform1f(this._uCO, 0.5 * (1 - c));
+    if (this._uSharp) this.gl.uniform1f(this._uSharp, this._sharp || 0);
   }
 
   beginFrame(logicalW, logicalH) {
