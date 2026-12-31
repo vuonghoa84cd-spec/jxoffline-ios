@@ -831,12 +831,14 @@ export class DienThoai {
       }
     };
     const co = (w) => {
+      const sw = parseFloat(w.el.style.width), sh = parseFloat(w.el.style.height);
+      if (sw > 0 && sh > 0) return [sw, sh];
       if (!w._dtW || !w._dtH) {
         const m = w.def && w.def.sec && w.def.sec.Main;
-        w._dtW = (m && (m.w || (m.img && m.img.w))) || w.el.offsetWidth || 1;
-        w._dtH = (m && (m.h || (m.img && m.img.h))) || w.el.offsetHeight || 1;
+        w._dtW = w.el.offsetWidth || (m && (m.w || (m.img && m.img.w))) || 1;
+        w._dtH = w.el.offsetHeight || (m && (m.h || (m.img && m.img.h))) || 1;
       }
-      return [w._dtW, w._dtH];
+      return [sw > 0 ? sw : w._dtW, sh > 0 ? sh : w._dtH];
     };
     const rieng = bang.length > 0 && RIENG.has(bang[0].key), trong = bang.length > 0 && bang.every((w) => KHUNG_TRONG.has(w.key)), tmNut = this.el.querySelector(".dt-tmnut"), bagNut = this.el.querySelector(".dt-nutbag");
     const CUA_TUI = new Set(["shop", "store", "itemex", "giao", "sap", "chotroi"]);
