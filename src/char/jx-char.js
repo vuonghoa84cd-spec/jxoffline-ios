@@ -51,11 +51,11 @@ export class JxChar {
     const meta = await r.json();
     if (meta.format !== "vl-jxchar-pack" || meta.version !== 2) throw new Error("jxchar.json không đúng định dạng vl-jxchar-pack v2");
     // Gói hình ngoại trang XOYO (tab XOYO riêng — mã từ 5000, không đụng mã sẵn có). Thiếu gói thì bỏ qua.
-    try { const rx = await fetch(base + "jxchar-xoyo.json?v=4001"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
+    try { const rx = await fetch(base + "jxchar-xoyo.json?v=4101"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
     // Gói hình 3 môn phái mới (Vũ Hồn, Tiêu Dao, Dương Môn — mã từ 15000, thư mục spr3/, 85 động tác + assoc thật)
-    try { const r3 = await fetch(base + "jxchar-3factions.json?v=4001"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
+    try { const r3 = await fetch(base + "jxchar-3factions.json?v=4101"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
     // Gói hình 7 bậc cao (Diệu Dương → Chiến Thần) cho 11 phái cũ (mã từ 25000, thư mục spr4/, tái dùng base/xoyo/spr3)
-    try { const r4 = await fetch(base + "jxchar-high7.json?v=4001"); if (r4.ok) JxChar.ghepXoyo(meta, await r4.json()); } catch {}
+    try { const r4 = await fetch(base + "jxchar-high7.json?v=4101"); if (r4.ok) JxChar.ghepXoyo(meta, await r4.json()); } catch {}
     return new JxChar(base, meta);
   }
 
@@ -167,6 +167,7 @@ export class JxChar {
     this._load = new Map();   // chỉ số file -> { p, failed }
     this._tint = new Map();   // "file|màu" -> tấm hiệu ứng đã nhuộm
     this._selfGlow = new Map(); // "file|màu" -> { canvas, rects } hào quang ôm đúng tâm vũ khí
+    this._backOrderCache = new WeakMap(); // cache thứ tự vẽ hướng lưng (dir=3,4,5) đã đẩy tóc (1) ra sau đầu (0)
   }
 
   // ---------- kiểu dáng ----------
@@ -263,20 +264,30 @@ export class JxChar {
     if (!fi || !/^(head|hair|body|lhand|rhand)$/.test(part)) return false;
     if (look.parts[part] === 19 && /^(GuqinW|SwordShieldW|ShieldSwordW)/.test(actName)) return false;
     const fn = (this.meta.files[fi - 1] && this.meta.files[fi - 1][0]) || "";
-    const m = part === "hair"
-      ? fn.match(/_hr_(141|144|160|120)_/i)
-      : fn.match(/_(?:bd|hd|hr|lh|rh)_(141|144|160)_/i);
+    const m = (part === "hair" || part === "head")
+      ? fn.match(/_(?:hd|hr)_(141|144|160|120)_/i)
+      : fn.match(/_(?:bd|lh|rh)_(141|144|160)_/i);
     if (!m) return false;
-    const famRe = new RegExp(`_(?:bd|hd|hr|lh|rh)_${m[1]}_`, "i");
+    const fam = m[1];
+    const famRe = new RegExp(`_(?:bd|hd|hr|lh|rh)_${fam}_`, "i");
     const free1 = this.meta.acts.indexOf("FreeStand1");
     const free2 = this.meta.acts.indexOf("FreeStand2");
-    const refArr = (part === "hair" && !(free1 >= 0 && arr[free1]) && !(free2 >= 0 && arr[free2]) && look.parts.body)
-      ? ((this.meta.sex[look.sex].rows.body || {})[look.parts.body] || arr)
-      : arr;
-    const f1Fn = (free1 >= 0 && refArr[free1] && this.meta.files[refArr[free1] - 1] && this.meta.files[refArr[free1] - 1][0]) || "";
-    const f2Fn = (free2 >= 0 && refArr[free2] && this.meta.files[refArr[free2] - 1] && this.meta.files[refArr[free2] - 1][0]) || "";
-    if (!f1Fn && !f2Fn) return false;
-    return !famRe.test(f1Fn) && !famRe.test(f2Fn);
+    const bodyArr = look.parts.body ? (this.meta.sex[look.sex].rows.body || {})[look.parts.body] : null;
+    const bdF1 = (bodyArr && free1 >= 0 && bodyArr[free1] && this.meta.files[bodyArr[free1] - 1] && this.meta.files[bodyArr[free1] - 1][0]) || "";
+    const bdF2 = (bodyArr && free2 >= 0 && bodyArr[free2] && this.meta.files[bodyArr[free2] - 1] && this.meta.files[bodyArr[free2] - 1][0]) || "";
+    const f1Fn = (free1 >= 0 && arr[free1] && this.meta.files[arr[free1] - 1] && this.meta.files[arr[free1] - 1][0]) || "";
+    const f2Fn = (free2 >= 0 && arr[free2] && this.meta.files[arr[free2] - 1] && this.meta.files[arr[free2] - 1][0]) || "";
+    if (fam === "120") {
+      // Giữ lại tóc ma_hr_120_* cho bộ 15258 (thân là ma_bd_120_*) dù đầu đã thay bằng ma_hd_209_*
+      if (part === "hair" && (famRe.test(f1Fn) || famRe.test(f2Fn) || famRe.test(bdF1) || famRe.test(bdF2))) return false;
+      if (part === "head" && (famRe.test(bdF1) || famRe.test(bdF2))) return false;
+      if (!bdF1 && !bdF2 && !f1Fn && !f2Fn) return false;
+      return true;
+    }
+    const refF1 = (part === "hair" && !f1Fn && !f2Fn) ? bdF1 : f1Fn;
+    const refF2 = (part === "hair" && !f1Fn && !f2Fn) ? bdF2 : f2Fn;
+    if (!refF1 && !refF2) return false;
+    return !famRe.test(refF1) && !famRe.test(refF2);
   }
   partFileAct(look, part, ai) {
     const id = look.parts[part];
@@ -289,8 +300,23 @@ export class JxChar {
     if (part !== "body" && !/^horse|^mantle/.test(part) && this._laLienThan(look, ai)) return { fi: 0, actAi: ai };
     const actName = this.meta.acts[ai] || "";
     if (arr[ai] && !this._isPlaceholder3F(look, arr, part, arr[ai], actName)) return { fi: arr[ai], actAi: ai };
-    // Tóc không bao giờ mượn hành động khác (tránh lệch chỏm tóc / đuôi tóc khi chạy hoặc cưỡi ngựa)
-    if (part === "hair") return { fi: 0, actAi: ai };
+    // Tóc chỉ mượn trong cùng nhóm tư thế (không bao giờ trộn cưỡi ngựa ↔ đi bộ, chạy ↔ đứng)
+    if (part === "hair") {
+      let hc;
+      if (/^Ride(Run|Walk)/.test(actName)) hc = ["RideRun", "RideWalk"];
+      else if (/^Ride/.test(actName)) hc = ["RideStand", "RideStand1", "RideStand2", "RideCut", "RideMagic"];
+      else if (/Run|Walk/.test(actName)) hc = /Walk/.test(actName)
+        ? ["RangeWWalk", "MeleeWWalk", "NormalWalk", "FreeWalk", "RangeWRun", "MeleeWRun", "NormalRun", "FreeRun", "DoubleWRun"]
+        : ["RangeWRun", "MeleeWRun", "NormalRun", "FreeRun", "DoubleWRun", "RangeWWalk", "MeleeWWalk", "NormalWalk"];
+      else if (/Stand/.test(actName)) hc = ["RangeWStand", "MeleeWStand", "FreeStand2", "FreeStand1", "DoubleWStand", "FreeStand3"];
+      else if (/Attack|Cut|Puncture|Chop|Pull|Pound|Throw|Magic|Shoot/.test(actName)) hc = ["RangeWCut", "MeleeWCut", "RangeWMagic", "MeleeWMagic", "FreeAttack", "FreeMagic"];
+      else return { fi: 0, actAi: ai };
+      for (const cn of hc) {
+        const ci = this.meta.acts.indexOf(cn);
+        if (ci >= 0 && arr[ci] && !this._isPlaceholder3F(look, arr, part, arr[ci], cn)) return { fi: arr[ci], actAi: ci };
+      }
+      return { fi: 0, actAi: ai };
+    }
     // Tay / vai đi theo thân áo: thân có động tác này mà tay / vai không có thì là cố ý (áo liền thân lễ phục 43–46 "ma_lf / fm_lf" vẽ sẵn
     // cả tay ở thế đứng / chạy / ngồi) -> không mượn tay áo 19 (tay áo xanh chồng lên — anh Khoai 13/12)
     if (part === "lhand" || part === "rhand" || part === "shoulder") {
@@ -538,7 +564,25 @@ export class JxChar {
   // Thứ tự vẽ (mã bộ phận) cho động tác ai, hướng dir, khung trên cả file thân g
   order(sex, ai, dir, g) {
     const O = this.meta.sex[sex].order, a = O.act[ai];
-    return (a && a.line && a.line[g]) || (a && a.dir && a.dir[dir]) || O.def[dir];
+    const base = (a && a.line && a.line[g]) || (a && a.dir && a.dir[dir]) || O.def[dir];
+    // Hướng lưng (3=NW, 4=N, 5=NE): bảng gốc vẽ tóc (1) TRƯỚC đầu (0) nên đầu che mất đuôi tóc (chỉ lộ gáy).
+    // Đẩy tóc (1) lên ngay sau đầu (0) và sau thân (5)/vai (4)/áo choàng (16) khi bị vẽ sau chúng.
+    if ((dir === 3 || dir === 4 || dir === 5) && base) {
+      const i0 = base.indexOf(0), i1 = base.indexOf(1);
+      const i5 = base.indexOf(5), i4 = base.indexOf(4), i16 = base.indexOf(16);
+      const needAfter = Math.max(i0, i5, i4, i16);
+      if (i1 >= 0 && i0 >= 0 && i1 < needAfter) {
+        let fixed = this._backOrderCache.get(base);
+        if (!fixed) {
+          fixed = base.filter((c) => c !== 1);
+          const pos = Math.max(fixed.indexOf(0), fixed.indexOf(5), fixed.indexOf(4), fixed.indexOf(16));
+          fixed.splice(pos + 1, 0, 1);
+          this._backOrderCache.set(base, fixed);
+        }
+        return fixed;
+      }
+    }
+    return base;
   }
   // Màu nhuộm hiệu ứng (cột ChangeColor, 0xRRGGBB) hoặc null (vẽ nguyên màu)
   fxColor(look, fx) { const c = ((this.meta.sex[look.sex].fxColor || {})[fx] || {})[look.parts[fx]]; return c == null ? null : c; }

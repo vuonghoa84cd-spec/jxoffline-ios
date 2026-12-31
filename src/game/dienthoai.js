@@ -72,6 +72,8 @@ const GIUA = new Set(["hoi", "info2", "msgsel", "describe", "soluong", "nhapchu"
   "dinhgia", "loirao", "tienDo", "bhTao", "bhBoNhiem", "bhDanhHieu", "ldkq", "dnkq", "kham"]); // kham: khung Khảm Nạm Thủy Tinh nhỏ gọn 180x290 — hiện giữa màn hình thay vì ép cạnh Hành trang 606px
 // cửa sổ hiện một mình trong bảng dưới (che cửa sổ đang mở): chọn chân dung — anh 29/10: trước xếp cạnh khung Nhân vật, cả 2 co nhỏ
 const RIENG = new Set(["portrait", "other", "soido"]);
+// 4 bảng chính đã có khung + tiêu đề + nút Đóng riêng: chỉ hiện khung bên trong, bỏ lớp nền tối/hoa văn và thanh tiêu đề ngoài
+const KHUNG_TRONG = new Set(["status", "skills", "items", "trothu", "tumau"]);
 const HE = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"], HE_MAU = ["#f3d35b", "#6fd46a", "#5fb8ff", "#ff6a3a", "#c8965a"];
 const BTN = (f, n = 3) => ({ src: A + "ui/hud/btn/" + f + ".png", n }); // nút client: dải n khung (thường / nhấn / rê chuột)
 const IMG = (p) => ({ src: A + p, n: 1 });
@@ -673,6 +675,8 @@ export class DienThoai {
     // luoi (chỉ khi chạm thẻ Giang hồ), trang cửa sổ = cs
     const ws = P.win.open(), bang = ws.filter((x) => !GIUA.has(x.key)), H = innerHeight;
     const mode = bang.length ? "cs" : this.chat ? "chat" : this.ngang ? (this.gh ? "luoi" : "gon") : this.gon ? "gon" : "luoi";
+    const trong = mode === "cs" && bang.length > 0 && bang.every((w) => KHUNG_TRONG.has(w.key));
+    if (this.sig.trong !== trong) { this.sig.trong = trong; document.body.classList.toggle("dt-trong", trong); }
     this.day = this.ngang ? H : mode === "cs" || mode === "chat" ? this._dayCs(H) : mode === "luoi" ? this._dayLuoi(H) : H - TAB;
     if (mode !== this.mode) {
       document.body.classList.remove("dt-" + this.mode); document.body.classList.add("dt-" + mode);
@@ -765,7 +769,7 @@ export class DienThoai {
     document.body.classList.toggle("dt-ngang", this.ngang);
     this._datCo(on && !this.mt ? this.co : 1);
     if (!on || doi) {
-      document.body.classList.remove("dt-" + this.mode, "dt-thap", "dt-cando", "dt-hang", "dt-noi-co", "dt-sap-co"); this.mode = ""; this.sig = {}; this._thaCan(); this._thoiKeo(true);
+      document.body.classList.remove("dt-" + this.mode, "dt-thap", "dt-cando", "dt-hang", "dt-noi-co", "dt-sap-co", "dt-trong"); this.mode = ""; this.sig = {}; this._thaCan(); this._thoiKeo(true);
       for (const w of Object.values(this.api.P.win.wins)) { w.el.style.transform = ""; w.el._dtTf = ""; w.el._dtAn = false; w.el.classList.remove("dt-an"); }
       this.hanhEl.style.display = "none"; this.thuTu.clear();
       if (!on) this._moBdl(false); // về giao diện máy tính: đóng bản đồ lớn (dọc <-> ngang: giữ, tự vẽ lại theo khung mới)
@@ -783,7 +787,7 @@ export class DienThoai {
       const t = `translate(${Math.round(x)}px,${Math.round(y)}px) scale(${k.toFixed(4)})`;
       if (w.el._dtTf !== t) { w.el._dtTf = t; w.el.style.transform = t; }
     };
-    const rieng = bang.length > 0 && RIENG.has(bang[0].key), tmNut = this.el.querySelector(".dt-tmnut"), bagNut = this.el.querySelector(".dt-nutbag");
+    const rieng = bang.length > 0 && RIENG.has(bang[0].key), trong = bang.length > 0 && bang.every((w) => KHUNG_TRONG.has(w.key)), tmNut = this.el.querySelector(".dt-tmnut"), bagNut = this.el.querySelector(".dt-nutbag");
     const CUA_TUI = new Set(["shop", "store", "itemex", "giao", "sap", "chotroi"]);
     const coShop = bang.some((w) => CUA_TUI.has(w.key)), moTui = bang.some((w) => w.key === "items");
     if (bagNut) {
@@ -800,15 +804,16 @@ export class DienThoai {
     }
     if (bang.length && this.ngang) {
       // màn ngang — trang chức năng: mọi cửa sổ cạnh nhau theo thứ tự mở (Hành trang: Trang bị · Túi tử mẫu · Hành trang), cao hết màn, giữa
-      // khoảng từ cột thẻ tới nút ✕ góc phải
+      // khoảng từ cột thẻ tới nút ✕ góc phải (4 bảng chính dt-trong ẩn nút ✕ ngoài -> lấy tới sát mép phải)
       const L = rieng ? [bang[0]] : bang.slice().sort((a, b) => this.thuTu.get(a) - this.thuTu.get(b)), co = (w) => [w.el.offsetWidth || 1, w.el.offsetHeight || 1];
-      const x0 = RAY + 6, x1 = W - 48, tong = L.reduce((t, w) => t + co(w)[0], 0) + (L.length - 1) * 6, cao = Math.max(...L.map((w) => co(w)[1]));
+      const x0 = RAY + 6, x1 = trong ? W - 8 : W - 48, tong = L.reduce((t, w) => t + co(w)[0], 0) + (L.length - 1) * 6, cao = Math.max(...L.map((w) => co(w)[1]));
       const k = Math.min(1.3, (x1 - x0) / tong, (H - 8) / cao), y = Math.max(4, (H - cao * k) / 2);
       let x = x0 + (x1 - x0 - tong * k) / 2;
       for (const w of L) { dat(w, x, y, k); x += (co(w)[0] + 6) * k; }
     } else if (bang.length) {
-      const y0 = this.day + 38, cao = H - TAB - 4 - y0, hai = rieng ? [bang[0]] : bang.slice(0, 2).sort((a, b) => this.thuTu.get(a) - this.thuTu.get(b)), co = (w) => [w.el.offsetWidth || 1, w.el.offsetHeight || 1];
-      const tong = hai.reduce((t, w) => t + co(w)[0], 0) + (hai.length - 1) * 4, k = Math.min(1.3, (W - 8) / tong, cao / Math.max(...hai.map((w) => co(w)[1])));
+      const yTop = this.day + (trong ? 4 : 38), cao = H - TAB - 4 - yTop, hai = rieng ? [bang[0]] : bang.slice(0, 2).sort((a, b) => this.thuTu.get(a) - this.thuTu.get(b)), co = (w) => [w.el.offsetWidth || 1, w.el.offsetHeight || 1];
+      const maxH = Math.max(...hai.map((w) => co(w)[1])), tong = hai.reduce((t, w) => t + co(w)[0], 0) + (hai.length - 1) * 4, k = Math.min(1.3, (W - 8) / tong, cao / maxH);
+      const y0 = trong ? yTop + Math.max(0, (cao - maxH * k) / 2) : yTop;
       let x = (W - tong * k) / 2;
       // chỉ mở Hành trang (túi tử mẫu chưa mở): nút Túi tử mẫu ở lề trái nếu đủ chỗ (tránh đè lên lưới túi 606px khi rộng full màn)
       if (!rieng && hai.length === 1 && hai[0].key === "items" && x >= 58) { tmHien = true; Object.assign(tmNut.style, { left: Math.max(2, Math.round(x - 54)) + "px", top: Math.round(y0 + 34) + "px" }); }

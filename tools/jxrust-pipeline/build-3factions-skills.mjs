@@ -621,7 +621,24 @@ console.log(`  State VFX entries added to vc.st: ${stAdded}`);
 // hero already glows with state 330 (huanshenjue.spr), and fly:2833 (538) fires 10 golden arrows from hero's live position.
 if (vc.mi[537]) {
   vc.mi[537].followCaster = 1;
+  vc.mi[537].colVanish = 0;
   vc.mi[537].a = [null, null, null, null];
+}
+// Dương Môn 2805/2823 Long Diệu Xung Phong: dùng được cả đi bộ lẫn cưỡi ngựa + bóng mờ khi lướt
+for (const id of [2805, 2823]) {
+  if (skData.skills[id]) skData.skills[id].horse = 0;
+}
+if (vc.sk[2805]) vc.sk[2805].shadow = 1;
+// Dương Môn 2830 (bùa phụ Ngạo Huyết Chiến Ý TT): bỏ autoattackskill trùng lặp (đã thuộc bị động 2822)
+if (skData.skills[2830]?.lv?.autoattackskill) {
+  delete skData.skills[2830].lv.autoattackskill;
+  if (Array.isArray(skData.skills[2830].lvKeys)) skData.skills[2830].lvKeys = skData.skills[2830].lvKeys.filter((k) => k !== "autoattackskill");
+}
+// Dương Môn 538 (Huyễn Thần Quyết Liên kích): khớp JXRUST IsDamageFriend=0
+if (vc.mi[538]) vc.mi[538].friend = 0;
+// Dương Môn 531/532 (Long Cương Quyết): không mất sớm khi quái đứng sát, đủ thời gian nổ vùng dmgR=7
+for (const mid of [531, 532]) {
+  if (vc.mi[mid]) { vc.mi[mid].colVanish = 0; vc.mi[mid].life = Math.max(vc.mi[mid].life || 0, 12); }
 }
 const hasAnyAnim = (mi) => mi && Array.isArray(mi.a) && (mi.a[0] || mi.a[1]);
 for (const [dstId, srcId, patchCol, minLife] of [

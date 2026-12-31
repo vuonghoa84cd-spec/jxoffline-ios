@@ -127,7 +127,7 @@ const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
   static async load(base = BASE) {
-    const r = await fetch(base + "vocong.json?v=3801");
+    const r = await fetch(base + "vocong.json?v=4101");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     return new VoCongPack(base, await r.json());
   }
@@ -702,9 +702,15 @@ export function installVoCong(World) {
       // chiêu, 960 ở cấp 20). Tầm chiêu ("Phạm vi hiệu quả") chỉ là khoảng cách được ra chiêu; cú lướt chạy DASH_V, lâu nhất dashN vòng
       // (10 vòng = 310 đơn vị), tới nơi / vướng vật cản / hết vòng thì đánh ngay tại chỗ (động tác 0 khung, không vung — dashEnd). Không cần
       // mục tiêu: lướt về điểm nhắm; có bóng mờ (NeedShadow)
-      if (s.style === 1 && k.form === 11 && ((target && target.alive) || point)) {
+      // chưa có mục tiêu hoặc điểm nhắm: tính điểm phía trước theo hướng nhân vật (p.dir) để bấm phím nóng / mobile luôn lướt
+      if (s.style === 1 && k.form === 11) {
+        let toPt = target && target.alive ? [target.x, target.y] : point;
+        if (!toPt) {
+          const R = this.dashReach(k), ang = (p.dir * Math.PI) / 4;
+          toPt = [p.x - Math.sin(ang) * R, p.y + (Math.cos(ang) * R) / 2];
+        }
         p.cast = null; this.castPay(id, lv);
-        p.dash = { id, lv, tgt: target && target.alive ? target : null, to: target ? [target.x, target.y] : point, speed: DASH_V * SCALE, left: this.dashN(k) * TICK, gT: 0 };
+        p.dash = { id, lv, tgt: target && target.alive ? target : null, to: toPt, speed: DASH_V * SCALE, left: this.dashN(k) * TICK, gT: 0 };
         p.ghosts = []; p.atkT = 0; this.setAct(p, "run");
         const snd0 = this.P.vc.sound(this.hero.sex === "f" ? k.snd[1] || k.snd[0] : k.snd[0] || k.snd[1]); if (snd0) this.P.audio.play(snd0, 0.6);
         return;
@@ -844,11 +850,17 @@ export function installVoCong(World) {
     dashN(k) { return (k.wait || 0) + (k.gen === 1 ? k.genData || 0 : 0) + 2; },
     // tầm lướt xa nhất (px logic)
     dashReach(k) { return DASH_V * SCALE * this.dashN(k); },
-    // đòn cuối cú lướt: chiêu con (Đoạn Hồn Thích 224 -> đạn 284 đứng yên tại chỗ dừng) đánh vùng DmgRange ô (engine ±2 ô với DmgRange 5;
-    // ở đây vùng nới như misArea) — mọi quái trong vùng trúng 1 lần; quái chạm phải trên đường lướt không trúng (engine không xét)
+    // đòn cuối cú lướt: chiêu con có hình đạn (Dương Môn Long Diệu Xung Phong 2805 -> 2823 -> MI 529, Vũ Hồn Hám Sơn Kích 1977 -> 1978 -> MI 576)
+    // thì phát thật để hiện hiệu ứng rồng/nổ + gây sát thương vùng; chiêu con không hình (Đoạn Hồn Thích 224 -> MI 284) giữ dashHit cũ.
     dashEnd(D) {
       const p = this.player, kk = this.P.vc.sk(D.id) || {}, kid = kk.kid, kl = kk.kidLv > 0 ? kk.kidLv : D.lv; if (!kid) return;
-      const ck = this.P.vc.sk(kid) || {}, mi = (ck.mis && this.P.vc.mi(ck.mis)) || {}, n = vungO(mi.dmgR);
+      const ck = this.P.vc.sk(kid) || {}, mi = (ck.mis && this.P.vc.mi(ck.mis)) || {};
+      if (ck.mis && mi.a && (mi.a[0] || mi.a[1])) {
+        const tgt = D.tgt && D.tgt.alive ? D.tgt : null;
+        this.fire(kid, kl, { root: D.id, x: p.x, y: p.y, tgt, pt: tgt ? [tgt.x, tgt.y] : D.to });
+        return;
+      }
+      const n = vungO(mi.dmgR);
       for (const e of this.mobs) if (e.alive && inVung(p.x, p.y, e, n)) this.dashHit(D.id, D.lv, kid, kl, e);
     },
     // lướt trúng quái: trúng bằng chiêu con (đạn giả để dùng chung misHit: sát thương, choáng, hút máu…) + hình trúng của vũ khí
@@ -1259,8 +1271,9 @@ export function installVoCong(World) {
       if (!m.src.isAuto) {
         const root = +m.src.root || 0;
         const hasElem = !!(A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0);
+        const hasNoElemAuto = this.skLv(2822) > 0; // Dương Môn 120 Ngạo Huyết Chiến Ý: kích hoạt trên mọi đòn đánh trúng
         const hasAutoBuff = p.buffs.size > 0 && [...p.buffs.keys()].some((bid) => { const bs = this.skDef(bid); return bs && bs.lv && (bs.lv.autoattackskill || (+bid === 1364 && bs.lv.autoreplyskill)); });
-        if (hasElem || hasAutoBuff) this.trigAuto("autoattackskill", e, 0, root, hasElem);
+        if (hasElem || hasNoElemAuto || hasAutoBuff) this.trigAuto("autoattackskill", e, 0, root, hasElem);
         else if (root && this.skLv(root) > 0 && this.evOf(root, this.skLv(root), "start")) this.trigAuto("autoattackskill", e, root, root, false);
       }
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
@@ -1354,17 +1367,20 @@ export function installVoCong(World) {
     // của mình có độc / lửa, autorescue khi sinh lực < 25 % (bản máy chủ này để trống lời gọi — làm theo mô tả của chiêu)
     trigAuto(key, e, onlySid = 0, srcRoot = 0, hasElem = true) {
       const p = this.player, cd = (p.trigCd = p.trigCd || {});
-      for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) { // + cấp Báo Đáp Ân Sư (anh 16/11)
-        if (onlySid && +sid !== onlySid) continue;
-        const s = this.skDef(sid); if (!s || !(lv > 0)) continue;
+      const checked = new Set();
+      const runOne = (sid, lv, fromBuff) => {
+        if (onlySid && +sid !== onlySid) return;
+        const s = this.skDef(sid); if (!s || !(lv > 0)) return;
+        checked.add(+sid);
         // nhánh 1: chiêu trực tiếp (bị động, bùa đang bật, hoặc autodeathskill của Thiên Nhẫn Ma Âm Phệ Phách)
-        const directOk = key === "autodeathskill" ? !!(p.cd && p.cd[sid]) : s.style === 3 || p.buffs.has(+sid);
-        if (directOk && !(key === "autoattackskill" && s.style === 3 && !hasElem)) {
+        const directOk = key === "autodeathskill" ? !!(p.cd && p.cd[sid]) : fromBuff || s.style === 3 || p.buffs.has(+sid);
+        const elemGate = key === "autoattackskill" && s.style === 3 && !fromBuff && +sid !== 2822 && !hasElem;
+        if (directOk && !elemGate) {
           const A = lvAttrs(s, lv);
           const a = A[key] || (key === "autoattackskill" && +sid === 1364 ? A.autoreplyskill : null);
           if (a && (a[0] >> 8)) {
             const id = (a[0] >> 8) & 0xffff, tl = a[0] & 0xff, wait = a[2] >> 8, rate = a[2] & 0xff;
-            if ((cd[sid] || 0) <= this.time && Math.random() * 100 < rate) {
+            if (id !== +sid && (cd[sid] || 0) <= this.time && Math.random() * 100 < rate) {
               cd[sid] = this.time + wait * TICK;
               if (id === 1363 || id === 1368) {
                 const ts = this.skDef(id);
@@ -1374,16 +1390,17 @@ export function installVoCong(World) {
             }
           }
         }
+        if (fromBuff) return;
         // nhánh 2: tầng 2 tự phát trên chiêu chủ động đã học (vd Hoa Sơn 1363 → 1364 phản kích/xuất chiêu, 1368 → 1369 tự xuất chiêu từ cấp 11+)
         // autoattackskill chỉ được kích từ ĐÚNG chiêu gốc (srcRoot) — tránh chiêu khác (1360, 1363...) nổ nhầm tầng 2 của 1368
-        if (key === "autoattackskill" && +sid !== +srcRoot) continue;
+        if (key === "autoattackskill" && +sid !== +srcRoot) return;
         const st = this.evOf(+sid, lv, "start");
-        if (!st) continue;
-        const es = this.skDef(st); if (!es) continue;
+        if (!st) return;
+        const es = this.skDef(st); if (!es) return;
         const sA = lvAttrs(s, lv), evLv = (sA.skill_eventskilllevel && sA.skill_eventskilllevel[0]) || lv;
-        const ea = lvAttrs(es, evLv)[key]; if (!ea || !(ea[0] >> 8)) continue;
+        const ea = lvAttrs(es, evLv)[key]; if (!ea || !(ea[0] >> 8)) return;
         const cdKey = "ev_" + st, wait = ea[2] >> 8, rate = ea[2] & 0xff;
-        if ((cd[cdKey] || 0) > this.time || Math.random() * 100 >= rate) continue;
+        if ((cd[cdKey] || 0) > this.time || Math.random() * 100 >= rate) return;
         cd[cdKey] = this.time + wait * TICK;
         const id = (ea[0] >> 8) & 0xffff, tl = (ea[0] & 0xff) || evLv;
         if (!p.buffs.has(st)) {
@@ -1394,7 +1411,10 @@ export function installVoCong(World) {
         if (ek && ek.pre) this.vfxAt(ek.pre, null, p, 0);
         if (+st === 1369 && e) this.later(5 * TICK, () => this.vfxAt("37abec4d33", { n: 27, interval: 1 }, e, 18));
         this.trigCast(id, tl, e, true);
-      }
+      };
+      for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) runOne(sid, lv, false);
+      // Cũng duyệt bùa phụ đang bật (vd Dương Môn 2834 Huyễn Thần Quyết -> tự bắn 2839 Vũ Tiễn)
+      for (const [bid, b] of p.buffs) if (!checked.has(+bid)) runOne(bid, b.lv, true);
     },
     // ra chiêu tự phát: chiêu lên mình (Lưỡng Nghi Chân Khí_Ma Pháp Độn + Gia Tốc) = bùa có hạn + chiêu Start của nó; chiêu đánh địch phát từ
     // chỗ mình (form 0/1/2/7 — vd 1363 phóng quạt hướng vào địch, Sư Tử Hống tỏa vòng từ mình) hoặc tại con vừa trúng (form 3/6 — vd 1368 vòng 9 kiếm, Quyết Chú)
@@ -1788,21 +1808,24 @@ export function installVoCong(World) {
         if (p.act !== "stand") this.setAct(p, "stand");
         return true;
       }
-      // autocastskill (Dương Môn longgangjue_buff, Tiêu Dao yigonghuanyu, Vũ Hồn gongzhongbingxing): định kỳ tự phát chiêu phụ khi bùa/bị động bật
+      // autocastskill (Dương Môn 2825 Long Cương Quyết, Tiêu Dao yigonghuanyu, Vũ Hồn gongzhongbingxing): định kỳ tự phát chiêu phụ khi bùa/bị động bật
       if (p.hp > 0 && (p.acNext || 0) <= this.time) {
-        p.acNext = this.time + 0.5;
-        const acCd = (p.acCd = p.acCd || {});
-        for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) {
-          const s = this.skDef(sid); if (!s || !(lv > 0) || !(s.style === 3 || p.buffs.has(+sid))) continue;
+        p.acNext = this.time + 0.2;
+        const acCd = (p.acCd = p.acCd || {}), acChecked = new Set();
+        const runAc = (sid, lv, fromBuff) => {
+          const s = this.skDef(sid); if (!s || !(lv > 0) || !(fromBuff || s.style === 3 || p.buffs.has(+sid))) return;
+          acChecked.add(+sid);
           const ac = lvAttrs(s, lv).autocastskill;
-          if (!ac || !(ac[0] >> 8)) continue;
+          if (!ac || !(ac[0] >> 8)) return;
           const cid = (ac[0] >> 8) & 0xffff, clv = (ac[0] & 0xff) || lv, waitF = ac[2] >> 8, rate = ac[2] & 0xff;
-          if ((acCd[sid] || 0) > this.time) continue;
+          if ((acCd[sid] || 0) > this.time) return;
           if (waitF > 0) acCd[sid] = this.time + waitF * TICK;
-          if (rate > 0 && Math.random() * 100 >= rate) continue;
+          if (rate > 0 && Math.random() * 100 >= rate) return;
           const tgt = (this.target && this.target.alive) ? this.target : null;
           this.trigCast(cid, clv, tgt, true);
-        }
+        };
+        for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) runAc(sid, lv, false);
+        for (const [bid, b] of p.buffs) if (!acChecked.has(+bid)) runAc(bid, b.lv, true);
       }
       return false;
     },
