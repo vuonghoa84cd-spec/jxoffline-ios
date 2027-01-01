@@ -1143,13 +1143,15 @@ export class DienThoai {
     };
     const bo = () => { if (!n) return; if (n.vong) { n.vong.remove(); n.huyEl.remove(); } const w = this.api.world(); if (w) w.ngam = null; n = null; };
     this._boNgam = bo;
-    // mỗi khung (tick) và mỗi lần kéo: vẽ chỗ ngắm theo nhân vật; ra chiêu vào đó lúc rảnh tay (không đang vung / ra chiêu / lướt) và cần không
-    // đang kéo; thiếu nội lực, đang hồi chiêu…: báo 1 lần mỗi lần ngắm
-    const ban = () => {
+    const isMove = (it) => it && (it.kind === "move" || it.kind === "jump");
+    // mỗi khung (tick) và mỗi lần kéo: vẽ chỗ ngắm theo nhân vật; chiêu di chuyển/khinh công chỉ tung 1 lần khi thả ngón (release = true);
+    // chiêu đánh/bùa hại ra chiêu liên tục khi giữ lúc rảnh tay và cần không đang kéo; thiếu nội lực, đang hồi chiêu…: báo 1 lần mỗi lần ngắm
+    const ban = (release = false) => {
       const w = this.api.world(); if (!n || !n.on || n.ox == null || !w) return;
       const p = w.player, x = p.x + n.ox, y = p.y + n.oy;
       w.ngam = { R: n.R, x, y, huy: n.huy };
-      if (n.huy || this.joyD || p.hp <= 0 || p.act === "attack" || p.cast || p.dash || p.queueAt) return;
+      if (isMove(n) && !release) return;
+      if (n.huy || (!release && this.joyD) || p.hp <= 0 || p.act === "attack" || p.cast || p.dash || p.queueAt) return;
       if (!(w.skLv(n.s) > 0)) { if (!n.bao) { n.bao = 1; this.H.msg(`Chưa học ${(this.api.P.skillDb[n.s] || {}).n || "chiêu này"}`); } return; }
       const c = w.skCan(n.s); if (!c.ok) { if (!n.bao) { n.bao = 1; this.H.canh(c.why); } return; }
       let m = null;
@@ -1184,10 +1186,13 @@ export class DienThoai {
       n.R = R; n.ox = ux * L; n.oy = uy * L;
       ban();
     }, true);
-    // nhả / mất ngón: thôi ngắm (đã ra đòn lúc kéo — ban)
-    const xong = (e) => { if (n && e.pointerId === n.id) bo(); };
-    addEventListener("pointerup", xong, true);
-    addEventListener("pointercancel", xong, true);
+    // nhả ngón: chiêu di chuyển/khinh công tung đúng 1 lần vào điểm ngắm; hủy (pointercancel): bỏ qua không tung
+    addEventListener("pointerup", (e) => {
+      if (!n || e.pointerId !== n.id) return;
+      if (isMove(n) && n.on && !n.huy && n.ox != null) ban(true);
+      bo();
+    }, true);
+    addEventListener("pointercancel", (e) => { if (n && e.pointerId === n.id) bo(); }, true);
   }
 
   // ---------- chạm ----------

@@ -656,8 +656,12 @@ export function installVoCong(World) {
       return c ? capCong(this.skDef(id), id, lv, c) : lv;
     },
     skDef(id) { return (this.P.skillDb || {})[id] || null; },
-    // tầm ra chiêu (px logic): skill_attackradius theo cấp, không có thì AttackRadius
-    skRange(id, lv) { const s = this.skDef(id), A = lvAttrs(s, lv); return ((A.skill_attackradius && A.skill_attackradius[0]) || (s && s.radius) || 75) * SCALE; },
+    // tầm ra chiêu (px logic): skill_attackradius theo cấp, không có thì AttackRadius; chiêu di hình (form 13: Táp Đạp Lưu Tinh, Mê Ảnh Tung) lấy skill_param1_v
+    skRange(id, lv) {
+      const s = this.skDef(id), k = this.P.vc && this.P.vc.sk(id), A = lvAttrs(s, lv);
+      if (s && s.style === 1 && k && k.form === 13) return ((A.skill_param1_v && A.skill_param1_v[0]) || (s && s.radius) || 300) * SCALE;
+      return ((A.skill_attackradius && A.skill_attackradius[0]) || (s && s.radius) || 75) * SCALE;
+    },
     // tầm chiêu đánh xa nhất của môn phái mình (đơn vị client — anh 16/11: ô Tiếp cận của Trợ Thủ chỉ điền tới số này): chiêu đánh trong danh sách phái
     // (P.factions) có trong gói võ công (chiêu 150 chưa có gói thì bỏ), bỏ chiêu lướt / di chuyển (Đoạn Hồn Thích form 11, Mê Ảnh Tung form 13), tầm ở cấp
     // cao nhất. Chưa vào phái: 75 (đánh tay không)
@@ -779,7 +783,7 @@ export function installVoCong(World) {
       p.attack = s.phys ? (k.anim === 9 || k.anim === 10 ? ANIM[k.anim] : p.attack === "Attack1" ? "Attack2" : "Attack1") : ANIM[k.anim] || "Magic";
       p.atkN = (p.atkN || 0) + 1; p.hitDone = false;
       p.castDur = atkFrames(CAST_T, spd) * TICK; p.swing = 0; p.castHit = null; // mốc tốc độ như client (rules.atkFrames)
-      if (target) p.dir = dirOf(target.x - p.x, (target.y - p.y) * 2); else if (point) p.dir = dirOf(point[0] - p.x, (point[1] - p.y) * 2);
+      if (target) p.dir = dirOf(target.x - p.x, (target.y - p.y) * 2); else if (point && ldist(p.x, p.y, point[0], point[1]) >= 8) p.dir = dirOf(point[0] - p.x, (point[1] - p.y) * 2);
       // chiêu cận chiến (SkillStyle 1) theo kiểu đánh của engine (MisslesForm 8 – 13 = kiểu đánh cận chiến): 12 đánh nhiều đòn (Thiên Vương,
       // Long Trảo Hổ Trảo…) — num đòn, mỗi đòn genData vòng, KHÔNG ăn tốc độ đánh (anh 26/10: "Thiên Vương không có tác dụng với tốc
       // đánh" — bản đầu cho 18 khung nhân tốc độ, đòn 2–5 ra sau khi đã hết động tác); 11 chạy tới đánh (Đoạn Hồn Thích): lướt ngay tới
@@ -849,25 +853,39 @@ export function installVoCong(World) {
         const snd0 = this.P.vc.sound(this.hero.sex === "f" ? k.snd[1] || k.snd[0] : k.snd[0] || k.snd[1]); if (snd0) this.P.audio.play(snd0, 0.6);
         return;
       }
-      // di hình (MisslesForm 13 — Đường Môn Mê Ảnh Tung; engine NewJump + DoSecMove): tới NGAY điểm nhắm, xa nhất skill_param1_v (520 ở cấp
-      // 20); điểm không đi được thì lùi dần trên đường thẳng tới chỗ đi được. Bản đầu không có nhánh này: chỉ vung tay đứng yên (anh 26/10)
+      // di hình (MisslesForm 13 — Đường Môn Mê Ảnh Tung, Tiêu Dao Táp Đạp Lưu Tinh; engine NewJump + DoSecMove): tới NGAY điểm nhắm, xa nhất skill_param1_v
+      // điểm không đi được thì lùi dần trên đường thẳng tới chỗ đi được. Chạm nhanh không kéo: phóng thẳng về hướng đang nhìn (p.dir).
       if (s.style === 1 && k.form === 13) {
         p.cast = null;
         const A = lvAttrs(s, lv), R = ((A.skill_param1_v && A.skill_param1_v[0]) || 300) * SCALE;
-        let [tx, ty] = target ? [target.x, target.y] : point || [p.x, p.y];
-        const dd = ldist(p.x, p.y, tx, ty);
-        if (dd > R) { const kk = R / dd; tx = p.x + (tx - p.x) * kk; ty = p.y + (ty - p.y) * kk; }
+        const ox = p.x, oy = p.y;
+        let [tx, ty] = target ? [target.x, target.y] : point || [ox, oy];
+        let dd = ldist(ox, oy, tx, ty);
+        if (dd < 8) {
+          const ang = ((p.dir | 0) * Math.PI) / 4;
+          tx = ox - Math.sin(ang) * R;
+          ty = oy + (Math.cos(ang) * R) / 2;
+          dd = ldist(ox, oy, tx, ty);
+        }
+        if (dd > R) { const kk = R / dd; tx = ox + (tx - ox) * kk; ty = oy + (ty - oy) * kk; }
         // sân lôi đài (anh 15/11 — THIET-KE-LOI-DAI.md 3.2 #4): bục đấu và vòng người xem là 2 vùng đi được riêng — điểm tới phải cùng vùng với chỗ đứng (không nhảy từ chỗ xem
         // lên bục / từ bục xuống)
-        const vg = this.zone && this.zone.kind === "lôi đài" && this.map.vung ? this.map.vung(p.x, p.y) : null, toi = (x, y) => this.map.walkable(x, y) && (vg == null || this.map.vung(x, y) === vg);
-        for (let i = 0; i < 24 && !toi(tx, ty); i++) { tx = p.x + (tx - p.x) * 0.9; ty = p.y + (ty - p.y) * 0.9; }
-        if (!toi(tx, ty) || ldist(p.x, p.y, tx, ty) < 8) return;
+        const vg = this.zone && this.zone.kind === "lôi đài" && this.map.vung ? this.map.vung(ox, oy) : null, toi = (x, y) => this.map.walkable(x, y) && (vg == null || this.map.vung(x, y) === vg);
+        for (let i = 0; i < 24 && !toi(tx, ty); i++) { tx = ox + (tx - ox) * 0.9; ty = oy + (ty - oy) * 0.9; }
+        if (!toi(tx, ty) || ldist(ox, oy, tx, ty) < 8) return;
+        p.dir = dirOf(tx - ox, (ty - oy) * 2);
         this.castPay(id, lv);
-        if (k.pre) this.vfxAt(k.pre, null, { x: p.x, y: p.y }, 0);
-        p.ghosts = [{ x: p.x, y: p.y, dir: p.dir, t: p.t, at: this.time }];
+        if (k.pre) this.vfxAt(k.pre, null, { x: ox, y: oy }, 0);
+        p.ghosts = [0, 0.35, 0.7].map((f) => ({ x: ox + (tx - ox) * f, y: oy + (ty - oy) * f, dir: p.dir, t: p.t, at: this.time }));
         p.x = tx; p.y = ty; p.path = null; p.goal = null; p.atkT = 0; this.setAct(p, "stand");
+        if (k.kid) {
+          const kl = k.kidLv > 0 ? k.kidLv : lv;
+          this.fire(k.kid, kl, { root: id, x: ox, y: oy, tgt: null, pt: [tx, ty], ao: true });
+        }
         if (k.pre) this.vfxAt(k.pre, null, p, 0);
-      if (this.P.vc && this.P.vc.warm) this.P.vc.warm(id);
+        const snd = this.P.vc.sound(this.hero.sex === "f" ? k.snd[1] || k.snd[0] : k.snd[0] || k.snd[1]);
+        if (snd) this.P.audio.play(snd, 0.6);
+        if (this.P.vc && this.P.vc.warm) this.P.vc.warm(id);
         return;
       }
       this.setAct(p, "attack");
