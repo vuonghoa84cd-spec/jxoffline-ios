@@ -80,9 +80,7 @@ export const CamNang = {
       ["<color=cyan>Kiểm tra Res (Trang bị / Ngựa / Phi phong / Danh hiệu / Vòng sáng)<color>", () => this.showResTest()],
       ...(this.api && this.api.isAdmin && this.api.isAdmin() ? [["<color=yellow>Thử nghiệm máy chủ (Test Game)<color>", () => { this.close(); if (this.api && this.api.openGM) this.api.openGM(); }]] : []),
       ["Bạn Đồng Hành (Thú cưng)", () => { this.close(); if (this.api && this.api.openThuCung) this.api.openThuCung(); }],
-      ["Nhận trạng thái Phi Chiến Đấu", async () => { await this.goi("phichiendau"); this.close(); }],
       ["Giải kẹt nhân vật", () => this.showGiaiKet()],
-      ["Sửa lỗi Thần Hành Phù", async () => { await this.goi("fixthp"); this.close(); }],
       ["Hủy vật phẩm", () => this.showHuy()],
       ["Kết thúc đối thoại.", null],
     ]);

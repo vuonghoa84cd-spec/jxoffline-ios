@@ -27,11 +27,15 @@
 
 import { ldist } from "./map.js";
 import { dirOf } from "../dir.js";
-import { openSpr } from "../jx/spr.js";
+import { openSpr, decodeVcFrameAsync } from "../jx/spr.js";
 import { laBoss as laBossVc } from "./auto.js"; // đánh boss phải ở gần (anh 16/11 — bùa hại lên boss: misHit)
 import { hitPercent, atkFrames, LUYEN, mobDamageHe, khangThat, ccCong, capCong, skCong, skAdd, ccTrang } from "./rules.js"; // ccCong / capCong / skCong / ccTrang: +cấp kỹ năng Báo Đáp Ân Sư (anh 16/11)
 
 const BASE = "assets/web/vocong/";
+const _vcUa = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+const _vcIpad = /iPad/i.test(_vcUa) || (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || _vcUa)) || (typeof window !== "undefined" && !!window.__JX_IOS_IPAD__);
+const _vcPhone = !_vcIpad && /iPhone|iPod|Android.+Mobile|Mobile/i.test(_vcUa);
+const MAX_VC_FILES = _vcPhone ? 28 : _vcIpad ? 36 : 56;
 const TICK = 1 / 18, SCALE = 0.75;
 const CELL = 32 * SCALE;                 // 1 ô bản đồ client (m_nCellWidth / m_nCellHeight = 32 đơn vị) — đơn vị của CollidRange / DmgRange
 // quái mà ô của nó cách ô (x, y) không quá n ô theo cả 2 chiều — engine dò ô vuông quanh đạn (KMissle::CheckCollision / ProcessCollision)
@@ -127,119 +131,189 @@ const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
   static async load(base = BASE) {
-    const r = await fetch(base + "vocong.json?v=4901");
+    const r = await fetch(base + "vocong.json?v=5001");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     return new VoCongPack(base, await r.json());
   }
   constructor(base, M) {
-    this.base = base; this.M = M; this.files = new Map();
+    this.base = base; this.M = M; this.files = new Map(); this._useTick = 0;
     for (const [id, r] of Object.entries(SUA_DAN)) if (M.mi && M.mi[id]) Object.assign(M.mi[id], r);
   }
   sk(id) { return this.M.sk[id] || null; }
   mi(id) { return this.M.mi[id] || null; }
   st(id) { return this.M.st[id] || null; }
-  // hình k: tải + mở lần đầu dùng (khung giải khi vẽ); null khi chưa tải xong / lỗi
-  spr(k) {
+  closeEntry(e) {
+    if (!e) return;
+    if (e.fr) {
+      for (const f of e.fr) if (f && f.cv && typeof f.cv.close === "function") try { f.cv.close(); } catch {}
+      e.fr.length = 0;
+    }
+    if (e.pend) e.pend.clear();
+    e.o = null;
+  }
+  evict(aggressive = false) {
+    const keepMax = aggressive ? 6 : MAX_VC_FILES;
+    if (this.files.size <= keepMax) return;
+    const list = [];
+    for (const [k, e] of this.files) {
+      if (!aggressive && (e.usedAt || 0) >= this._useTick - 24) continue;
+      list.push([e.usedAt || 0, k, e]);
+    }
+    list.sort((a, b) => a[0] - b[0]);
+    for (const [, k, e] of list) {
+      if (this.files.size <= keepMax) break;
+      this.files.delete(k);
+      this.closeEntry(e);
+    }
+  }
+  // hình k: tải + mở lần đầu dùng (khung giải nền qua Web Worker); null khi chưa tải xong / lỗi
+  spr(k, warm = false) {
     if (!k || !this.M.spr[k]) return null;
     let e = this.files.get(k);
     if (!e) {
-      e = { o: null, fr: [] }; this.files.set(k, e);
+      e = { o: null, fr: [], pend: new Set(), usedAt: ++this._useTick, warm: !!warm };
+      this.files.set(k, e);
+      if (this.files.size > MAX_VC_FILES) this.evict(false);
       fetch(this.base + "spr/" + k + ".spr").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
-        .then((ab) => { e.o = openSpr(ab); }).catch(() => { e.bad = true; });
+        .then((ab) => {
+          if (this.files.get(k) !== e) return;
+          e.o = openSpr(ab);
+          if (e.warm && e.o.h.frames > 0) {
+            const preN = Math.min(3, e.o.h.frames);
+            for (let j = 0; j < preN; j++) this._reqFrame(k, e, j);
+          }
+        })
+        .catch(() => { e.bad = true; });
+    } else {
+      e.usedAt = ++this._useTick;
+      if (warm) e.warm = true;
     }
     return e.o ? e : null;
   }
   frames(k) { const e = this.spr(k); return e ? e.o.h.frames : 0; }
+  _decodeFrameSync(k, e, i) {
+    const d = e.o.frame(i), cv = d.w && d.h ? mkCanvas(d.w, d.h) : null;
+    if (cv) {
+      const px = d.rgba;
+      const matteVal = (this.M.spr[k] && this.M.spr[k].matte) | 0;
+      if (matteVal === 3) {
+        for (let j = 0; j < px.length; j += 4) {
+          const a = px[j + 3];
+          if (!a) continue;
+          const r = px[j], g = px[j + 1], b = px[j + 2];
+          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          if (mx < 14) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
+          if (mx < 115) {
+            const t = (mx - 14) / 101;
+            px[j] = 225 + Math.round(t * 25);
+            px[j + 1] = 242 + Math.round(t * 13);
+            px[j + 2] = 255;
+            px[j + 3] = Math.min(a, Math.round(t * 150));
+          } else {
+            px[j] = Math.min(255, Math.round(r * 1.15 + 22));
+            px[j + 1] = Math.min(255, Math.round(g * 1.18 + 22));
+            px[j + 2] = Math.min(255, Math.round(b * 1.32 + 34));
+            px[j + 3] = a;
+          }
+        }
+      } else if (matteVal === 5) {
+        for (let j = 0; j < px.length; j += 4) {
+          const a = px[j + 3];
+          if (!a) continue;
+          const r = px[j], g = px[j + 1], b = px[j + 2];
+          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          if (mx < 8) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
+          px[j] = Math.min(255, Math.round(r * 1.45 + 52));
+          px[j + 1] = Math.min(255, Math.round(g * 1.20 + 28));
+          px[j + 2] = Math.min(255, Math.round(b * 1.48 + 68));
+          px[j + 3] = Math.min(255, Math.round(a * 1.25));
+        }
+      } else if (matteVal === 4) {
+        for (let j = 0; j < px.length; j += 4) {
+          const a = px[j + 3];
+          if (!a) continue;
+          const r = px[j], g = px[j + 1], b = px[j + 2];
+          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          if (mx < 22) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
+          const t = (mx - 22) / 233;
+          const na = Math.min(a, Math.round(235 * Math.pow(t, 1.08)));
+          const wMix = mx < 95 ? (1 - (mx - 22) / 73) * 0.65 : 0;
+          const nr = (r * 1.12 + 28) * (1 - wMix) + 235 * wMix;
+          const ng = (g * 1.12 + 28) * (1 - wMix) + 246 * wMix;
+          const nb = (b * 1.08 + 25) * (1 - wMix) + 255 * wMix;
+          px[j] = nr > 255 ? 255 : nr | 0;
+          px[j + 1] = ng > 255 ? 255 : ng | 0;
+          px[j + 2] = nb > 255 ? 255 : nb | 0;
+          px[j + 3] = na;
+        }
+      } else if (matteVal === 1) {
+        for (let j = 0; j < px.length; j += 4) {
+          const a = px[j + 3];
+          if (!a) continue;
+          let nr = px[j], ng = px[j + 1], nb = px[j + 2];
+          const mx = nr > ng ? (nr > nb ? nr : nb) : (ng > nb ? ng : nb);
+          const ma = MATTE_NA[mx];
+          if (!ma) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
+          const kBoost = MATTE_KB[mx];
+          nr *= kBoost; ng *= kBoost; nb *= kBoost;
+          if (nr > nb + 20 && nr >= ng) { nr *= 1.05; ng = Math.min(nr, ng * 1.10 + 5); }
+          px[j] = nr > 255 ? 255 : nr | 0;
+          px[j + 1] = ng > 255 ? 255 : ng | 0;
+          px[j + 2] = nb > 255 ? 255 : nb | 0;
+          px[j + 3] = a < ma ? a : ma;
+        }
+      }
+      cv.getContext("2d").putImageData(new ImageData(px, d.w, d.h), 0, 0);
+    }
+    const img = cv && cv.transferToImageBitmap ? cv.transferToImageBitmap() : cv;
+    return { cv: img, w: d.w, h: d.h, ox: d.ox, oy: d.oy };
+  }
+  _reqFrame(k, e, i) {
+    if (!e || !e.o || e.fr[i] || e.pend.has(i)) return;
+    let rf;
+    try { rf = e.o.rawFrame(i); } catch { return; }
+    const matteVal = (this.M.spr[k] && this.M.spr[k].matte) | 0;
+    e.pend.add(i);
+    decodeVcFrameAsync(e.o.palBytes, rf.raw, rf.colors, matteVal).then((res) => {
+      e.pend.delete(i);
+      if (this.files.get(k) !== e) {
+        if (res && res.cv && typeof res.cv.close === "function") try { res.cv.close(); } catch {}
+        return;
+      }
+      e.fr[i] = res;
+    }).catch(() => {
+      e.pend.delete(i);
+      if (this.files.get(k) === e && e.o && !e.fr[i]) {
+        try { e.fr[i] = this._decodeFrameSync(k, e, i); } catch {}
+      }
+    });
+  }
   frame(k, i) {
     const e = this.spr(k); if (!e) return null;
     const n = e.o.h.frames; if (!n) return null;
     i = ((i % n) + n) % n;
-    let f = e.fr[i];
-    if (!f) {
-      const d = e.o.frame(i), cv = d.w && d.h ? mkCanvas(d.w, d.h) : null;
-      if (cv) {
-        const px = d.rgba;
-        const matteVal = (this.M.spr[k] && this.M.spr[k].matte) | 0;
-        if (matteVal === 3) {
-          // Riêng vòng băng Nga My kiếm 15x (em_150_jiane_ice.spr): đổi toàn bộ lớp khói tối/đen sang sương băng trắng trong, giữ nguyên gai băng xanh sáng
-          for (let j = 0; j < px.length; j += 4) {
-            const a = px[j + 3];
-            if (!a) continue;
-            const r = px[j], g = px[j + 1], b = px[j + 2];
-            const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
-            if (mx < 14) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
-            if (mx < 115) {
-              // Vùng khói tối bốc lên -> khói sương trắng mịn (alpha mềm theo độ sáng)
-              const t = (mx - 14) / 101;
-              px[j] = 225 + Math.round(t * 25);
-              px[j + 1] = 242 + Math.round(t * 13);
-              px[j + 2] = 255;
-              px[j + 3] = Math.min(a, Math.round(t * 150));
-            } else {
-              // Vùng gai băng / 5 kiếm sáng -> đồng bộ sắc băng lam-trắng tươi rõ (đẩy nhẹ kênh lam để 5 kiếm khớp vòng băng)
-              px[j] = Math.min(255, Math.round(r * 1.15 + 22));
-              px[j + 1] = Math.min(255, Math.round(g * 1.18 + 22));
-              px[j + 2] = Math.min(255, Math.round(b * 1.32 + 34));
-              px[j + 3] = a;
-            }
-          }
-        } else if (matteVal === 5) {
-          // Riêng bông tím nổ trúng của Nga My kiếm 15x (em_150_luifenghuixue_d.spr): nâng sắc tím lan tươi sáng, không trầm tối
-          for (let j = 0; j < px.length; j += 4) {
-            const a = px[j + 3];
-            if (!a) continue;
-            const r = px[j], g = px[j + 1], b = px[j + 2];
-            const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
-            if (mx < 8) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
-            px[j] = Math.min(255, Math.round(r * 1.45 + 52));
-            px[j + 1] = Math.min(255, Math.round(g * 1.20 + 28));
-            px[j + 2] = Math.min(255, Math.round(b * 1.48 + 68));
-            px[j + 3] = Math.min(255, Math.round(a * 1.25));
-          }
-        } else if (matteVal === 4) {
-          // Riêng Băng Vũ Lạc Tinh (em_150_zhange_zd.spr): alpha liên tục trong suốt dần theo độ sáng để tia băng sắc nét, không bệt/nhòe mảng xanh ở chân
-          for (let j = 0; j < px.length; j += 4) {
-            const a = px[j + 3];
-            if (!a) continue;
-            const r = px[j], g = px[j + 1], b = px[j + 2];
-            const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
-            if (mx < 22) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
-            const t = (mx - 22) / 233;
-            const na = Math.min(a, Math.round(235 * Math.pow(t, 1.08)));
-            // Vùng mờ ngoài pha sương trắng nhẹ, vùng lõi giữ tia băng lam-trắng sắc nét
-            const wMix = mx < 95 ? (1 - (mx - 22) / 73) * 0.65 : 0;
-            const nr = (r * 1.12 + 28) * (1 - wMix) + 235 * wMix;
-            const ng = (g * 1.12 + 28) * (1 - wMix) + 246 * wMix;
-            const nb = (b * 1.08 + 25) * (1 - wMix) + 255 * wMix;
-            px[j] = nr > 255 ? 255 : nr | 0;
-            px[j + 1] = ng > 255 ? 255 : ng | 0;
-            px[j + 2] = nb > 255 ? 255 : nb | 0;
-            px[j + 3] = na;
-          }
-        } else if (matteVal === 1) {
-          // Khử sạch nền đen / viền xám đen (#000..#1A) của sprite 150 qua LUT 256 mức, giữ nguyên màu sắc thật như bản gốc
-          for (let j = 0; j < px.length; j += 4) {
-            const a = px[j + 3];
-            if (!a) continue;
-            let nr = px[j], ng = px[j + 1], nb = px[j + 2];
-            const mx = nr > ng ? (nr > nb ? nr : nb) : (ng > nb ? ng : nb);
-            const ma = MATTE_NA[mx];
-            if (!ma) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
-            const kBoost = MATTE_KB[mx];
-            nr *= kBoost; ng *= kBoost; nb *= kBoost;
-            if (nr > nb + 20 && nr >= ng) { nr *= 1.05; ng = Math.min(nr, ng * 1.10 + 5); }
-            px[j] = nr > 255 ? 255 : nr | 0;
-            px[j + 1] = ng > 255 ? 255 : ng | 0;
-            px[j + 2] = nb > 255 ? 255 : nb | 0;
-            px[j + 3] = a < ma ? a : ma;
-          }
-        }
-        cv.getContext("2d").putImageData(new ImageData(px, d.w, d.h), 0, 0);
-      }
-      const img = cv && cv.transferToImageBitmap ? cv.transferToImageBitmap() : cv;
-      f = e.fr[i] = { cv: img, w: d.w, h: d.h, ox: d.ox, oy: d.oy };
+    e.usedAt = ++this._useTick;
+    const f = e.fr[i];
+    if (f) {
+      // nạp trước nhẹ khung kế tiếp để không nhấp nháy
+      const nx = (i + 1) % n;
+      if (!e.fr[nx]) this._reqFrame(k, e, nx);
+      return f;
     }
-    return f;
+    // yêu cầu giải mã nền khung hiện tại + 2 khung kế tiếp cùng hướng
+    const dirs = Math.max(1, e.o.h.dirs || 1);
+    const per = Math.max(1, Math.floor(n / dirs));
+    const dirBase = Math.floor(i / per) * per;
+    const inDir = i - dirBase;
+    this._reqFrame(k, e, i);
+    this._reqFrame(k, e, dirBase + ((inDir + 1) % per));
+    this._reqFrame(k, e, dirBase + ((inDir + 2) % per));
+    // trả khung lân cận đã giải mã trong cùng hướng để mượt hình trong ~2–4ms chờ worker
+    for (const off of [-1, 1, -2]) {
+      const c = e.fr[dirBase + ((inDir + off + per) % per)];
+      if (c) return c;
+    }
+    return null;
   }
   // Lấy màu chủ đạo thực tế [r, g, b] từ pixel của sprite chiêu thức (cache 1 lần duy nhất cho mỗi spr)
   colorOf(k) {
@@ -293,10 +367,18 @@ export class VoCongPack {
   // nạp sẵn hình của chiêu id (vận công, đạn, chiêu con / sự kiện, hình trạng thái) — lúc chọn chiêu, để lần ra chiêu đầu có hình
   warm(id, seen = new Set()) {
     const k = this.sk(id); if (!k || seen.has(id)) return; seen.add(id);
-    this.spr(k.pre);
-    const st = this.st(k.state); if (st) this.spr(st.spr);
+    const warmSpr = (sp) => {
+      if (!sp) return;
+      const e = this.spr(sp, true);
+      if (e && e.o && e.o.h.frames > 0) {
+        const preN = Math.min(3, e.o.h.frames);
+        for (let j = 0; j < preN; j++) this._reqFrame(sp, e, j);
+      }
+    };
+    warmSpr(k.pre);
+    const st = this.st(k.state); if (st) warmSpr(st.spr);
     const d = k.mis && this.mi(k.mis);
-    if (d) for (const a of [...d.a, ...d.b]) if (a) this.spr(a.spr);
+    if (d) for (const a of [...d.a, ...d.b]) if (a) warmSpr(a.spr);
     if (k.kid) this.warm(k.kid, seen);
     for (const v of Object.values(k.ev || {})) this.warm(v, seen);
   }

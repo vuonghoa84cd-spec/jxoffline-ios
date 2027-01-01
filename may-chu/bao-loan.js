@@ -309,7 +309,7 @@ function traNv(DO, h) {
   h.exp = (h.exp || 0) + exp;
   h.gold = (h.gold || 0) + bac;
   h.xu = (h.xu | 0) + xu;
-  const dvAdd = 30 + (Math.max(1, q.moc | 0) - 1) * 10;
+  const dvAdd = 30 + mocIdx * 10;
   h.danhVong = (h.danhVong | 0) + dvAdd;
   h.ace.danhVong = h.danhVong;
   if (N.lenCap) N.lenCap(h);

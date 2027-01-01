@@ -732,6 +732,7 @@ function stopGame() {
   bhThoat(); // bang hội của nhân vật cũ: dòng trên đầu, công cáo ghim, lời mời (anh 14/11)
   P.dev.speed = 1;
   world = null; simAt = 0; P.audio.stopMusic();
+  if (P && P.vc && P.vc.evict) P.vc.evict(true);
 }
 
 // Đổi bản đồ: màn chờ + thanh tải (src/game/loading.js — anh muốn 26/10: qua Internet chờ hơn 10 giây mà không thấy gì). Đang chuyển mà
@@ -1423,6 +1424,12 @@ function mountHud() {
   window.__jxOpenGM = () => { if (devOn()) dev.toggle(); };
   window.__jxOpenF10 = () => { if (Net.me && Net.me.admin) qt.toggle(); };
   window.__jxToggleIpadPad = () => { if (IPAD) IPAD.toggle(); };
+  window.__jxLowMemory = () => {
+    try { if (P && P.vc && P.vc.evict) P.vc.evict(true); } catch {}
+    try { if (P && P.jx && P.jx.purge) P.jx.purge(80); } catch {}
+    try { if (gl2 && gl2.purge) gl2.purge(); } catch {}
+    try { if (P && P.audio && P.audio.purge) P.audio.purge(); } catch {}
+  };
 }
 let GW = null; // cửa sổ của các nút (src/game/windows.js)
 let DT = null; // chế độ điện thoại dựng dọc (src/game/dienthoai.js) — null: giao diện máy tính
@@ -6723,16 +6730,21 @@ function hoiQuanNpc(n) {
     ]);
   }
   if (sc === "hq:tientrang") {
+    const T = (luat().tienTrang || {});
+    const giaMua = T.luongMotXu || 500000;
+    const giaBan = T.luongBanXu || 250000;
+    const hanBan = T.banXuNgay || 10;
+    const gmV = Math.round(giaMua / 10000), gbV = Math.round(giaBan / 10000);
     const moVan2Xu = () => sayPC("Hãy chọn mệnh giá quy đổi:", [
-      ["Lấy 10 vạn đổi 1 Tiền Đồng", () => goiHQ({ viec: "tientrang", chon: "v1" })],
-      ["Lấy 100 vạn đổi 10 Tiền Đồng", () => goiHQ({ viec: "tientrang", chon: "v10" })],
-      ["Lấy 1000 vạn đổi 100 Tiền Đồng", () => goiHQ({ viec: "tientrang", chon: "v100" })],
+      [`Lấy ${gmV} vạn đổi 1 Tiền Đồng`, () => goiHQ({ viec: "tientrang", chon: "v1" })],
+      [`Lấy ${gmV * 10} vạn đổi 10 Tiền Đồng`, () => goiHQ({ viec: "tientrang", chon: "v10" })],
+      [`Lấy ${gmV * 100} vạn đổi 100 Tiền Đồng`, () => goiHQ({ viec: "tientrang", chon: "v100" })],
       ["Để ta suy nghĩ đã.", null],
     ]);
-    const moXu2Van = () => sayPC("Hãy chọn mệnh giá quy đổi:", [
-      ["Lấy 1 Tiền Đồng đổi 10 vạn", () => goiHQ({ viec: "tientrang", chon: "x1" })],
-      ["Lấy 10 Tiền Đồng đổi 100 vạn", () => goiHQ({ viec: "tientrang", chon: "x10" })],
-      ["Lấy 100 Tiền Đồng đổi 1000 vạn", () => goiHQ({ viec: "tientrang", chon: "x100" })],
+    const moXu2Van = () => sayPC(`Tối đa ${hanBan} Tiền Đồng / ngày (cả Tiền Trang lẫn Hội Quán). Hãy chọn mệnh giá:`, [
+      [`Lấy 1 Tiền Đồng đổi ${gbV} vạn`, () => goiHQ({ viec: "tientrang", chon: "x1" })],
+      [`Lấy 5 Tiền Đồng đổi ${gbV * 5} vạn`, () => goiHQ({ viec: "tientrang", chon: "x5" })],
+      [`Lấy ${Math.min(10, hanBan)} Tiền Đồng đổi ${gbV * Math.min(10, hanBan)} vạn`, () => goiHQ({ viec: "tientrang", chon: "x10" })],
       ["Để ta suy nghĩ đã.", null],
     ]);
     const moDoiTien = () => sayPC("Hãy chọn phương thức giao dịch!", [

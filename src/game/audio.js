@@ -98,4 +98,5 @@ export class GameAudio {
   ui(name, vol = 0.8) { this.play(this.meta.ui[name], vol); }
   // tiếng đòn thường: missile(1, 0) lúc vung, missile(1, 1) lúc trúng (sound.json missile[1] — tiếng đạn 1 của client)
   missile(id, k = 0, vol = 0.8) { const f = this.meta.missile[id]; this.play(f && f[Math.min(k, f.length - 1)], vol); }
+  purge() { this.buf.clear(); }
 }

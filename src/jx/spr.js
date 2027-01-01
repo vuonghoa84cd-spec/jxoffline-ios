@@ -65,7 +65,13 @@ export function openSpr(ab) {
     if (px !== total || p !== end) throw new Error(`khung ${i}: RLE lệch`);
     return { w, h: fh, ox, oy, rgba };
   };
-  return { h, frame };
+  const palBytes = b.subarray(pal, pal + h.colors * 3);
+  const rawFrame = (i) => {
+    const off = data0 + v.getUint32(tab + i * 8, true), len = v.getUint32(tab + i * 8 + 4, true), end = off + len;
+    if (end > b.length) throw new Error(`SPR cụt (khung ${i})`);
+    return { raw: b.slice(off, end), colors: h.colors };
+  };
+  return { h, frame, palBytes, rawFrame };
 }
 
 // Giải phóng ngay ImageBitmap (tấm gốc, tấm bóng, bản lọc màu) khi thải khỏi bộ nhớ đệm để tránh giữ VRAM
@@ -124,11 +130,24 @@ function getPool() {
     _pool = Array.from({ length: WORKER_N }, () => {
       const w = new Worker(url, { type: "module" });
       w.onmessage = (e) => {
-        const { id, ok, bitmap, rects, spr, per, err } = e.data || {};
+        const { id, ok, bitmap, rects, spr, per, rgba, w: fw, h: fh, ox, oy, err } = e.data || {};
         const job = _pend.get(id);
         if (!job) { if (bitmap && typeof bitmap.close === "function") try { bitmap.close(); } catch {} return; }
         _pend.delete(id);
         if (!ok) return job.reject(new Error(err || "spr-worker lỗi"));
+        if (job.kind === "vcFrame") {
+          if (bitmap) return job.resolve({ cv: bitmap, w: fw, h: fh, ox, oy });
+          if (rgba && fw && fh) {
+            const cv = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(fw, fh) : Object.assign(document.createElement("canvas"), { width: fw, height: fh });
+            cv.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba), fw, fh), 0, 0);
+            const img = cv.transferToImageBitmap ? cv.transferToImageBitmap() : cv;
+            return job.resolve({ cv: img, w: fw, h: fh, ox, oy });
+          }
+          return job.resolve({ cv: null, w: fw || 0, h: fh || 0, ox: ox || 0, oy: oy || 0 });
+        }
+        if (job.kind === "selfGlow") {
+          return job.resolve({ canvas: bitmap, rects });
+        }
         if (bitmap) return job.resolve({ canvas: bitmap, rects });
         try { job.resolve(buildAtlas(spr, per)); } catch (ex) { job.reject(ex); }
       };
@@ -151,7 +170,7 @@ export function decodeAtlasAsync(ab, per) {
   if (!pool) return Promise.resolve().then(() => buildAtlas(decodeSpr(ab), per));
   return new Promise((resolve, reject) => {
     const id = _reqId++;
-    _pend.set(id, { resolve, reject });
+    _pend.set(id, { kind: "atlas", resolve, reject });
     const w = pool[_rr++ % pool.length];
     try {
       w.postMessage({ id, ab, per: per || 0 }, [ab]);
@@ -160,4 +179,39 @@ export function decodeAtlasAsync(ab, per) {
       try { resolve(buildAtlas(decodeSpr(ab), per)); } catch (ex) { reject(ex); }
     }
   });
+}
+
+export function decodeVcFrameAsync(palBytes, rawBytes, colors, matteVal) {
+  const pool = getPool();
+  if (!pool) return Promise.reject(new Error("no worker"));
+  const palCopy = palBytes.slice();
+  const rawBuf = rawBytes.buffer.byteLength === rawBytes.byteLength && rawBytes.byteOffset === 0 ? rawBytes : rawBytes.slice();
+  return new Promise((resolve, reject) => {
+    const id = _reqId++;
+    _pend.set(id, { kind: "vcFrame", resolve, reject });
+    const w = pool[_rr++ % pool.length];
+    try {
+      w.postMessage({ id, cmd: "vcFrame", pal: palCopy, raw: rawBuf, colors, matteVal: matteVal | 0 }, [palCopy.buffer, rawBuf.buffer]);
+    } catch (ex) {
+      _pend.delete(id);
+      reject(ex);
+    }
+  });
+}
+
+export function buildSelfGlowAsync(srcBitmap, rects, color) {
+  const pool = getPool();
+  if (!pool || typeof createImageBitmap === "undefined") return Promise.reject(new Error("no worker"));
+  return createImageBitmap(srcBitmap).then((cloneBmp) => new Promise((resolve, reject) => {
+    const id = _reqId++;
+    _pend.set(id, { kind: "selfGlow", resolve, reject });
+    const w = pool[_rr++ % pool.length];
+    try {
+      w.postMessage({ id, cmd: "selfGlow", bitmap: cloneBmp, rects, color }, [cloneBmp]);
+    } catch (ex) {
+      _pend.delete(id);
+      if (cloneBmp && typeof cloneBmp.close === "function") try { cloneBmp.close(); } catch {}
+      reject(ex);
+    }
+  }));
 }

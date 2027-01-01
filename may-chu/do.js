@@ -304,7 +304,7 @@ function moChieu9x(h) {
   }
   const lv = h.lvl | 0, sach = PHAI_SACH.get(h.fac) || {};
   const ds = [];
-  if (lv >= 10 && Array.isArray(sach[90])) ds.push(...sach[90]);
+  if (lv >= 90 && Array.isArray(sach[90])) ds.push(...sach[90]);
   if (lv >= 120 && Array.isArray(sach[120])) ds.push(...sach[120]);
   if (lv >= 150 && Array.isArray(sach[150])) ds.push(...sach[150]);
   if (!ds.length) return doi;
@@ -683,7 +683,7 @@ function gieoDong(t, cl, s, n, luck = 0) {
   }
   return d;
 }
-const capYeuCau = (it) => (GOC[it.k] || {}).lv || 1;
+const capYeuCau = (it) => Math.max((GOC[it.k] || {}).lv || 1, (BY.get(it.k) || {}).lv || 1);
 // ---------- Mua lại đồ đã bán cho NPC (anh 13/11 lượt 88 — "cho phép mua lại trang bị đã bán vào npc như thợ rèn, hiệu thuốc, tạp hóa … item bán rồi sẽ nằm ở đó
 // 5p trước khi mất, giá mua lại *50 lần giá gốc, thêm câu khịa") ----------
 // h.muaLai = [{ it: món đúng như lúc bán, gia: giá mua lại, het: ms hết hạn }] (mới nhất trước, tối đa toiDa) — món bán ở cửa hàng (act ban) và Trợ Thủ tự bán ở thành

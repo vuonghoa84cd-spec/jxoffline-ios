@@ -344,7 +344,7 @@ function phatQuaMeta(DO, h, tier, parts, cong, opts = {}) {
 
   if (opts.free) {
     const cn = 500, hmd = 40, dv = 100, pd = 100, xu = 10;
-    h.ace.chanNguyen = Math.min(1000000, (h.ace.chanNguyen | 0) + cn);
+    h.ace.chanNguyen = Math.min(5000000, (h.ace.chanNguyen | 0) + cn);
     h.ace.hoMachDon = (h.ace.hoMachDon | 0) + hmd;
     h.danhVong = (h.danhVong | 0) + dv; h.ace.danhVong = h.danhVong;
     h.pd.diem = (h.pd.diem | 0) + pd;
@@ -365,7 +365,7 @@ function phatQuaMeta(DO, h, tier, parts, cong, opts = {}) {
   const Q = CFG[Math.max(1, Math.min(3, tier | 0 || 1))];
   const cn = ri(Q.cn[0], Q.cn[1]);
   const hmd = ri(Q.hmd[0], Q.hmd[1]);
-  h.ace.chanNguyen = Math.min(1000000, (h.ace.chanNguyen | 0) + cn);
+  h.ace.chanNguyen = Math.min(5000000, (h.ace.chanNguyen | 0) + cn);
   h.ace.hoMachDon = (h.ace.hoMachDon | 0) + hmd;
   h.danhVong = (h.danhVong | 0) + Q.dv; h.ace.danhVong = h.danhVong;
   addPart(`+${cn} Chân Nguyên`, "+ Chân Nguyên", cn);
@@ -1161,7 +1161,7 @@ function nhanMoc(DO, h, b) {
   if (knReal > 0) congExp(N, h, knReal);
   h.ace = h.ace || {};
   h.pd = h.pd || { bat: 1, diem: 0, tich: 0, ngay: 0, lan: 0 }; h.pd.bat = 1;
-  if (m.cn) h.ace.chanNguyen = Math.min(1000000, (h.ace.chanNguyen | 0) + m.cn);
+  if (m.cn) h.ace.chanNguyen = Math.min(5000000, (h.ace.chanNguyen | 0) + m.cn);
   if (m.hmd) h.ace.hoMachDon = (h.ace.hoMachDon | 0) + m.hmd;
   if (m.pd) h.pd.diem = (h.pd.diem | 0) + m.pd;
   if (m.vd) h.ace.vinhDu = (h.ace.vinhDu | 0) + m.vd;

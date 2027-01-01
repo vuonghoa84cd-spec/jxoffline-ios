@@ -31,6 +31,11 @@ final class GameViewController: UIViewController, WKUIDelegate, WKNavigationDele
         NotificationCenter.default.removeObserver(self)
     }
 
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        webView?.evaluateJavaScript("window.__jxLowMemory && window.__jxLowMemory()", completionHandler: nil)
+    }
+
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }

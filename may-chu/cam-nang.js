@@ -14,7 +14,7 @@ const GIOI_HAN_TTK = 200;
 const GIOI_HAN_VLMT = 200;
 const CAM_GIAI_KET_MIN = 235;
 const CAM_GIAI_KET_MAX = 248;
-const BA_LANG = { z: 53, x: 1626 * 32, y: 3179 * 32 };
+const BA_LANG = { z: 53 };
 
 function damBao(h) {
   if (!h.ace) h.ace = {};
@@ -81,7 +81,7 @@ function lam(h, b, key) {
     if (curZ >= CAM_GIAI_KET_MIN && curZ <= CAM_GIAI_KET_MAX) {
       return { ok: 0, msg: "Map này không thể sử dụng tính năng này!" };
     }
-    h.zone = BA_LANG.z; h.x = BA_LANG.x; h.y = BA_LANG.y; h.fightState = 0;
+    h.zone = BA_LANG.z; delete h.x; delete h.y; h.fightState = 0;
     return { ok: 1, msg: "Giải kẹt nhân vật thành công!", tele: BA_LANG, tt: thongTin(h, key) };
   }
 

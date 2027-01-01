@@ -803,24 +803,36 @@ function lanhNgaoThanTest(h, b, tk) {
   return { ok: 0, msg: "Mục thử nghiệm không hợp lệ." };
 }
 
-// 15. Tiền Trang (tientrang.lua): Đổi Tiền Vạn <-> Tiền Đồng + Đổi Thần Bí Đồ Chí
-function tienTrang(h, b) {
+// 15. Tiền Trang (tientrang.lua): Đổi Tiền Vạn <-> Tiền Đồng (đồng bộ tỷ giá & hạn mức với Tiền Trang chính do.js) + Đổi Thần Bí Đồ Chí
+function tienTrang(h, b, tk) {
   const chon = String((b && b.chon) || "");
-  const V2X = { v1: [100000, 1], v10: [1000000, 10], v100: [10000000, 100] };
-  const X2V = { x1: [1, 100000], x10: [10, 1000000], x100: [100, 10000000] };
+  const DO = require("./do.js");
+  const T = (DO.LUAT && DO.LUAT.tienTrang) || {};
+  const giaMua = Math.max(1, +T.luongMotXu || 500000);
+  const giaBan = Math.max(1, +T.luongBanXu || 250000);
+  const hanBan = Math.max(0, T.banXuNgay != null ? (T.banXuNgay | 0) : 10);
+  const V2X = { v1: 1, v10: 10, v100: 100 };
+  const X2V = { x1: 1, x5: 5, x10: 10, x100: 100 };
   if (V2X[chon]) {
-    const [gold, xu] = V2X[chon];
-    if ((h.gold || 0) < gold) return { ok: 0, msg: "Hãy xem lại hành trang không đủ ngân lượng." };
+    const xu = V2X[chon], gold = xu * giaMua;
+    if ((h.gold || 0) < gold) return { ok: 0, msg: `Hãy xem lại hành trang không đủ ngân lượng (cần ${(gold / 10000).toLocaleString("vi-VN")} vạn).` };
     h.gold -= gold;
     h.xu = (h.xu | 0) + xu;
-    return { ok: 1, msg: `Giao dịch thành công nhận ${xu} Tiền Đồng (-${gold / 10000} vạn)!` };
+    return { ok: 1, msg: `Giao dịch thành công nhận ${xu} Tiền Đồng (-${(gold / 10000).toLocaleString("vi-VN")} vạn)!` };
   }
   if (X2V[chon]) {
-    const [xu, gold] = X2V[chon];
+    const xu = X2V[chon], gold = xu * giaBan;
+    const hom = (DO.NOI && DO.NOI.ngayVN) ? DO.NOI.ngayVN(Date.now()) : new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    const store = tk && typeof tk === "object" ? tk : (h.ace = h.ace || {});
+    const rec = store.banXu && store.banXu.ngay === hom ? store.banXu : { ngay: hom, n: 0 };
+    const con = Math.max(0, hanBan - (rec.n | 0));
+    if (xu > con) return { ok: 0, msg: `Đã vượt hạn mức đổi Tiền Đồng ra ngân lượng hôm nay (còn ${con}/${hanBan} Tiền Đồng).` };
     if ((h.xu | 0) < xu) return { ok: 0, msg: `Hãy xem lại hành trang không đủ ${xu} Tiền Đồng.` };
     h.xu = (h.xu | 0) - xu;
     h.gold = (h.gold || 0) + gold;
-    return { ok: 1, msg: `Giao dịch thành công nhận ${gold / 10000} vạn lượng (-${xu} Tiền Đồng)!` };
+    rec.n = (rec.n | 0) + xu;
+    store.banXu = rec;
+    return { ok: 1, msg: `Giao dịch thành công nhận ${(gold / 10000).toLocaleString("vi-VN")} vạn lượng (-${xu} Tiền Đồng, hôm nay còn ${hanBan - rec.n}/${hanBan})!` };
   }
   if (chon === "tbdc") {
     const have = demVat(h, "ace:ms:196");
@@ -999,7 +1011,7 @@ function lam(h, b, tk) {
   if (viec === "nhiemvungay") return nhiemVuNgay(h, b);
   if (viec === "cauca") return cauCa(h, b);
   if (viec === "thanhthuy") return thanhThuy(h, b);
-  if (viec === "tientrang") return tienTrang(h, b);
+  if (viec === "tientrang") return tienTrang(h, b, tk);
   if (viec === "trieuhoi_boss") return trieuHoiBoss(h, b);
   if (viec === "lequan") return leQuan(h, b);
   if (viec === "nangcap_pp") return nangCapPhiPhong(h, b);

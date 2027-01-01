@@ -619,6 +619,22 @@ export class GL2SpriteBatcher {
     this.flush();
   }
 
+  purge() {
+    if (!this.ok || this.lost) return;
+    const gl = this.gl;
+    let n = 0;
+    for (const [k, rec] of this._texMap) {
+      if (rec && rec.usedAt === this._tick) continue;
+      if (rec && rec.tex) gl.deleteTexture(rec.tex);
+      this._bytes -= (rec && rec.bytes) || 0;
+      this._texMap.delete(k);
+      n++;
+    }
+    this.stats.xoaTong += n;
+    this.stats.textures = this._texMap.size;
+    this.stats.mb = Math.max(0, this._bytes >> 20);
+  }
+
   // Tạo ngữ cảnh Proxy tương thích 100% với CanvasRenderingContext2D:
   // - Mọi lệnh drawImage() được gom thẳng vào WebGL2 Sprite Batcher (GPU)
   // - Mọi lệnh vector/fallback hiếm gặp (beginPath, fillRect, arc...) tự chuyển tiếp an toàn sang fallback2d cùng hệ tọa độ!

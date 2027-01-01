@@ -383,18 +383,31 @@ function kham(h, b) {
   }
 
   if (loai === "tu" || loai === "luc" || loai === "cap" || loai === "linh") {
+    const MAX_TT_LAN = 3;
+    const daLan = it.knLan | 0;
+    if (daLan >= MAX_TT_LAN) loi(`${tenMon} đã đạt giới hạn khảm Thủy tinh tối đa (${MAX_TT_LAN}/${MAX_TT_LAN} lần)!`);
     const daK = (loai === "tu" || loai === "cap") ? "tu" : "luc";
     const tenDa = daK === "tu" ? "Tử Thủy Tinh" : "Lục Thủy Tinh";
+    const getCap = (row) => {
+      const m = MAGIC_LVL.byKey && MAGIC_LVL.byKey[row[0]];
+      const ov = Math.abs(Number(row[1]) || 1);
+      if (m && Number(m.maxAll) > 0) return Number(m.maxAll);
+      return Math.max(ov * 2, 100);
+    };
+    const elig = it.d.map((r, i) => ({ i, r, cap: getCap(r) })).filter((x) => Math.abs(Number(x.r[1]) || 0) < x.cap);
+    if (!elig.length) loi(`Mọi dòng thuộc tính của ${tenMon} đều đã đạt mức tối đa!`);
     if (!truDa(h, daK, 1)) loi(`Cần 1 ${tenDa} trong hành trang!`);
     h.gold -= phi;
-    const idx = Math.floor(Math.random() * it.d.length);
-    const row = it.d[idx];
+    const pick = elig[Math.floor(Math.random() * elig.length)];
+    const idx = pick.i, row = pick.r, capVal = pick.cap;
     const oldVal = Number(row[1]) || 1;
     const pct = daK === "tu" ? (0.15 + Math.random() * 0.10) : (0.10 + Math.random() * 0.10);
     const add = Math.max(1, Math.round(Math.abs(oldVal) * pct));
-    const newVal = oldVal >= 0 ? oldVal + add : oldVal - add;
+    const rawNew = oldVal >= 0 ? oldVal + add : oldVal - add;
+    const newVal = oldVal >= 0 ? Math.min(capVal, rawNew) : Math.max(-capVal, rawNew);
     it.d[idx] = row.length >= 3 ? [row[0], newVal, row[2]] : [row[0], newVal];
-    return { ok: 1, loai: daK, u: it.u, msg: `Khảm ${tenDa} thành công lên ${tenMon}: dòng ${idx + 1} (${row[0]}) tăng từ ${oldVal} → ${newVal}!` };
+    it.knLan = daLan + 1;
+    return { ok: 1, loai: daK, u: it.u, msg: `Khảm ${tenDa} thành công lên ${tenMon}: dòng ${idx + 1} (${row[0]}) tăng từ ${oldVal} → ${newVal} (lần ${it.knLan}/${MAX_TT_LAN}, tối đa ${capVal})!` };
   }
 
   if (loai === "thbt" || loai === "gieo") {

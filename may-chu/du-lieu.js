@@ -317,7 +317,7 @@ function saoLuu() {
     db.exec(`VACUUM INTO '${snapFile.replace(/'/g, "''")}'`);
   }
   for (const tk of list) ghi(path.join(dir, tk.ten + ".json"), tk);
-  for (const extra of ["ma-qua.json", "bang-hoi.json", "su-kien-30.json", "phu-quy.json", "phong-giu.json"]) {
+  for (const extra of ["ma-qua.json", "bang-hoi.json", "su-kien-30.json", "phu-quy.json", "phong-giu.json", "anh-hung-thap.json", "thien-tri.json", "xoyo-bxh.json", "cau-hinh-qt.json", "mau-bot.json"]) {
     try { fs.copyFileSync(path.join(ROOT, extra), path.join(dir, extra)); } catch {}
   }
   const cu = fs.readdirSync(path.join(ROOT, "sao-luu")).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort().slice(0, -SAO_LUU_GIU);

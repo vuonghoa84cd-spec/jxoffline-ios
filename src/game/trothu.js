@@ -416,7 +416,7 @@ export class TroThu {
     const ph = ttLich("phongHoa", "19:00");
     out.push(this._card("Phong Hỏa Liên Thành (580)", ph.s, [
       this._b("Biện Kinh", () => api.diMap && api.diMap(37)),
-      this._b("Cài đặt", () => { this.sub[this.tab] = 2; this.render(); }),
+      this._b("Cài đặt", () => { this.con[this.tab] = 2; this.render(); }),
     ], ph.live));
     out.push(this._card("Lôi Đài (2091–2095) · Tỉ Thí", "Báo danh tại Công Bình Tử (Ba Lăng)", [
       this._b("Ba Lăng", () => api.diMap && api.diMap(53)),
@@ -425,7 +425,7 @@ export class TroThu {
     out.push(this._h("Săn Boss & Phó bản"));
     const bt = ttLich("bossTg", "12:00, 16:00, 20:00");
     out.push(this._card("Boss Hoàng Kim", bt.s, [
-      this._b("Cài Boss", () => { this.sub[this.tab] = 1; this.render(); }),
+      this._b("Cài Boss", () => { this.con[this.tab] = 1; this.render(); }),
     ], bt.live));
     const pld = ttLich("pld", "Giờ chẵn hàng ngày");
     out.push(this._card("Phong Lăng Độ (337–339)", pld.s, [
@@ -685,7 +685,7 @@ export class TroThu {
     out.push(this._row(this._c(T, "thuocOn"), "Thuốc sinh lực còn ≤", this._n(T, "thuoc", 0, 300, 34), "bình"));
     out.push(this._row(this._c(T, "nlOn"), "Thuốc nội lực còn ≤", this._n(T, "nl", 0, 300, 34), "bình"));
     out.push(this._tip(this._row(this._c(T.sua, "on"), "Độ bền trang bị ≤", this._n(T.sua, "pct", 1, 90, 28), "%"), "Vũ khí hao khi ra đòn; mũ, áo, đai, bao tay khi bị đánh trúng; giày khi đi. Trang sức không hao."));
-    out.push(this._h("Ở thành", "Túi mang tối đa 60 bình thuốc mọi loại — dòng mua trên mua trước. Thổ Địa Phù không tính vào 60 bình."));
+    out.push(this._h("Ở thành", "Đặt số lượng tự mua khi về thành (tối đa 500 bình/loại) — dòng mua trên mua trước. Thổ Địa Phù không tính vào số thuốc."));
     // anh 03/11 "chỗ về thành cho chọn nơi lưu rương (ba lăng - biện kinh)": thành Trợ Thủ về — Thổ Địa Phù đưa về đó, bán / sửa / mua / cất rương ở đó
     // (main.js shopTown; rương chứa đồ dùng chung mọi thành)
     const thanh = [[53, "Ba Lăng huyện"], [37, "Biện Kinh"], [1010, "Hội Quán Võ Lâm"]].filter(([z]) => this.api.coBai ? this.api.coBai(z) : true);
@@ -700,7 +700,7 @@ export class TroThu {
     out.push(this._tip(this._row(this._c(T, "catDo"), "Cất đồ giữ lại vào rương"), "Bán xong: món đủ dòng theo mức trên (không bán) — chạy tới Rương chứa đồ cất vào rương chính, đầy thì rương mở rộng"));
     out.push(this._tip(this._row(this._c(T.sua, "thanh"), "Sửa trang bị"), "Đồ đang mặc trước rồi đồ trong túi; đủ tiền món nào sửa món đó"));
     const thuoc = (ItemDB.shops[39] || []).map((k) => [k, ItemDB.item(k).n]);
-    for (const m of T.mua) out.push(this._row(this._c(m, "on"), "Mua", this._s(m, "k", thuoc), "đủ", this._n(m, "n", 1, 60, 34)));
+    for (const m of T.mua) out.push(this._row(this._c(m, "on"), "Mua", this._s(m, "k", thuoc), "đủ", this._n(m, "n", 1, 500, 38)));
     out.push(this._row(this._c(T.phu, "on"), "Mua Thổ Địa Phù đủ", this._n(T.phu, "n", 1, 60, 34), "tấm"));
     // anh 28/10 lần 4 "cất hết tiền vào rương, chỉ để 1 số tiền nhất định khi treo máy, mặc định 10 vạn" (máy chủ do.js act thanh — b.cat)
     out.push(this._tip(this._row(this._c(T.cat, "on"), "Cất tiền vào rương, giữ lại", this._n(T.cat, "giu", 0, 2e9, 70), "lượng"),

@@ -17,7 +17,7 @@
 // - Nhịp: client ghi nhịp 1 cho hầu hết động tác nhân vật (tốc độ do logic game quyết). Mặc định 1 khung mỗi vòng engine
 //   (TICK_MS = 1000/18 ms); game muốn khác thì truyền opt.ms (ms / khung) hoặc opt.duration (giây / lượt) hoặc opt.frame.
 
-import { decodeSpr, buildAtlas, decodeAtlasAsync, anhLoc, closeSheet, TICK_MS } from "../jx/spr.js";
+import { decodeSpr, buildAtlas, decodeAtlasAsync, buildSelfGlowAsync, anhLoc, closeSheet, TICK_MS } from "../jx/spr.js";
 import { layTep } from "../tai-tep.js"; // tải có hạn "khựng 15 giây thì bỏ" (anh 28/10 — thanh tải kẹt)
 
 const RETRY_MS = 2000;
@@ -30,6 +30,8 @@ const _ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
 const _ipad = /iPad/i.test(_ua) || (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || _ua));
 const _phone = !_ipad && /iPhone|iPod|Android.+Mobile|Mobile/i.test(_ua);
 const MAX_SHEETS = _phone ? 2000 : _ipad ? 1300 : 2000; // 17/12 tối: iPhone 600 vẫn giải mã lại ~100 tấm/giây ở Tống Kim; anh Khoai chọn iPhone + PC 2000
+const MAX_TINT = _phone ? 180 : 260;
+const MAX_SELF_GLOW = _phone ? 120 : 180;
 export const DEM_SPR = { giai: 0 };
 const LOGICAL_ALIAS = { JumpFly: "JunpFly" };
 const GROUP_OF = { head: "helm", hair: "helm", shoulder: "armor", body: "armor", lhand: "armor", rhand: "armor", lweapon: "weapon", rweapon: "weapon", horsef: "horse", horsem: "horse", horseb: "horse", mantle: "mantle" };
@@ -167,6 +169,7 @@ export class JxChar {
     this._load = new Map();   // chỉ số file -> { p, failed }
     this._tint = new Map();   // "file|màu" -> tấm hiệu ứng đã nhuộm
     this._selfGlow = new Map(); // "file|màu" -> { canvas, rects } hào quang ôm đúng tâm vũ khí
+    this._selfGlowPend = new Set();
     this._backOrderCache = new WeakMap(); // cache thứ tự vẽ hướng lưng (dir=3,4,5) đã đẩy tóc (1) ra sau đầu (0)
   }
 
@@ -430,6 +433,37 @@ export class JxChar {
   _selfGlowSheet(fi, S, color) {
     const col = color == null ? 0xeaf4ff : color;
     const key = fi + "|" + col;
+    const cached = this._selfGlow.get(key);
+    if (cached) {
+      if (this._selfGlow.size > MAX_SELF_GLOW * 0.75) { this._selfGlow.delete(key); this._selfGlow.set(key, cached); }
+      return cached;
+    }
+    if (this._selfGlowPend.has(key)) return null;
+    this._selfGlowPend.add(key);
+    buildSelfGlowAsync(S.canvas, S.rects, col).then((res) => {
+      this._selfGlowPend.delete(key);
+      if (this._sheets.get(fi) !== S) {
+        if (res && res.canvas && typeof res.canvas.close === "function") try { res.canvas.close(); } catch {}
+        return;
+      }
+      this._selfGlow.set(key, res);
+      while (this._selfGlow.size > MAX_SELF_GLOW) {
+        const oldK = this._selfGlow.keys().next().value;
+        const oldSg = this._selfGlow.get(oldK);
+        this._selfGlow.delete(oldK);
+        if (oldSg && oldSg.canvas && typeof oldSg.canvas.close === "function") try { oldSg.canvas.close(); } catch {}
+      }
+    }).catch(() => {
+      this._selfGlowPend.delete(key);
+      if (this._sheets.get(fi) === S && !this._selfGlow.has(key)) {
+        try { this._selfGlowSheetSync(fi, S, col); } catch {}
+      }
+    });
+    return null;
+  }
+  _selfGlowSheetSync(fi, S, color) {
+    const col = color == null ? 0xeaf4ff : color;
+    const key = fi + "|" + col;
     let out = this._selfGlow.get(key);
     if (out) return out;
     const PAD = 6, MAX_W = 2048;
@@ -522,7 +556,27 @@ export class JxChar {
     dg.putImageData(outImg, 0, 0);
     out = { canvas: dst.transferToImageBitmap ? dst.transferToImageBitmap() : dst, rects: paddedRects };
     this._selfGlow.set(key, out);
+    while (this._selfGlow.size > MAX_SELF_GLOW) {
+      const oldK = this._selfGlow.keys().next().value;
+      const oldSg = this._selfGlow.get(oldK);
+      this._selfGlow.delete(oldK);
+      if (oldSg && oldSg.canvas && typeof oldSg.canvas.close === "function") try { oldSg.canvas.close(); } catch {}
+    }
     return out;
+  }
+  purge(keep = 120) {
+    for (const c of this._tint.values()) if (c && typeof c.close === "function") try { c.close(); } catch {}
+    this._tint.clear();
+    for (const sg of this._selfGlow.values()) if (sg && sg.canvas && typeof sg.canvas.close === "function") try { sg.canvas.close(); } catch {}
+    this._selfGlow.clear();
+    this._selfGlowPend.clear();
+    while (this._sheets.size > keep) {
+      const oldFi = this._sheets.keys().next().value;
+      const oldS = this._sheets.get(oldFi);
+      this._sheets.delete(oldFi);
+      this._load.delete(oldFi);
+      closeSheet(oldS);
+    }
   }
   async ensure(look, want) {
     const ai = this.actIndex(look, want);
@@ -616,6 +670,12 @@ export class JxChar {
     } catch {}
     const bmp = c.transferToImageBitmap ? c.transferToImageBitmap() : c;
     this._tint.set(key, bmp);
+    while (this._tint.size > MAX_TINT) {
+      const oldK = this._tint.keys().next().value;
+      const oldC = this._tint.get(oldK);
+      this._tint.delete(oldK);
+      if (oldC && typeof oldC.close === "function") try { oldC.close(); } catch {}
+    }
     return bmp;
   }
   // Thứ tự trên lấy từ đâu: "line" | "dir" | "default"
@@ -711,7 +771,7 @@ export class JxChar {
           this._sheets.get(fi);
         if (useSelfGlow) {
           const sg = this._selfGlowSheet(fi, this._sheets.get(fi), fxCol);
-          const pr = sg.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
+          const pr = sg && sg.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
           if (pr && pr.w && pr.h) {
             const ax = F.length > 4 ? F[4] : this.meta.anchor[0], ay = F.length > 4 ? F[5] : this.meta.anchor[1];
             const fsc = sc * (F.length > 6 ? F[6] : 1);

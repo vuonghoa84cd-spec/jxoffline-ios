@@ -187,7 +187,7 @@ export function chuanAuto(hero, isPotion) {
   const tr = A.treo || {};
   A.treo = { oMon: +tr.oMon === 8 ? 8 : 6, on: bit(tr.on, 0), bai: tr.bai ?? null, chung: bit(tr.chung, 0), tuiOn: bit(tr.tuiOn, 1), tui: num(tr.tui, 0, 30, 3), thuocOn: bit(tr.thuocOn, 1), thuoc: num(tr.thuoc, 0, 300, 5),
     nlOn: bit(tr.nlOn, 0), nl: num(tr.nl, 0, 300, 5), ban: bit(tr.ban, 1), banTheoLoc: bit(tr.banTheoLoc, 0), banCap: num(tr.banCap, 0, 10, 0),
-    mua: D.treo.mua.map((d, i) => { const m = (tr.mua || [])[i] || {}; return { on: bit(m.on, d.on), k: typeof m.k === "string" ? m.k : d.k, n: num(m.n, 1, 60, d.n) }; }), // mang tối đa 60 bình tổng
+    mua: D.treo.mua.map((d, i) => { const m = (tr.mua || [])[i] || {}; return { on: bit(m.on, d.on), k: typeof m.k === "string" ? m.k : d.k, n: num(m.n, 1, 500, d.n) }; }), // tối đa 500 bình mỗi loại
     phu: { on: bit((tr.phu || {}).on, 1), n: num((tr.phu || {}).n, 1, 60, 5) }, // Thổ Địa Phù giữ đủ n tấm (mua ở Tạp hóa khi về thành)
     sua: { on: bit((tr.sua || {}).on, 1), pct: num((tr.sua || {}).pct, 1, 90, 20), thanh: bit((tr.sua || {}).thanh, 1) }, // về thành khi độ bền ≤ pct %; ở thành sửa
     cat: { on: bit((tr.cat || {}).on, 1), giu: num((tr.cat || {}).giu, 0, 2e9, 100000) }, // ở thành cất tiền vào rương, giữ lại giu lượng
