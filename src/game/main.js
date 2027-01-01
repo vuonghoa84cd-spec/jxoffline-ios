@@ -5421,7 +5421,50 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => { if (world && e.code === "PrintScreen" && document.activeElement.tagName !== "INPUT") keyAct.screenshot(); });
 
 // ---------- khung nhìn ----------
-let vw = 0, vh = 0, dpr = 1, lowMemPending = false;
+let vw = 0, vh = 0, dpr = 1, lowMemPending = false, iosTabHidden = false;
+window.__jxLowMemory = () => { lowMemPending = true; };
+window.__jxSaveTab = () => {
+  if (world && hero) {
+    try { save(); Net.flush(true); } catch {}
+  }
+};
+window.__jxOnForeground = () => {
+  if (world && hero && Net.me && !Net.wsOk && Net._wsVao) {
+    try { Net.wsMo(Net._wsVao); } catch {}
+  }
+  if (world && !iosTabHidden && !looping) {
+    rafAt = performance.now();
+    looping = true;
+    requestAnimationFrame(loop);
+  }
+};
+window.__jxSetTabHidden = (hidden) => {
+  const next = !!hidden;
+  if (iosTabHidden === next) return;
+  if (next) {
+    if (world && hero) {
+      try { save(); Net.flush(true); } catch {}
+    }
+    iosTabHidden = true;
+    try { if (P && P.audio && P.audio.setTabHidden) P.audio.setTabHidden(true); } catch {}
+    rafAt = 0;
+    lowMemPending = false;
+    try { if (gl2 && gl2.purge) gl2.purge(); } catch {}
+  } else {
+    iosTabHidden = false;
+    try { if (P && P.audio && P.audio.setTabHidden) P.audio.setTabHidden(false); } catch {}
+    rafAt = performance.now();
+    rafDem = 0;
+    rafMoc = rafAt;
+    if (world && hero && Net.me && !Net.wsOk && Net._wsVao) {
+      try { Net.wsMo(Net._wsVao); } catch {}
+    }
+    if (world && !looping) {
+      looping = true;
+      requestAnimationFrame(loop);
+    }
+  }
+};
 // tỉ lệ vẽ rs (anh 06/11 Tống Kim "20 bot, 40 bot fps vẫn tụt" — máy Intel UHD 770: game chỉ tốn ~10 ms / khung mà mỗi khung 30–60 ms, trình duyệt chỉ cho
 // 23 lần / giây -> card đồ họa tô không kịp ~1,7 triệu điểm ảnh đầy nhà trại, bot, hiệu ứng): ở trận Tống Kim, FPS < RS_THAP suốt 2 giây mà logic + vẽ
 // chưa tới nửa thời gian khung thì canvas vẽ nhỏ lại từng nấc RS_NAC (tới RS_MIN — CSS phóng ra đủ màn, hơi mờ); ra khỏi trận về 1 (rsTick trong fpsTick)
@@ -5683,6 +5726,7 @@ const khungNenNay = () => (!coFocus && khungNen && !(DT && DT.on && !DT.mt) ? kh
 let rafDem = 0, rafMoc = 0, rafHz = 0;
 function loop(now) {
   if (!world) { looping = false; return; }
+  if (iosTabHidden) { looping = false; rafAt = 0; return; }
   requestAnimationFrame(loop);
   rafDem++;
   if (now - rafMoc >= 1000) { if (now - rafMoc < 2000) rafHz = Math.round((rafDem * 1000) / (now - rafMoc)); rafDem = 0; rafMoc = now; }
