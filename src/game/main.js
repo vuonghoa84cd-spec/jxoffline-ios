@@ -6866,11 +6866,8 @@ function hoiQuanNpc(n) {
       if ((hero.series | 0) !== (f.series | 0)) {
         return P.hud.canh(`Ngũ hành của ngươi (${SER_TEN[hero.series | 0]}) không phù hợp ${f.n} (cần hệ ${SER_TEN[f.series | 0]})!`);
       }
-      if (f.id === 0 && hero.sex === "f") {
-        return P.hud.canh("Thiếu Lâm tự chỉ thu nhận nam đệ tử!");
-      }
-      if ((f.id === 4 || f.id === 5) && hero.sex !== "f") {
-        return P.hud.canh(`${f.n} chỉ thu nhận nữ đệ tử!`);
+      if (!facAllowed(f, hero.sex)) {
+        return P.hud.canh(`${f.n} chỉ thu nhận ${SEX_ONLY[f.key] === "m" ? "nam" : "nữ"} đệ tử!`);
       }
       if (NPCD && NPCD.api && NPCD.api.join) {
         NPCD.api.join(f.key);

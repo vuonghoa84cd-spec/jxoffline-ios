@@ -6,12 +6,12 @@
 const TIN_VAT = "ms:1670";
 const TIN_VAT_KEYS = ["ms:1670", "ace:ms:1670"];
 const PHAI = [
-  { id: 0, key: "shaolin",   ten: "Thiếu Lâm",  he: 0, gioi: "m" },
+  { id: 0, key: "shaolin",   ten: "Thiếu Lâm",  he: 0, gioi: null },
   { id: 1, key: "tianwang",  ten: "Thiên Vương", he: 0, gioi: null },
   { id: 2, key: "tangmen",   ten: "Đường Môn",  he: 1, gioi: null },
   { id: 3, key: "wudu",      ten: "Ngũ Độc",    he: 1, gioi: null },
-  { id: 4, key: "emei",      ten: "Nga My",     he: 2, gioi: "f" },
-  { id: 5, key: "cuiyan",    ten: "Thúy Yên",   he: 2, gioi: "f" },
+  { id: 4, key: "emei",      ten: "Nga My",     he: 2, gioi: null },
+  { id: 5, key: "cuiyan",    ten: "Thúy Yên",   he: 2, gioi: null },
   { id: 6, key: "gaibang",   ten: "Cái Bang",   he: 3, gioi: null },
   { id: 7, key: "tianren",   ten: "Thiên Nhẫn", he: 3, gioi: null },
   { id: 8, key: "wudang",    ten: "Võ Đang",    he: 4, gioi: null },
