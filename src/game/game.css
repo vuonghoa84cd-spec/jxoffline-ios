@@ -492,7 +492,7 @@ body.dt.dt-ngang .dv:not(.qt) { left: max(8px, env(safe-area-inset-left, 0px)); 
 /* chân dung NPC ở ô Image của khung Describe (src/game/npcdlg.js datChanDung — dải khung hình đứng của client, cong-cu/dung-chan-dung-npc.mjs):
    canh giữa, sát đáy ô, chạy lặp các khung (steps … jump-none: khung đầu tới khung cuối) */
 #jxwin .jw-npcanh { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); background-repeat: no-repeat; pointer-events: none;
-  filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000); } /* nền trong suốt, viền đen quanh hình (anh 29/10 lần 4) */
+  filter: drop-shadow(0 0 1px #000); } /* nền trong suốt, viền đen nhẹ 1 lớp (tối ưu GPU di động) */
 @keyframes jw-npcanh { from { background-position-x: 0%; } to { background-position-x: 100%; } }
 #jxwin .jw-t { display: block; width: 100%; height: 100%; overflow: hidden; box-sizing: border-box; pointer-events: none; }
 #jxwin .jw-btn, #jxwin .jw-link { cursor: pointer; }
@@ -2439,8 +2439,8 @@ body.dt .poster .pt-goi { font-size: 11px; }
 #jxwin .akm-dot { position: absolute; width: 12px; height: 12px; cursor: pointer; z-index: 2; }
 #jxwin .akm-dot:hover { filter: brightness(1.3); }
 #jxwin .akm-dot.sel { outline: 1px solid #ffd54a; border-radius: 50%; }
-#jxwin .akm-dot.nx { animation: akmDotGlow 1.1s infinite; }
-@keyframes akmDotGlow { 0%, 100% { filter: drop-shadow(0 0 1px #6f6) brightness(1); } 50% { filter: drop-shadow(0 0 5px #6f6) brightness(1.55); } }
+#jxwin .akm-dot.nx { animation: akmDotGlow 1.1s infinite; box-shadow: 0 0 5px rgba(102,255,102,.85); border-radius: 50%; will-change: opacity, transform; }
+@keyframes akmDotGlow { 0%, 100% { opacity: .72; transform: scale(1); } 50% { opacity: 1; transform: scale(1.22); } }
 #jxwin .akm-ht { position: absolute; font-size: 8.5px; line-height: 10px; color: #daffa5; text-shadow: 1px 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 #jxwin .akm-ht.r { text-align: right; }
 #jxwin .akm-ht.toi { color: #9c927d; opacity: .82; }

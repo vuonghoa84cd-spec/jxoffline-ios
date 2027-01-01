@@ -48,12 +48,12 @@ export const LE_PHUC = new Set([43, 44, 45, 46]);
 export class JxChar {
   static async load(base) {
     base = base.endsWith("/") ? base : base + "/";
-    const r = await fetch(base + "jxchar.json");
+    const r = await fetch(base + "jxchar.json?v=5003");
     if (!r.ok) throw new Error(`Không đọc được ${base}jxchar.json (${r.status})`);
     const meta = await r.json();
     if (meta.format !== "vl-jxchar-pack" || meta.version !== 2) throw new Error("jxchar.json không đúng định dạng vl-jxchar-pack v2");
     // Gói hình ngoại trang XOYO (tab XOYO riêng — mã từ 5000, không đụng mã sẵn có). Thiếu gói thì bỏ qua.
-    try { const rx = await fetch(base + "jxchar-xoyo.json?v=4101"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
+    try { const rx = await fetch(base + "jxchar-xoyo.json?v=5002"); if (rx.ok) JxChar.ghepXoyo(meta, await rx.json()); } catch {}
     // Gói hình 3 môn phái mới (Vũ Hồn, Tiêu Dao, Dương Môn — mã từ 15000, thư mục spr3/, 85 động tác + assoc thật)
     try { const r3 = await fetch(base + "jxchar-3factions.json?v=4101"); if (r3.ok) JxChar.ghepXoyo(meta, await r3.json()); } catch {}
     // Gói hình 7 bậc cao (Diệu Dương → Chiến Thần) cho 11 phái cũ (mã từ 25000, thư mục spr4/, tái dùng base/xoyo/spr3)

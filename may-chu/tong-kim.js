@@ -99,6 +99,7 @@ CF.duc = { can: 100, mon: "qk:195", ...(CFT.duc || {}) };
 const bacDs = () => (Array.isArray(CF.bac) && CF.bac.length ? CF.bac : [{ id: 3, ten: "Cao cấp", lo: CF.cap || 40, hi: 999, phi: CF.phi || 3000, capBot: 150, capMin: 120, capMax: 200, mauSoai: CF.mauSoai || 20000000, mauMul: 1, stMul: 1, thuong: {} }]);
 const bacById = (id) => bacDs().find((b) => b.id === (id | 0)) || null;
 const bacCuaCap = (lv) => { const v = lv | 0; return bacDs().find((b) => v >= (b.lo | 0) && v <= (b.hi | 0)) || null; };
+const hopBac = (x, lv) => !!x && (lv | 0) >= (x.lo | 0) && (lv | 0) <= ((x.hi | 0) || 999);
 const capMinAll = () => Math.min(...bacDs().map((b) => b.lo | 0));
 const HS = [0.01, 2]; // khoảng hệ số sát thương PK (hs) quản trị đặt được (anh 06/11 "hệ số sát thương thêm mức 0.01" — trước 0,05)
 const GUI_MS = 100, NHAC_MS = 1000, SONG_MS = 10000; // gửi trạng thái lúc đổi (cách ≥ 100 ms), không thì mỗi giây; quá 10 giây không tin tk* = rời phòng
@@ -776,7 +777,7 @@ function batDau(t) {
   const B = D.bac;
   const avgLv = Math.round(dkList.reduce((s, x) => s + (x.lv | 0), 0) / Math.max(1, dkList.length));
   D.batDau = true;
-  D.cap = B ? Math.max(B.capMin | 0, Math.min(B.capMax | 0, B.id === 3 ? (capCao() || B.capBot) : B.capBot)) : (capCao() || +CF.cap || 100);
+  D.cap = B ? Math.max(B.capMin | 0, Math.min(B.capMax | 0, capCao() || B.capBot)) : (capCao() || +CF.cap || 100);
   D.ten = docTen(); D.thatTen = tenThat(); D.baoLuc = t; D.bdLuc = t; D.tgLuc = t;
   for (const phe of [0, 1]) for (let i = 0; i < D.soBot; i++) themBot(phe);
   D.sv++;
@@ -1137,14 +1138,19 @@ const xemThienTu = (R) => (R && R.x2 ? "<enter>Chiến dịch lần này là <co
 // chiPhe: Mộ binh quan của 1 phe ở Điểm báo danh (song_signup / jin_signup — anh 09/11 "có tống và kim như client"): chỉ nhận phe đó
 function moBinh(h, R, pha, dk, t, chiPhe, chonBacId) {
   const toi = tranToi(t), L = [["Tìm hiểu quy tắc Tống Kim", "luat"], ["Để ta suy nghĩ lại!", null]];
-  const bacHop = bacDs().filter((x) => (h.lvl | 0) >= (x.lo | 0)), minCap = capMinAll();
+  if (R && R.bac && R.dk.size === 0 && !R.batDau) R.bac = null;
+  const bacHop = bacDs().filter((x) => hopBac(x, h.lvl)), minCap = capMinAll();
   const ke = toi ? `<enter>Trận kế tiếp: ${Y(toi)} — báo danh ${CF.baoDanh} phút (Sơ cấp 40–79 · Trung cấp 80–119 · Cao cấp 120+).` : "";
   if (!R || pha === "xong") return say(`${pha === "xong" ? "Xin lỗi! Đại chiến đã kết thúc! Lần sau quay lại nhé!" : "Đại quân của ta vẫn chưa xuất phát! Hãy tạm thời nghỉ ngơi đợi tin nhé!"}${ke}`, L);
   const c = soPhe(), qs = `Hiện thời quân số 2 bên là: ${c[0]} --- ${c[1]}`;
   if (dk) return say(`${LOI_PHE[dk.phe]}<enter>${qs}${xemThienTu(R)}`, [["Hãy cho ta tham gia", "vao"], ["Để ta suy nghĩ lại!", null]]);
   if (!bacHop.length || (h.lvl | 0) < minCap) return say(`Chiến trường chỉ dành cho người từ cấp ${minCap} trở lên (Sơ cấp 40–79 · Trung cấp 80–119 · Cao cấp 120+), ngươi chưa đủ điều kiện. Cố gắng tập luyện thêm đi!`, [["Được!", null], ["Ta muốn tìm hiểu thông tin chiến dịch.", "luat"]]);
-  const B = R.bac ? R.bac : ((chonBacId ? bacById(chonBacId) : null) || bacCuaCap(h.lvl) || bacHop[bacHop.length - 1]);
-  if (!B || (h.lvl | 0) < (B.lo | 0)) return say(`Trận Tống Kim hiện tại đang mở bậc ${Y(B ? B.ten : "?")} (cần tối thiểu cấp ${B ? B.lo : minCap}), ngươi chưa đủ cấp tham gia.${ke}`, L);
+  const chonBac = chonBacId ? bacById(chonBacId) : null;
+  const B = R.bac ? R.bac : ((chonBac && hopBac(chonBac, h.lvl) ? chonBac : null) || bacCuaCap(h.lvl) || bacHop[bacHop.length - 1]);
+  if (!B || !hopBac(B, h.lvl)) {
+    const reqTxt = B ? ((B.hi | 0) && (B.hi | 0) < 900 ? `cần cấp ${B.lo}–${B.hi}` : `tối thiểu cấp ${B.lo}`) : `cần tối thiểu cấp ${minCap}`;
+    return say(`Trận Tống Kim hiện tại đang mở bậc ${Y(B ? B.ten : "?")} (${reqTxt}), ngươi không đúng khung cấp tham gia.${ke}`, L);
+  }
   if (pha === "danh" && t >= R.kc + R.vm) return say(`Trống trận đã rền vang! Trận đã đánh quá ${vnPhut(R.vm)} phút, Mộ binh quan không nhận thêm người — lần sau quay lại nhé!${ke}`, L);
   const luc = pha === "bd" ? `còn ${Math.max(1, Math.ceil((R.kc - t) / 60000))} phút nữa khai chiến` : vaoHet(R) ? "đang khai chiến — vẫn nhận thêm người tới khi hết trận" : `đang khai chiến — nhận thêm người tới phút ${vnPhut(R.vm)}`;
   const phi = B.phi ?? CF.phi;
@@ -1198,7 +1204,7 @@ function lam(h, b, tk) {
       if (!R || pha === "xong") return moBinh(h, R, pha, dk, t, b.phe);
       if (R.bac) return moBinh(h, R, pha, dk, t, b.phe, R.bac.id);
       const chiPheTxt = b.x === "0" || b.x === "1" ? `:${b.x}` : "";
-      const ds = bacDs().filter((x) => (h.lvl | 0) >= (x.lo | 0));
+      const ds = bacDs().filter((x) => hopBac(x, h.lvl));
       if (!ds.length) return moBinh(h, R, pha, dk, t, b.phe);
       const moTaDs = ds.map((x) => `· ${Y(x.ten)}: bot cấp ${x.capMin}–${x.capMax}, Soái ${vn(x.mauSoai)} HP, phí ${N.tien(x.phi ?? CF.phi)}, thắng ${(x.thuong && x.thuong.thang) || CF.thuong.thang}đ`).join("<enter>");
       return say(`Chọn bậc chiến trường muốn mở cho trận này (chỉ giữ 1 phòng để nhẹ máy chủ):<enter>${moTaDs}`,
@@ -1219,11 +1225,12 @@ function lam(h, b, tk) {
       if (xa && !(dk && z === R.bai && !trong(t).has(tk))) return talk("Mộ binh quan: Muốn tham gia chiến trường Tống Kim hãy nhờ Xa phu đưa đến Điểm báo danh Tống Kim.");
       if (!R || pha === "xong") return moBinh(h, R, pha, dk, t);
       if (dk) return vaoTran(R, dk, h, tk, false); // đã báo danh trận này: vào lại phe cũ, không thu phí (anh chốt)
+      if (R.bac && R.dk.size === 0 && !R.batDau) R.bac = null;
       const [pheRaw, bacRaw] = String(b.x ?? "").split(":");
       const x = pheRaw === "1" ? 1 : pheRaw === "0" ? 0 : -1;
       const reqBac = bacRaw ? bacById(bacRaw | 0) : null;
-      const B = R.bac || (reqBac && (h.lvl | 0) >= (reqBac.lo | 0) ? reqBac : null) || bacCuaCap(h.lvl);
-      if (viec === "vao" || x < 0 || !B || (h.lvl | 0) < (B.lo | 0) || (pha === "danh" && t >= R.kc + R.vm)) return moBinh(h, R, pha, dk, t, null, reqBac ? reqBac.id : 0);
+      const B = R.bac || (reqBac && hopBac(reqBac, h.lvl) ? reqBac : null) || bacCuaCap(h.lvl);
+      if (viec === "vao" || x < 0 || !B || !hopBac(B, h.lvl) || (pha === "danh" && t >= R.kc + R.vm)) return moBinh(h, R, pha, dk, t, null, reqBac ? reqBac.id : 0);
       const khac = [...R.dk.values()].find((v) => v.tk === tk);
       if (khac) return talk(`Mộ binh quan: Nhân vật ${khac.ten} của tài khoản này đã báo danh trận này — mỗi tài khoản 1 nhân vật mỗi trận.`);
       const hom = GV.vn(t).ngay;

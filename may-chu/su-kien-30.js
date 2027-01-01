@@ -61,19 +61,19 @@ const MOC12 = [
   {
     idx: 0, diem: 500, k: "ace:ms:4551", n: 5,
     items: [["ace:ms:4551", 5], ["ace:qk:2045", 5]],
-    kn: 10000000, knPct: 0.10, cn: 600, hmd: 50, pd: 150, vd: 0, dv: 150, bac: 1000000, xu: 15,
+    kn: 10000000, knPct: 0.06, cn: 600, hmd: 50, pd: 150, vd: 0, dv: 150, bac: 1000000, xu: 15,
     label: "5× Tinh Hỏa Than + 5× Kim Loại Hiếm",
   },
   {
     idx: 1, diem: 1000, k: "ace:ms:3507", n: 3,
     items: [["ace:ms:3507", 3], ["ace:ms:4549", 5], ["p5:dh:5562", 1]],
-    kn: 20000000, knPct: 0.20, cn: 1200, hmd: 100, pd: 0, vd: 200, dv: 300, bac: 2500000, xu: 30,
+    kn: 20000000, knPct: 0.12, cn: 1200, hmd: 100, pd: 0, vd: 200, dv: 300, bac: 2500000, xu: 30,
     label: "3× Huyền Hỏa Than + 5× Bách Luyện + 1× Danh Hiệp GL",
   },
   {
     idx: 2, diem: 2000, k: "ace:ms:4832", n: 20,
     items: [["ace:ms:4832", 20], ["p5:dh:5600", 2], ["p5:pp:5017", 1], ["p5:km:4964", 1], ["ace:ms:4959", 1]],
-    kn: 50000000, knPct: 0.35, cn: 2500, hmd: 200, pd: 0, vd: 400, dv: 600, bac: 5000000, xu: 60,
+    kn: 50000000, knPct: 0.20, cn: 2500, hmd: 200, pd: 0, vd: 400, dv: 600, bac: 5000000, xu: 60,
     label: "20× Đại Tinh Ngọc + 2× Phù Văn + Hóa Linh + ĐHNĐ + TĐT",
   },
 ];
@@ -95,8 +95,8 @@ let STATE = {
   activeId: 0,
   dropRate: 4,          // Meta cân bằng: 4% rơi từ quái thường (~40–70 túi/giờ train)
   expRate: 0.3,         // Hệ số quy đổi EXP sự kiện (0.05..2.0, mặc định 0.3)
-  maxExpPctItem: 0.2,   // Trần EXP mỗi lần ăn vật phẩm event: tối đa 20% lượng EXP cần lên cấp hiện tại
-  maxExpPctRecipe: 0.6, // Trần EXP mỗi lần nộp công thức / mốc sự kiện: tối đa 60% EXP cần lên cấp
+  maxExpPctItem: 0.12,  // Trần EXP mỗi lần ăn vật phẩm event: tối đa 12% lượng EXP cần lên cấp hiện tại
+  maxExpPctRecipe: 0.35,// Trần EXP mỗi lần nộp công thức / mốc sự kiện: tối đa 35% EXP cần lên cấp
   maxExpUseDay: 25,     // Giới hạn ăn vật phẩm EXP sự kiện mỗi ngày (nhân với limitMult)
   limitMult: 1,
   paused: 0,
@@ -110,8 +110,8 @@ try {
       STATE.activeId = Math.max(0, Math.min(MAX_ID, s.activeId | 0));
       STATE.dropRate = Math.max(1, Math.min(100, Number(s.dropRate) || 4));
       if (s.expRate != null) STATE.expRate = Math.max(0.05, Math.min(2, Number(s.expRate) || 0.3));
-      if (s.maxExpPctItem != null) STATE.maxExpPctItem = Math.max(0.05, Math.min(1, Number(s.maxExpPctItem) || 0.2));
-      if (s.maxExpPctRecipe != null) STATE.maxExpPctRecipe = Math.max(0.1, Math.min(1, Number(s.maxExpPctRecipe) || 0.6));
+      if (s.maxExpPctItem != null) STATE.maxExpPctItem = Math.max(0.05, Math.min(1, Number(s.maxExpPctItem) || 0.12));
+      if (s.maxExpPctRecipe != null) STATE.maxExpPctRecipe = Math.max(0.1, Math.min(1, Number(s.maxExpPctRecipe) || 0.35));
       if (s.maxExpUseDay != null) STATE.maxExpUseDay = Math.max(5, Math.min(500, (s.maxExpUseDay | 0) || 25));
       STATE.limitMult = Math.max(1, Math.min(10, (s.limitMult | 0) || 1));
       STATE.paused = s.paused ? 1 : 0;
@@ -671,16 +671,23 @@ function dungVatSuKien(DO, h, def, key) {
       expGain = dung.expRand[Math.floor(Math.random() * dung.expRand.length)];
     }
     if (dung.expPctNext && N.need) {
-      expGain = Math.max(10000, Math.round(N.need(h.lvl || 1) * Math.min(dung.expPctNext, STATE.maxExpPctItem || 0.2)));
+      expGain = Math.max(10000, Math.round(N.need(h.lvl || 1) * Math.min(dung.expPctNext, STATE.maxExpPctItem || 0.12)));
     }
     if (dung.genderExp && dung.genderExp.length === 2) {
       const isFemale = h.sex === "f" || (h.sex | 0) === 1;
       expGain = isFemale ? dung.genderExp[1] : dung.genderExp[0];
     }
     expGain = Math.max(expGain, tinhExpSuKien(N, h, expGain, false, tier));
+    const today = N.ngayVN ? N.ngayVN(Date.now()) : new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    if (st.expDay !== today) { st.expDay = today; st.expDayUsed = 0; }
+    const maxDay = Math.max(5, (STATE.maxExpUseDay | 0) || 25) * mult;
+    if (expGain > 0 && (st.expDayUsed | 0) >= maxDay) {
+      return { ok: 0, msg: `Hôm nay đã dùng đủ ${st.expDayUsed | 0}/${maxDay} vật phẩm EXP sự kiện — quay lại vào ngày mai!` };
+    }
     if (expGain > 0) {
+      st.expDayUsed = (st.expDayUsed | 0) + 1;
       congExp(N, h, expGain);
-      parts.push(`+${expGain.toLocaleString()} EXP`);
+      parts.push(`+${expGain.toLocaleString()} EXP (${st.expDayUsed}/${maxDay} lượt/ngày)`);
     }
     // Quà kèm chuẩn meta 4 tầng cho mọi vật phẩm sự kiện (không giới hạn lượt/ngày)
     phatQuaMeta(DO, h, tier, parts, null, { free: false });
@@ -982,6 +989,11 @@ function bang12(DO, h, reqMonth, reqEvId) {
     expRate: STATE.expRate,
     paused: STATE.paused ? 1 : 0,
     limitMult: STATE.limitMult,
+    expDayUsed: (() => {
+      const today = N.ngayVN ? N.ngayVN(Date.now()) : new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+      return st.expDay === today ? (st.expDayUsed | 0) : 0;
+    })(),
+    expDayMax: Math.max(5, (STATE.maxExpUseDay | 0) || 25) * (STATE.limitMult || 1),
     schedule: slot,
     months,
     monthSlots,

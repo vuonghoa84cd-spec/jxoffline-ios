@@ -950,8 +950,8 @@ export class TroThu {
             el.onclick = () => { this.api.setPhoneDpr(v); P.audio.ui("click"); this.render(); };
             return this._row(el, chu);
           };
-          out.push(this._h("Độ nét màn hình (DPR)", "3x dùng toàn bộ điểm ảnh Retina của iPhone (14 Pro…) cho chữ, viền nhân vật và zoom xa nét căng. Nếu Tống Kim đông bot ấm máy thì hạ về 2x. Nhớ ở máy này"));
-          out.push(mkP(3, "3x (Native Retina — siêu nét)"), mkP(2, "2x (Mát máy / tiết kiệm pin)"));
+          out.push(this._h("Độ nét màn hình (DPR)", "2x (mặc định) nét đẹp, giảm >55% tải GPU và mát máy hơn rõ rệt trên iPhone. 3x dùng toàn bộ điểm ảnh Retina nếu muốn tối đa độ nét (dễ ấm máy khi đông bot). Nhớ ở máy này"));
+          out.push(mkP(2, "2x (Mặc định — mượt 60 FPS, mát máy)"), mkP(3, "3x (Native Retina — siêu nét)"));
           const ri = this.api.resInfo && this.api.resInfo();
           if (ri) out.push(this._row(this._in(), this._x(`Đang vẽ: ${ri.w}×${ri.h} px (DPR ${ri.dpr}x / máy ${ri.rawDpr}x)`)));
         }

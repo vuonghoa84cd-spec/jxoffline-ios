@@ -5,10 +5,11 @@
 
 const GAP = 0.06;
 const MAX_VOICES = 12;
+const MAX_SFX_BUF = 64;
 
 export class GameAudio {
   static async load(base = "assets/web/sound/") {
-    const r = await fetch(base + "sound.json");
+    const r = await fetch(base + "sound.json?v=5002");
     if (!r.ok) throw new Error("Không đọc được sound.json");
     return new GameAudio(base, await r.json());
   }
@@ -17,6 +18,10 @@ export class GameAudio {
     this.base = base;
     this.meta = meta;
     this.ctx = null;
+    this.musicGain = null;
+    this.musicSrc = null;
+    this._musicBuf = null;
+    this._musicLoadId = 0;
     this.buf = new Map();    // file -> Promise<AudioBuffer|null>
     this.last = new Map();   // file -> thời điểm phát gần nhất
     this.voices = 0;
@@ -24,6 +29,7 @@ export class GameAudio {
     this.music.loop = true;
     this.musicFile = null;
     this.vol = { music: 0.45, sfx: 0.7 };
+    this._musicVol = 1;
     this.muted = false;
   }
 
@@ -34,17 +40,82 @@ export class GameAudio {
       this.ctx = new AC();
       this.out = this.ctx.createGain();
       this.out.connect(this.ctx.destination);
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.connect(this.ctx.destination);
       this._applyVol();
     }
     if (this.ctx.state === "suspended") this.ctx.resume();
-    if (this.musicFile && this.music.paused && !this.muted) this.music.play().catch(() => {});
+    if (this.musicFile && !this.muted) {
+      if (this.ctx && this.musicGain && !this.musicSrc) this._startMusicWA(this.musicFile);
+      else if (!this.musicSrc && this.music.paused) this.music.play().catch(() => {});
+    }
   }
 
-  setMuted(m) { this.muted = m; this._applyVol(); if (m) this.music.pause(); else if (this.musicFile) this.music.play().catch(() => {}); }
-  // âm lượng nhạc nền / tiếng (0..1) — thanh trượt của cửa sổ Tùy chọn
+  _stopMusicWA() {
+    if (this.musicSrc) {
+      try { this.musicSrc.stop(); this.musicSrc.disconnect(); } catch {}
+      this.musicSrc = null;
+    }
+  }
+
+  _startMusicWA(file) {
+    if (!this.ctx || !this.musicGain || !file || this.muted) return;
+    const id = ++this._musicLoadId;
+    this.music.pause();
+    fetch(this.base + file)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((ab) => (ab && this.ctx ? this.ctx.decodeAudioData(ab) : null))
+      .then((buf) => {
+        if (id !== this._musicLoadId || this.musicFile !== file) return;
+        if (!buf) {
+          if (!this.muted) this.music.play().catch(() => {});
+          return;
+        }
+        this._stopMusicWA();
+        this._musicBuf = buf;
+        const s = this.ctx.createBufferSource();
+        s.buffer = buf;
+        s.loop = true;
+        s.connect(this.musicGain);
+        this.musicSrc = s;
+        this._applyVol();
+        if (!this.muted) s.start(0);
+      })
+      .catch(() => {
+        if (id === this._musicLoadId && !this.muted) this.music.play().catch(() => {});
+      });
+  }
+
+  setMuted(m) {
+    this.muted = m;
+    this._applyVol();
+    if (m) {
+      this.music.pause();
+      this._stopMusicWA();
+    } else if (this.musicFile) {
+      if (this.ctx && this.musicGain) {
+        if (this._musicBuf && this.musicFile === this._musicBufFile) {
+          this._stopMusicWA();
+          const s = this.ctx.createBufferSource();
+          s.buffer = this._musicBuf; s.loop = true;
+          s.connect(this.musicGain);
+          this.musicSrc = s;
+          s.start(0);
+        } else {
+          this._musicBufFile = this.musicFile;
+          this._startMusicWA(this.musicFile);
+        }
+      } else {
+        this.music.play().catch(() => {});
+      }
+    }
+  }
+  // âm lượng nhạc nền / tiếng (0..1) — thanh trượt của cửa sổ Tùy chọn (chạy thật trên iPhone/iPad nhờ Web Audio GainNode)
   setVolume(kind, v) { this.vol[kind] = Math.max(0, Math.min(1, v)); this._applyVol(); }
   _applyVol() {
-    this.music.volume = this.muted ? 0 : this.vol.music * (this._musicVol || 1);
+    const mv = this.muted ? 0 : this.vol.music * (this._musicVol || 1);
+    try { this.music.volume = mv; } catch {}
+    if (this.musicGain) this.musicGain.gain.value = mv;
     if (this.out) this.out.gain.value = this.muted ? 0 : this.vol.sfx;
   }
 
@@ -53,20 +124,41 @@ export class GameAudio {
     const m = this.meta.music[mapKey];
     if (!m || m.file === this.musicFile) return;
     this.musicFile = m.file;
+    this._musicBufFile = m.file;
     this._musicVol = (m.vol || 100) / 100;
     this.music.src = this.base + m.file;
+    this._musicBuf = null;
+    this._stopMusicWA();
     this._applyVol();
-    if (!this.muted) this.music.play().catch(() => {}); // chưa bấm lần nào thì trình duyệt chặn -> unlock() phát lại
+    if (!this.muted) {
+      if (this.ctx && this.musicGain) this._startMusicWA(m.file);
+      else this.music.play().catch(() => {});
+    }
   }
 
-  stopMusic() { this.music.pause(); this.musicFile = null; }
+  stopMusic() {
+    this._musicLoadId++;
+    this._stopMusicWA();
+    this._musicBuf = null;
+    this._musicBufFile = null;
+    this.music.pause();
+    this.musicFile = null;
+  }
 
   _get(file) {
     let p = this.buf.get(file);
-    if (!p) {
-      p = fetch(this.base + file).then((r) => (r.ok ? r.arrayBuffer() : null))
-        .then((ab) => (ab && this.ctx ? this.ctx.decodeAudioData(ab) : null)).catch(() => null);
+    if (p) {
+      // LRU chạm lại
+      this.buf.delete(file);
       this.buf.set(file, p);
+      return p;
+    }
+    p = fetch(this.base + file).then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((ab) => (ab && this.ctx ? this.ctx.decodeAudioData(ab) : null)).catch(() => null);
+    this.buf.set(file, p);
+    while (this.buf.size > MAX_SFX_BUF) {
+      const oldK = this.buf.keys().next().value;
+      this.buf.delete(oldK);
     }
     return p;
   }
@@ -80,9 +172,16 @@ export class GameAudio {
     this.last.set(file, now);
     this._get(file).then((b) => {
       if (!b) { this.buf.delete(file); return; }
-      const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
-      s.buffer = b; g.gain.value = vol;
-      s.connect(g).connect(this.out);
+      if (!this.ctx || this.muted || this.voices >= MAX_VOICES) return;
+      const s = this.ctx.createBufferSource();
+      s.buffer = b;
+      if (vol === 1) {
+        s.connect(this.out);
+      } else {
+        const g = this.ctx.createGain();
+        g.gain.value = vol;
+        s.connect(g).connect(this.out);
+      }
       this.voices++;
       s.onended = () => { this.voices--; };
       s.start();

@@ -254,7 +254,10 @@ export class GL2SpriteBatcher {
     this.gl = gl;
 
     this._colorAdj = [1.05, 1.06, 1.24];
+    this._cmArr = new Float32Array(9);
     this._sharp = 0.22;
+    this._sharpEnabled = true;
+    this._mauDirty = true;
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.lost = true; this.ok = false; });
     canvas.addEventListener("webglcontextrestored", () => {
       this.lost = false;
@@ -345,6 +348,7 @@ export class GL2SpriteBatcher {
 
   setColorAdj(bright = 1.05, contrast = 1.06, sat = 1.24) {
     this._colorAdj = [bright, contrast, sat];
+    this._mauDirty = true;
     if (this.ok && !this.lost && this._uColorAdj) {
       this.gl.useProgram(this._prog);
       this._napMau();
@@ -356,17 +360,27 @@ export class GL2SpriteBatcher {
     this._sharp = v;
     if (this.ok && !this.lost && this._uSharp) {
       this.gl.useProgram(this._prog);
-      this.gl.uniform1f(this._uSharp, v);
+      this.gl.uniform1f(this._uSharp, this._sharpEnabled ? v : 0);
     }
+  }
+
+  setSharpEnabled(on) {
+    const b = !!on;
+    if (this._sharpEnabled === b) return;
+    this._sharpEnabled = b;
+    if (!this.ok || this.lost || !this._uSharp || !(this._sharp > 0.001)) return;
+    this.flush();
+    this.gl.uniform1f(this._uSharp, b ? this._sharp : 0);
   }
 
   // rgb' = mix(lum, (rgb*b - 0.5)*c + 0.5, s)  ==  M*rgb + o  (affine, tổng hệ số lum = 1)
   _napMau() {
-    const [b, c, s] = this._colorAdj || [1.05, 1.06, 1.24], k = b * c, w = [0.299, 0.587, 0.114], m = new Float32Array(9);
+    const [b, c, s] = this._colorAdj || [1.05, 1.06, 1.24], k = b * c, w = [0.299, 0.587, 0.114], m = this._cmArr;
     for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) m[j * 3 + i] = k * ((i === j ? s : 0) + (1 - s) * w[j]);
     this.gl.uniformMatrix3fv(this._uCM, false, m);
     this.gl.uniform1f(this._uCO, 0.5 * (1 - c));
-    if (this._uSharp) this.gl.uniform1f(this._uSharp, this._sharp || 0);
+    if (this._uSharp) this.gl.uniform1f(this._uSharp, this._sharpEnabled ? (this._sharp || 0) : 0);
+    this._mauDirty = false;
   }
 
   beginFrame(logicalW, logicalH) {
@@ -381,7 +395,11 @@ export class GL2SpriteBatcher {
     gl.useProgram(this._prog);
     gl.bindVertexArray(this._vao);
     gl.uniform2f(this._uRes, logicalW, logicalH);
-    if (this._uCM) this._napMau();
+    if (this._mauDirty && this._uCM) this._napMau();
+    else if (!this._sharpEnabled && this._uSharp && this._sharp > 0.001) {
+      this._sharpEnabled = true;
+      gl.uniform1f(this._uSharp, this._sharp);
+    }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0.043, 0.051, 0.055, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -651,20 +669,16 @@ export class GL2SpriteBatcher {
     const overrides = {
       save() {
         stack.push([tx, ty, sx, sy, alpha, comp]);
-        if (fallback2d) fallback2d.save();
       },
       restore() {
         const s = stack.pop();
         if (s) [tx, ty, sx, sy, alpha, comp] = s;
-        if (fallback2d) fallback2d.restore();
       },
       translate(dx, dy) {
         tx += dx * sx; ty += dy * sy;
-        if (fallback2d) fallback2d.translate(dx, dy);
       },
       scale(fx, fy) {
         sx *= fx; sy *= fy;
-        if (fallback2d) fallback2d.scale(fx, fy);
       },
       drawShadowQuad(img, rx, ry, rw, rh, ox, oy, dx, dy, dw, dh, kx, ky, a) {
         self.drawSkewed(img, rx, ry, rw, rh, tx + ox * sx, ty + oy * sy, dx * sx, dy * sy, dw * sx, dh * sy, kx, ky, a * alpha);
@@ -685,6 +699,8 @@ export class GL2SpriteBatcher {
         const ok = self.draw(img, rx, ry, rw, rh, tx + dx * sx, ty + dy * sy, dw * sx, dh * sy, alpha, comp === "lighter");
         if (!ok && fallback2d) {
           fallback2d.save();
+          fallback2d.translate(tx, ty);
+          if (sx !== 1 || sy !== 1) fallback2d.scale(sx, sy);
           fallback2d.globalAlpha = alpha;
           fallback2d.globalCompositeOperation = comp;
           fallback2d.drawImage(img, rx, ry, rw, rh, dx, dy, dw, dh);
@@ -699,11 +715,20 @@ export class GL2SpriteBatcher {
         if (prop === "globalCompositeOperation") return comp;
         if (prop in overrides) return overrides[prop];
         const v = target[prop];
-        return typeof v === "function" ? v.bind(target) : v;
+        if (typeof v !== "function") return v;
+        return (...args) => {
+          if (!fallback2d) return v.apply(target, args);
+          fallback2d.save();
+          fallback2d.translate(tx, ty);
+          if (sx !== 1 || sy !== 1) fallback2d.scale(sx, sy);
+          fallback2d.globalAlpha = alpha;
+          fallback2d.globalCompositeOperation = comp;
+          try { return v.apply(target, args); } finally { fallback2d.restore(); }
+        };
       },
       set(target, prop, value) {
-        if (prop === "globalAlpha") { alpha = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1; if (fallback2d) fallback2d.globalAlpha = alpha; return true; }
-        if (prop === "globalCompositeOperation") { comp = value || "source-over"; if (fallback2d) fallback2d.globalCompositeOperation = comp; return true; }
+        if (prop === "globalAlpha") { alpha = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1; return true; }
+        if (prop === "globalCompositeOperation") { comp = value || "source-over"; return true; }
         target[prop] = value;
         return true;
       },

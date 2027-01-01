@@ -3073,15 +3073,15 @@
       "201": {
         "_ten": "Băng Hà động 180-190",
         "mau": 11.5,
-        "satThuong": 1,
-        "kinhNghiem": 4.74,
+        "satThuong": 16,
+        "kinhNghiem": 8,
         "tien": 1
       },
       "205": {
         "_ten": "Dương Trung động 190-200",
         "mau": 13.5,
-        "satThuong": 1,
-        "kinhNghiem": 4.6,
+        "satThuong": 19.5,
+        "kinhNghiem": 9.2,
         "tien": 1
       },
       "224": {
@@ -3136,22 +3136,22 @@
       "322": {
         "_ten": "Trường Bạch sơn Bắc 150-160",
         "mau": 4.8,
-        "satThuong": 1,
+        "satThuong": 3,
         "kinhNghiem": 7.94,
         "tien": 1.56
       },
       "336": {
         "_ten": "Phong Lăng độ 160-170",
         "mau": 6.5,
-        "satThuong": 0.5,
+        "satThuong": 4.2,
         "kinhNghiem": 12.62,
         "tien": 1.32
       },
       "340": {
         "_ten": "Mạc Cao Quật 170-180",
         "mau": 7,
-        "satThuong": 1,
-        "kinhNghiem": 10.74,
+        "satThuong": 5.2,
+        "kinhNghiem": 13.8,
         "tien": 1
       },
       "341": {
@@ -3169,6 +3169,30 @@
         "kinhNghiem": 2.3,
         "tien": 2.36,
         "chiSo": 24
+      },
+      "1040": {
+        "kinhNghiem": 2.8,
+        "satThuong": 4
+      },
+      "1041": {
+        "kinhNghiem": 2.8,
+        "satThuong": 4
+      },
+      "1042": {
+        "kinhNghiem": 2.8,
+        "satThuong": 4
+      },
+      "1043": {
+        "kinhNghiem": 3.2,
+        "satThuong": 5.5
+      },
+      "1044": {
+        "kinhNghiem": 3.2,
+        "satThuong": 5.5
+      },
+      "1045": {
+        "kinhNghiem": 3.2,
+        "satThuong": 5.5
       }
     }
   },
@@ -3247,7 +3271,7 @@
     "han": 1800,
     "chuanBi": 15,
     "nghi": 5,
-    "moMoiLuc": false,
+    "moMoiLuc": true,
     "lich": {
       "thu": [
         3,

@@ -26,8 +26,7 @@
 //      Dung Kim (bỏ qua kháng vật lý 20 %), Phá Mộc (độc 30 %), Hủ Thủy (băng 30 %), Khư Hỏa (hỏa 30 %), Liệt Thổ (lôi 30 %).
 //   - Thưởng: +100 tiềm năng, +20 điểm kỹ năng, +1 giới hạn cấp kỹ năng; Càn Khôn Vô Lượng 7 chuyển (chí mạng 5 %, thay 4 %); kỹ năng "… Chi Hộ"
 //     theo hệ lúc trùng sinh: sinh lực tối đa +L %, tăng hiệu quả kỹ năng, chí mạng theo cấp L (TB_SKILL_LEVEL_UP: cấp 150 -> 2 … 190 -> 10,
-//     200 -> 20). Phần "… Chi Nộ" (nguyền kẻ đánh mình: giảm hồi máu / tăng thời gian trúng độc…) và bùa tự phát "giảm sát thương từ hệ khắc"
-//     của "… Chi Hộ" là hiệu ứng phản đòn khi bị đánh — game Node chưa có cơ chế autoreplyskill nên CHƯA làm (ghi ở báo cáo).
+//     200 -> 20). Phần "… Chi Nộ" (nguyền kẻ đánh mình giảm kháng theo hệ) và bùa tự phát "… Chi Hộ" (giảm sát thương nhận vào) đã bật qua autoreplyskill ở src/game/vocong.js + world.js.
 // Thao tác: /api/viem-de { hd: "ts", viec } (viem-de.js MAY.dangKy) — mở từ Tuyệt Đỉnh Vũ Đế (Hội Quán) dòng "Trùng Sinh 6 – 7".
 "use strict";
 const DO = require("./do.js");
@@ -154,7 +153,7 @@ P5.nguonCs("trungSinh", (h) => {
 function mo(h) {
   const ts = tsCua(h), T = tt(h), cf = C();
   if (ts < 5) return say(`Trùng Sinh 6 – 7 dành cho người đã ${R("Trùng Sinh 5")}. Ngươi mới trùng sinh ${Y(ts)} lần — hãy tu luyện Bắc Đẩu Trường Sinh Thuật ở chỗ ta trước.`, [dong]);
-  if (ts >= 7) return say(`Ngươi đã hoàn thành ${Y("Trùng Sinh 7")}. ${T.chon7 != null ? `Thuộc tính đã chọn: ${Y(BO_QUA[T.chon7].ten)} (${BO_QUA[T.chon7].chu}).` : ""} Kỹ năng ${Y((HE[T.he7 | 0] || "") + " Chi Hộ")} cấp ${Y(capKn7(h.lvl | 0))} (tăng theo cấp nhân vật).`, [["Mua vật phẩm trùng sinh", "mua"], dong]);
+  if (ts >= 7) return say(`Ngươi đã hoàn thành ${Y("Trùng Sinh 7")}. ${T.chon7 != null ? `Thuộc tính đã chọn: ${Y(BO_QUA[T.chon7].ten)} (${BO_QUA[T.chon7].chu}).` : ""} Kỹ năng ${Y((HE[T.he7 | 0] || "") + " Chi Hộ / Chi Nộ")} cấp ${Y(capKn7(h.lvl | 0))} (tự kích hoạt phản kích khi bị đánh, tăng theo cấp nhân vật).`, [["Mua vật phẩm trùng sinh", "mua"], dong]);
   if (ts === 5) {
     const xong = cf.nv6.filter((x) => (T.nv6[x.ma] | 0) === -1).length;
     return say(`Muốn tiến hành lần trùng sinh thứ 6, phải đạt các điều kiện dưới đây trước:<enter>${Y(`(1) Đạt đến trùng sinh 5 cấp ${cf.ts6.cap}.`)}<enter>${Y(`(2) Hoàn thành 6 nhiệm vụ trùng sinh 6 (đã xong ${xong}/6).`)}<enter>${Y("(3) 1 Ngọc Chuyển Sinh.")}<enter>Nhận nhiệm vụ từ cấp ${cf.ts6.capNhan}.`,

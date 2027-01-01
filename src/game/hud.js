@@ -641,7 +641,7 @@ export class Hud {
   setNhiemVu(nhom) {
     if (!this.nvBang) return;
     const sig = JSON.stringify(nhom);
-    if (sig === this._nvSig) return this._nvCao();
+    if (sig === this._nvSig) return;
     this._nvSig = sig;
     if (!this._nvAnSet) this._nvAnSet = new Set();
     let totalQ = 0;

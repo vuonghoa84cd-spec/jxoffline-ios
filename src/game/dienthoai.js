@@ -309,6 +309,7 @@ export class DienThoai {
     document.addEventListener("fullscreenchange", () => this._zoomToan());
     if (window.visualViewport) visualViewport.addEventListener("resize", () => this._zoomToan());
     addEventListener("resize", () => {
+      this._satVal = null; this._mmW = 0; this._mmH = 0; this._bdSig = "";
       for (const w of Object.values(this.api.P.win.wins)) { w._dtW = 0; w._dtH = 0; }
     });
     this.api.P.win.onShow = () => { if (this.on) this._syncNow(); };
@@ -670,7 +671,10 @@ export class DienThoai {
   // ---------- mỗi khung ----------
   // chỗ nhân vật (điểm màn hình từ đỉnh): như nhau ở mọi bảng — bảng đè lên cảnh, hình game không đổi (anh 29/10 "bấm Giang hồ thì hình game
   // không đổi", 30/10 "tất cả các tab cũng vậy"): nhân vật đứng ngay trên bảng Giang hồ, đầu + tên không bị che, ~giữa màn hình
-  _sat() { return Math.max(0, parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0); }
+  _sat() {
+    if (this._satVal == null) this._satVal = Math.max(0, parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0);
+    return this._satVal;
+  }
   _dayLuoi(H) { return Math.max(TREN + this._sat() + 120, H - TAB - this.luoiCao); }
   _neoMuc(H) {
     const d = this._dayLuoi(H);
@@ -796,6 +800,7 @@ export class DienThoai {
   _apDung(on, ngang) {
     const doi = this.on && on;
     this.on = on; this.ngang = !!ngang; this.neo = null;
+    this._satVal = null; this._mmW = 0; this._mmH = 0; this._bdSig = "";
     document.body.classList.toggle("dt", on);
     document.body.classList.toggle("dt-ngang", this.ngang);
     this._datCo(on && !this.mt ? this.co : 1);
@@ -948,7 +953,12 @@ export class DienThoai {
     const P = this.api.P, PT = P.win.portrait, L = (PT && PT.list) || [], im = L[(h.portrait || (h.sex === "f" ? 5 : 1)) - 1];
     const src = im ? P.win.base + im.file : "";
     if (this.sig.chan !== src) { this.sig.chan = src; this.el.querySelector(".dt-chan").style.backgroundImage = src ? `url(${src})` : ""; }
-    let s = {}; try { s = JSON.parse(this.H.lastKey || "{}"); } catch {}
+    const lk = this.H.lastKey || "{}";
+    if (lk !== this._lastTrenKey) {
+      this._lastTrenKey = lk;
+      try { this._lastTrenObj = JSON.parse(lk); } catch { this._lastTrenObj = {}; }
+    }
+    const s = this._lastTrenObj || {};
     this._chu(".dt-cap", String(s.lvl ?? h.lvl));
     this._chu(".dt-tnv", h.name || "");
     const f = this.api.facOf(h) || {}, he = f.series ?? h.series;
@@ -967,12 +977,17 @@ export class DienThoai {
   // trên cảnh: tên bãi + tọa độ, bản đồ nhỏ (chép từ bản đồ nhỏ của máy tính — hud.js vẽ mỗi khung), tự đánh, 2 dòng tin cuối (+ câu cảnh báo)
   _game(w) {
     const H = this.H;
-    this._chu(".dt-bd span", H.mm.querySelector(".jx-mm-name").textContent);
-    this._chu(".dt-bd em", H.mm.querySelector(".jx-mm-pos").textContent);
-    const bdEl = this.el.querySelector(".dt-bd");
-    if (bdEl) {
-      const wBd = Math.max(168, Math.min(220, Math.round(bdEl.offsetWidth || 0)));
-      if (wBd && this.sig.bdw !== wBd) { this.sig.bdw = wBd; document.body.style.setProperty("--dt-bdw", wBd + "px"); }
+    const bdName = H.mm.querySelector(".jx-mm-name").textContent, bdPos = H.mm.querySelector(".jx-mm-pos").textContent;
+    this._chu(".dt-bd span", bdName);
+    this._chu(".dt-bd em", bdPos);
+    const bdSig = bdName + "|" + bdPos;
+    if (this._bdSig !== bdSig) {
+      this._bdSig = bdSig;
+      const bdEl = this.el.querySelector(".dt-bd");
+      if (bdEl) {
+        const wBd = Math.max(168, Math.min(220, Math.round(bdEl.offsetWidth || 0)));
+        if (wBd && this.sig.bdw !== wBd) { this.sig.bdw = wBd; document.body.style.setProperty("--dt-bdw", wBd + "px"); }
+      }
     }
     // FPS + độ trễ tới máy chủ dưới thanh nhân vật (anh 30/10 lần 2 "thêm text tốc độ mạng và fps của game dưới thanh nhân vật để người chơi theo
     // dõi"): mỗi nửa giây; ô riêng cùng 1 hàng dưới chân dung (anh 31/10 "tách thành 2 cái khác nhau đặt ngay" — ảnh mũi tên chỗ dưới ô cấp —
@@ -989,7 +1004,12 @@ export class DienThoai {
       const lop = ms == null || ms >= 400 ? "mat" : ms >= 150 ? "cham" : "";
       if (el.dataset.lop !== lop) { el.dataset.lop = lop; el.classList.toggle("mat", lop === "mat"); el.classList.toggle("cham", lop === "cham"); }
     }
-    const mm = this.el.querySelector(".dt-mm"), cv = this.mmCv, dpr = Math.min(3, devicePixelRatio || 1), cw = Math.round(mm.clientWidth * dpr), ch = Math.round(mm.clientHeight * dpr);
+    const cv = this.mmCv, mmDpr = Math.min(2, devicePixelRatio || 1);
+    if (!this._mmW || !this._mmH) {
+      const mm = this.el.querySelector(".dt-mm");
+      if (mm) { this._mmW = mm.clientWidth || 0; this._mmH = mm.clientHeight || 0; }
+    }
+    const cw = Math.round(this._mmW * mmDpr), ch = Math.round(this._mmH * mmDpr);
     if (cw > 0 && ch > 0) {
       if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
       const g = cv.getContext("2d"); g.imageSmoothingEnabled = true; g.drawImage(H.mmCv, 0, 0, cw, ch);

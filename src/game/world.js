@@ -1603,6 +1603,8 @@ export class World {
     // "Nội lực hộ thân +N điểm" (dòng dynamicmagicshield_v — Côn Lôn Huyền Thiên Vô Cực; anh 09/11 "côn lôn còn 1 chiêu này nữa, em xem có bỏ sót hay k"): engine KNpc — mỗi đòn
     // bớt N / 5 điểm, tối đa 40 % đòn; đòn PK nhân hệ số sát thương PK của trận. Độc không tính
     if (dst.kind === "hero" && dst.noiHoThan > 0 && dmg.v > 0 && !dmg.poison) dmg = { ...dmg, v: Math.max(0, Math.ceil(dmg.v - Math.min((dst.noiHoThan / 5) * ((this.tk && this.tk.hs) || 1), dmg.v * 0.4))) };
+    // Trùng Sinh 7 "... Chi Hộ" (tự phát khi bị đánh): giảm sát thương trực tiếp nhận vào
+    if (dst.kind === "hero" && (dst.ts7HoUntil || 0) > this.time && dmg.v > 0 && !dmg.poison) dmg = { ...dmg, v: Math.max(1, Math.round(dmg.v * (1 - (dst.ts7HoPct || 15) / 100))) };
     if (dst.kind === "hero" && dmg.v > 0 && !dmg.poison) this.hao[1]++; // bị đánh trúng mất máu: mũ / áo / đai / bao tay hao (engine Abrade Defend); độc thì không
     // "Chuyển hóa sát thương thành nội lực %" của đồ (anh 30/10): mất bao nhiêu sinh lực thì hồi chừng ấy % nội lực, không quá nội lực tối đa — engine
     // KNpc::ReceiveDamage: m_CurrentMana += m_CurrentDamage2Mana * nDamage / 100 (nDamage ≤ sinh lực còn)
@@ -1909,7 +1911,11 @@ export class World {
     }
     // đo giật (anh 06/11 Tống Kim — Công cụ thử → Tống Kim "Đo giật", chỉ máy mình): ẩn tạm từng loại hình để biết loại nào làm card đồ họa nặng
     const AN = this.anVe || {};
-    if (!AN.nen) map.drawBg(sCtx, cam, vw, vh);
+    if (!AN.nen) {
+      if (useGL) gl2.setSharpEnabled(false);
+      map.drawBg(sCtx, cam, vw, vh);
+      if (useGL) gl2.setSharpEnabled(true);
+    }
     sCtx.save(); sCtx.translate(-Math.round(cam.x), -Math.round(cam.y));
     if (this.dev.grid) this.drawGrid(ctx, cam, vw, vh);
     // vòng chọn mục tiêu
@@ -2590,26 +2596,32 @@ export class World {
       ctx.globalAlpha = prevA;
     }
 
-    // Nắng ấm: tia nắng xiên + hạt bụi vàng
+    // Nắng ấm: tia nắng xiên (cache gradient theo khung nhìn) + hạt bụi vàng (gom 2 lượt vẽ)
     if (wMode === "sun" && nightK < 0.3) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      const sg = ctx.createLinearGradient(0, 0, vw * 0.65, vh * 0.75);
-      sg.addColorStop(0, "rgba(255,230,150,0.11)");
-      sg.addColorStop(0.55, "rgba(255,215,120,0.03)");
-      sg.addColorStop(1, "rgba(255,215,120,0)");
-      ctx.fillStyle = sg;
+      if (!this._sunGrad || this._sunGradW !== vw || this._sunGradH !== vh) {
+        const sg = ctx.createLinearGradient(0, 0, vw * 0.65, vh * 0.75);
+        sg.addColorStop(0, "rgba(255,230,150,0.11)");
+        sg.addColorStop(0.55, "rgba(255,215,120,0.03)");
+        sg.addColorStop(1, "rgba(255,215,120,0)");
+        this._sunGrad = sg; this._sunGradW = vw; this._sunGradH = vh;
+      }
+      ctx.fillStyle = this._sunGrad;
       ctx.fillRect(0, 0, vw, vh);
-      for (let i = 0; i < env.drops.length; i++) {
-        const d = env.drops[i];
-        d.ph += dt * 1.1;
-        d.x += (8 + Math.sin(d.ph) * 6) * dt;
-        d.y += d.sp * 0.5 * dt;
-        if (d.y > vh + 8) { d.y = -6; d.x = Math.random() * vw; }
-        if (d.x > vw + 8) d.x = -6;
-        ctx.fillStyle = `rgba(255,240,175,${(d.a * 0.55).toFixed(2)})`;
+      for (let grp = 0; grp < 2; grp++) {
+        ctx.fillStyle = grp === 0 ? "rgba(255,240,175,0.22)" : "rgba(255,240,175,0.40)";
         ctx.beginPath();
-        ctx.arc(d.x, d.y, d.len, 0, Math.PI * 2);
+        for (let i = grp; i < env.drops.length; i += 2) {
+          const d = env.drops[i];
+          d.ph += dt * 1.1;
+          d.x += (8 + Math.sin(d.ph) * 6) * dt;
+          d.y += d.sp * 0.5 * dt;
+          if (d.y > vh + 8) { d.y = -6; d.x = Math.random() * vw; }
+          if (d.x > vw + 8) d.x = -6;
+          ctx.moveTo(d.x + d.len, d.y);
+          ctx.arc(d.x, d.y, d.len, 0, Math.PI * 2);
+        }
         ctx.fill();
       }
       ctx.restore();
@@ -2627,14 +2639,23 @@ export class World {
         ctx.lineTo(d.x - d.len * slant, d.y + d.len);
       }
       ctx.stroke();
+      const RIP_COLS = ["rgba(195,225,255,0.24)", "rgba(195,225,255,0.14)", "rgba(195,225,255,0.06)"];
       for (let i = 0; i < env.ripples.length; i++) {
         const rp = env.ripples[i];
         rp.t += dt * 1.9;
         if (rp.t >= 1) { rp.t = 0; rp.x = Math.random() * vw; rp.y = Math.random() * vh; }
-        const r = 2 + rp.t * 8;
-        ctx.strokeStyle = `rgba(195,225,255,${((1 - rp.t) * 0.28).toFixed(2)})`;
+      }
+      for (let b = 0; b < 3; b++) {
+        ctx.strokeStyle = RIP_COLS[b];
         ctx.beginPath();
-        ctx.ellipse(rp.x, rp.y, r, r * 0.42, 0, 0, Math.PI * 2);
+        for (let i = 0; i < env.ripples.length; i++) {
+          const rp = env.ripples[i];
+          const grp = rp.t < 0.34 ? 0 : rp.t < 0.68 ? 1 : 2;
+          if (grp !== b) continue;
+          const r = 2 + rp.t * 8;
+          ctx.moveTo(rp.x + r, rp.y);
+          ctx.ellipse(rp.x, rp.y, r, r * 0.42, 0, 0, Math.PI * 2);
+        }
         ctx.stroke();
       }
       // Sấm chớp cho mưa giông (storm)
@@ -2666,16 +2687,19 @@ export class World {
         ctx.fill();
       }
     } else if (wMode === "sand") {
+      const SAND_COLS = ["rgba(232,196,130,0.16)", "rgba(232,196,130,0.28)", "rgba(232,196,130,0.40)"];
       ctx.lineWidth = 1.2;
-      for (let i = 0; i < env.drops.length; i++) {
-        const d = env.drops[i];
-        d.x -= d.sp * dt;
-        d.y += d.sp * 0.14 * dt;
-        if (d.x < -30 || d.y > vh + 15) { d.x = vw + 20 + Math.random() * 80; d.y = Math.random() * vh; }
-        ctx.strokeStyle = `rgba(232,196,130,${(d.a * 0.45).toFixed(2)})`;
+      for (let grp = 0; grp < 3; grp++) {
+        ctx.strokeStyle = SAND_COLS[grp];
         ctx.beginPath();
-        ctx.moveTo(d.x, d.y);
-        ctx.lineTo(d.x + d.len, d.y - d.len * 0.14);
+        for (let i = grp; i < env.drops.length; i += 3) {
+          const d = env.drops[i];
+          d.x -= d.sp * dt;
+          d.y += d.sp * 0.14 * dt;
+          if (d.x < -30 || d.y > vh + 15) { d.x = vw + 20 + Math.random() * 80; d.y = Math.random() * vh; }
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x + d.len, d.y - d.len * 0.14);
+        }
         ctx.stroke();
       }
     } else if (wMode === "maple" || wMode === "blossom" || wMode === "bamboo") {
@@ -2847,43 +2871,40 @@ export class World {
       ctx.drawImage(C.img, f * M.w, 0, M.w, M.h, Math.round(p.x - M.cx * k), Math.round(ay - M.cy * k), M.w * k, M.h * k);
     }
   }
-  // Dòng "Đang Auto" màu vàng + 2 ngôi sao vàng 2 bên, nhấp nháy đồng bộ khi bật auto
+  // Dòng "Đang Auto" màu vàng + 2 ngôi sao vàng 2 bên (dùng bảng đệm chữ BANG + stamp ngôi sao dựng sẵn 1 lần)
   veAuto(ctx, x, y) {
     const t = this.time, pulse = (Math.sin(t * 7) + 1) * 0.5;
-    const starCol = `rgb(255,${Math.round(212 + 38 * pulse)},${Math.round(45 + 65 * pulse)})`;
     const txt = "Đang Auto";
+    if (!this._starStamp) {
+      const sc = document.createElement("canvas"); sc.width = sc.height = 16;
+      const sg = sc.getContext("2d");
+      sg.translate(8, 8);
+      sg.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const rad = i % 2 === 0 ? 5.2 : 2.2;
+        const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+        if (i === 0) sg.moveTo(px, py); else sg.lineTo(px, py);
+      }
+      sg.closePath();
+      sg.lineWidth = 1.6; sg.strokeStyle = "#000"; sg.stroke();
+      sg.fillStyle = "#ffe047"; sg.fill();
+      this._starStamp = sc;
+    }
     ctx.save();
-    ctx.font = chuFont(11);
     ctx.textAlign = "center";
-    const tw = ctx.measureText(txt).width;
+    const rx = Math.round(x), ry = Math.round(y);
+    const tw = this._autoTw || (ctx.font = chuFont(11), this._autoTw = ctx.measureText(txt).width);
     const halo = this._haloStamp(255, 215, 64);
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     ctx.globalAlpha = 0.28 + 0.22 * pulse;
-    const rx = Math.round(x), ry = Math.round(y) - 3;
-    ctx.drawImage(halo, rx - (tw * 0.65 + 14), ry - 14, tw * 1.3 + 28, 28);
+    ctx.drawImage(halo, rx - (tw * 0.65 + 14), ry - 17, tw * 1.3 + 28, 28);
     ctx.restore();
-    veChu(ctx, txt, Math.round(x), Math.round(y), "#ffe047");
-    const sc = 0.92 + 0.14 * pulse, sy = Math.round(y) - 3;
-    for (const sx of [Math.round(x - tw / 2 - 8), Math.round(x + tw / 2 + 8)]) {
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.scale(sc, sc);
-      ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
-        const rad = i % 2 === 0 ? 4.8 : 2.1;
-        const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = "#000";
-      ctx.stroke();
-      ctx.fillStyle = starCol;
-      ctx.fill();
-      ctx.restore();
-    }
+    jxText(ctx, txt, rx, ry, "#ffe047", 11);
+    const sz = Math.round(13 + 2 * pulse), half = sz / 2, sy = ry - 3 - half;
+    ctx.drawImage(this._starStamp, Math.round(rx - tw / 2 - 8 - half), Math.round(sy), sz, sz);
+    ctx.drawImage(this._starStamp, Math.round(rx + tw / 2 + 8 - half), Math.round(sy), sz, sz);
     ctx.restore();
   }
 
@@ -3201,8 +3222,13 @@ export class World {
   // quái đánh trúng mình: giảm theo "Giảm sát thương đến từ hệ X", bùa giảm sát thương trên quái, triệt tiêu điểm; nội lực hộ thân gánh
   // phần % (còn nội lực)
   guard(m, p, d) {
-    let v = d.v * (1 - (p.fromSeries[m.series] || 0) / 100) * (1 + (this.P.vc ? this.mobMod(m, "addphysicsdamage_p") : 0) / 100) - (p.sorb || 0);
-    v = Math.max(1, Math.floor(v));
+    const isBoss = !!(m.btg || m.bossCuoi || m.vaBoss || m.sat || (m.boss && (m.lvl || 0) >= 120));
+    const isSuperBoss = !!(m.btg || m.bossCuoi);
+    let vBase = d.v * (1 - (p.fromSeries[m.series] || 0) / 100) * (1 + (this.P.vc ? this.mobMod(m, "addphysicsdamage_p") : 0) / 100);
+    if (isSuperBoss) vBase *= 1.18;
+    const sorbEff = isBoss ? Math.round((p.sorb || 0) * 0.5) : ((m.lvl || 0) >= 150 ? Math.round((p.sorb || 0) * 0.75) : (p.sorb || 0));
+    const pierceMin = isBoss ? Math.round(vBase * 0.12) : ((m.lvl || 0) >= 150 ? Math.round(vBase * 0.06) : 0);
+    let v = Math.max(1, Math.floor(Math.max(vBase - sorbEff, pierceMin)));
     // Nội lực hộ thân % (Tọa Vọng Vô Ngã — anh 14/11 chốt công thức): tỷ lệ tổng = kỹ năng + bị động + trang bị (rules.js manaShield — giữ tổng, không chặn);
     // hiệu lực thực tế = MIN(HO_THAN_MAX 99 %, tổng) — không bao giờ miễn hết sát thương vào sinh lực. Sinh lực mất tối thiểu = CEIL(D × (100 − tỷ lệ) / 100)
     // (số nguyên — không lệch làm tròn); nội lực cần = D − phần đó; nội lực thực mất = MIN(nội lực đang có, nội lực cần); thiếu nội lực thì hết nội lực, phần

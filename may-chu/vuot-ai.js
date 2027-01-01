@@ -271,7 +271,7 @@ function xongDotP(P) {
   if (P.dot < B.dot.length) { P.dot++; P.sinh = Date.now() + CF.nghi * 1000; sinhDotP(P); return; }
   const giay = Math.floor((Date.now() - P.bd) / 1000), phut = Math.floor(giay / 60), X = B.xong;
   const e = (phut >= X.m ? X.c : Math.floor(X.a * (1 - phut / X.m)) + X.b) * 1000;
-  P.ket = { xong: 1, giay };
+  P.ket = { xong: 1, giay, cap: P.cap };
   const ev = bdMon("vuotAi"); // anh 16/11 — Báo Đáp Ân Sư: món sự kiện cho mỗi người còn trong ải (nhanPhong trao — taoQua, túi đầy: h.quaCho)
   // anh 16/11: cả đội 1 lần quay xuDoi × (n − 1) (n = số người lúc vào) — trúng thì mỗi người còn trong ải nhận xuSo Xu (nhanPhong cộng)
   const xu = CF.xuSo | 0, trungXu = xu > 0 && Math.random() < Math.max(0, (+CF.xuDoi || 0) * (P.tv.length - 1));
@@ -487,7 +487,7 @@ function nhanPhong(h, tk, key) {
       const D = h.vuotAi && h.vuotAi.dang;
       if (D && D.phong === r.phong) D.ket = r.ket;
       if (r.ket.xong) {
-        const extraKn = traoThuongAce(h, kq.tin, false, (h.lvl || 1) >= 90);
+        const extraKn = traoThuongAce(h, kq.tin, false, r.ket.cap != null ? r.ket.cap !== 1 : (h.lvl || 1) >= 90);
         if (extraKn > 0) { kq.kn += extraKn; }
         try { const km = require("./kinh-mach").congKinhMach(h, "vuotai"); if (km && km.msg) kq.tin.push(km.msg); } catch {}
       }

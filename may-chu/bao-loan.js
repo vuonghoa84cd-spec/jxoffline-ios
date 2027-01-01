@@ -297,7 +297,7 @@ function traNv(DO, h) {
   if (!q) return { ok: 0, msg: "Bạn chưa nhận nhiệm vụ Hành Hiệp Giang Hồ." };
   if ((q.dem | 0) < (q.can | 0)) return { ok: 0, msg: `Chưa đủ số quái: mới diệt ${q.dem | 0}/${q.can} ${q.quaiTen} tại ${q.mapTen}!` };
   const mocIdx = Math.max(0, Math.min(4, Math.floor(((q.moc | 0) - 100) / 20)));
-  const expPct = isFinite(N.need(h.lvl || 1)) ? Math.round(N.need(h.lvl || 1) * (0.06 + mocIdx * 0.015)) : 0;
+  const expPct = isFinite(N.need(h.lvl || 1)) ? Math.round(N.need(h.lvl || 1) * (0.04 + mocIdx * 0.01)) : 0;
   const exp = Math.max(q.thuong || 2000000, expPct);
   const bac = 500000 + mocIdx * 250000, xu = 5 + mocIdx, klh = 15 + mocIdx * 4, tdThach = mocIdx >= 2 ? mocIdx + 1 : 0;
   delete h.ace.hanhHiep;

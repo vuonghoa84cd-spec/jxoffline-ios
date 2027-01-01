@@ -131,7 +131,7 @@ const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
   static async load(base = BASE) {
-    const r = await fetch(base + "vocong.json?v=5001");
+    const r = await fetch(base + "vocong.json?v=5002");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     return new VoCongPack(base, await r.json());
   }
@@ -354,13 +354,17 @@ export class VoCongPack {
   // vẽ khung i của hình k: điểm neo (cx, cy) của file đặt vào (x, y), nâng h (đơn vị client)
   draw(ctx, k, i, x, y, h = 0, alpha = 1, to = 1, add = false) {
     const f = this.frame(k, i); if (!f || !f.cv) return;
-    const m = this.M.spr[k], s = (this.M.scale || SCALE) * to; // to: phóng hình (vòng Vô Hình Độc dưới chân siêu boss — bosstg.js vongVhd)
-    let cx = m.cx, cy = m.cy;
-    if (!cx && !cy) { cx = m.w / 2; cy = m.h * 0.6; } // file không ghi điểm neo (vd mag_bz_bin1 爆炸效果): giữa ngang, 60 % dọc — TẠM
+    const e = this.files.get(k), oh = e && e.o && e.o.h;
+    const m = this.M.spr[k];
+    const scaled = !!(oh && oh.w > 0 && m.w > 0 && oh.w < m.w - 1);
+    const s0 = (this.M.scale || SCALE) * to;
+    const s = scaled ? s0 * (m.w / oh.w) : s0;
+    let cx = scaled ? oh.cx : m.cx, cy = scaled ? oh.cy : m.cy;
+    if (!cx && !cy) { cx = (scaled ? oh.w : m.w) / 2; cy = (scaled ? oh.h : m.h) * 0.6; } // file không ghi điểm neo (vd mag_bz_bin1 爆炸效果): giữa ngang, 60 % dọc — TẠM
     const pa = ctx.globalAlpha, pc = ctx.globalCompositeOperation;
     if (alpha !== 1) ctx.globalAlpha = pa * alpha;
     if (add || m.blend === "add") ctx.globalCompositeOperation = "lighter";
-    ctx.drawImage(f.cv, Math.round(x + (f.ox - cx) * s), Math.round(y + (f.oy - cy - h) * s), Math.round(f.w * s), Math.round(f.h * s));
+    ctx.drawImage(f.cv, Math.round(x + (f.ox - cx) * s), Math.round(y + (f.oy - cy) * s - h * s0), Math.round(f.w * s), Math.round(f.h * s));
     ctx.globalAlpha = pa; ctx.globalCompositeOperation = pc;
   }
   sound(k) { const f = k && this.M.snd[k]; return f ? "../vocong/snd/" + f : null; } // GameAudio.play tính từ assets/web/sound/
@@ -1569,6 +1573,27 @@ export function installVoCong(World) {
       for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) runOne(sid, lv, false);
       // Cũng duyệt bùa phụ đang bật (vd Dương Môn 2834 Huyễn Thần Quyết -> tự bắn 2839 Vũ Tiễn)
       for (const [bid, b] of p.buffs) if (!checked.has(+bid)) runOne(bid, b.lv, true);
+      // Phản kích Trùng Sinh 7: "... Chi Hộ" (giảm sát thương nhận vào) & "... Chi Nộ" (nguyền giảm kháng kẻ vừa đánh mình)
+      if (key === "autoreplyskill" && e && e.alive && this.hero.ace && (this.hero.ace.trungSinh | 0) >= 7) {
+        const lv = this.hero.lvl | 0;
+        const L = lv >= 190 ? Math.min(20, lv - 180) : lv >= 150 ? 2 + Math.floor((lv - 150) / 5) : 1;
+        const heRaw = this.hero.p5 && this.hero.p5.ts && this.hero.p5.ts.he7 != null ? this.hero.p5.ts.he7 : (this.hero.series | 0);
+        const he7 = ((heRaw | 0) % 5 + 5) % 5;
+        const cdSec = Math.max(6, 12 - L * 0.3), rate = 10 + L;
+        if ((cd.ts7_reply || 0) <= this.time && Math.random() * 100 < rate) {
+          cd.ts7_reply = this.time + cdSec;
+          const HE_TEN = ["Kim Cang", "Bích Mộc", "Hàn Băng", "Viêm Dương", "Lôi Đình"];
+          const NO_RES = ["physicsres_p", "poisonres_p", "coldres_p", "fireres_p", "lightingres_p"];
+          p.ts7HoUntil = this.time + 6;
+          p.ts7HoPct = Math.min(35, 10 + L);
+          p.ts7HoHe = he7;
+          this.text(p, `${HE_TEN[he7]} Chi Hộ`, "#7fe7ff");
+          const cAttrs = { [NO_RES[he7]]: [-(10 + L), 5 * 18, 0] };
+          if (he7 === 2) cAttrs.fastwalkrun_p = [-15, 5 * 18, 0];
+          this.curseOn(e, 9970 + he7, L, cAttrs);
+          this.text(e, `${HE_TEN[he7]} Chi Nộ`, "#ff9e66");
+        }
+      }
     },
     // ra chiêu tự phát: chiêu lên mình (Lưỡng Nghi Chân Khí_Ma Pháp Độn + Gia Tốc) = bùa có hạn + chiêu Start của nó; chiêu đánh địch phát từ
     // chỗ mình (form 0/1/2/7 — vd 1363 phóng quạt hướng vào địch, Sư Tử Hống tỏa vòng từ mình) hoặc tại con vừa trúng (form 3/6 — vd 1368 vòng 9 kiếm, Quyết Chú)

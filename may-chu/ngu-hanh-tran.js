@@ -26,7 +26,7 @@ const HE = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
 const KHAC = { 0: 1, 1: 4, 4: 2, 2: 3, 3: 0 }; // Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim (0 Kim 1 Mộc 2 Thủy 3 Hỏa 4 Thổ)
 
 const GOC = {
-  capVao: 150, luotNgay: 2, han: 1800, chuanBi: 15, nghi: 5, bai: 8531, moMoiLuc: false,
+  capVao: 150, luotNgay: 2, han: 1800, chuanBi: 15, nghi: 5, bai: 8531, moMoiLuc: true,
   lich: { thu: [3, 5, 7], gio: [[10, 12], [17, 19], [21, 23]] },
   doi: { toiThieu: 1, toiDa: 5, goc: 1, them: 0.35 },
   lv: 150, soQuan: 24, phaTran: { giay: 180, giam: 0.3 },
