@@ -1911,11 +1911,7 @@ export class World {
     }
     // đo giật (anh 06/11 Tống Kim — Công cụ thử → Tống Kim "Đo giật", chỉ máy mình): ẩn tạm từng loại hình để biết loại nào làm card đồ họa nặng
     const AN = this.anVe || {};
-    if (!AN.nen) {
-      if (useGL) gl2.setSharpEnabled(false);
-      map.drawBg(sCtx, cam, vw, vh);
-      if (useGL) gl2.setSharpEnabled(true);
-    }
+    if (!AN.nen) map.drawBg(sCtx, cam, vw, vh);
     sCtx.save(); sCtx.translate(-Math.round(cam.x), -Math.round(cam.y));
     if (this.dev.grid) this.drawGrid(ctx, cam, vw, vh);
     // vòng chọn mục tiêu

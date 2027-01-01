@@ -35,7 +35,7 @@ const BASE = "assets/web/vocong/";
 const _vcUa = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
 const _vcIpad = /iPad/i.test(_vcUa) || (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || _vcUa)) || (typeof window !== "undefined" && !!window.__JX_IOS_IPAD__);
 const _vcPhone = !_vcIpad && /iPhone|iPod|Android.+Mobile|Mobile/i.test(_vcUa);
-const MAX_VC_FILES = _vcPhone ? 28 : _vcIpad ? 36 : 56;
+const MAX_VC_FILES = _vcPhone ? 36 : _vcIpad ? 48 : 64;
 const TICK = 1 / 18, SCALE = 0.75;
 const CELL = 32 * SCALE;                 // 1 ô bản đồ client (m_nCellWidth / m_nCellHeight = 32 đơn vị) — đơn vị của CollidRange / DmgRange
 // quái mà ô của nó cách ô (x, y) không quá n ô theo cả 2 chiều — engine dò ô vuông quanh đạn (KMissle::CheckCollision / ProcessCollision)
@@ -104,6 +104,7 @@ for (let m = 27; m < 256; m++) {
 }
 const MAX_MIS = 200, MAX_VFX = 120;
 const mkCanvas = (w, h) => (typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h }));
+let _vcSyncCv = null, _vcSyncCtx = null;
 // hướng trong n hướng theo véc-tơ logic (dx, dy đã × 2): 0 = xuống, theo chiều kim đồng hồ (giống src/dir.js, fx.js)
 const dirN = (dx, dy, n) => (Math.round(Math.atan2(-dx, dy) / ((Math.PI * 2) / n)) % n + n) % n;
 // Chỉnh riêng đạn của bản mình (anh duyệt), đè lên missles.txt client lúc tải:
@@ -152,11 +153,11 @@ export class VoCongPack {
     e.o = null;
   }
   evict(aggressive = false) {
-    const keepMax = aggressive ? 6 : MAX_VC_FILES;
+    const keepMax = aggressive ? 12 : MAX_VC_FILES;
     if (this.files.size <= keepMax) return;
     const list = [];
     for (const [k, e] of this.files) {
-      if (!aggressive && (e.usedAt || 0) >= this._useTick - 24) continue;
+      if ((e.usedAt || 0) >= this._useTick - 60) continue;
       list.push([e.usedAt || 0, k, e]);
     }
     list.sort((a, b) => a[0] - b[0]);
@@ -192,80 +193,91 @@ export class VoCongPack {
   }
   frames(k) { const e = this.spr(k); return e ? e.o.h.frames : 0; }
   _decodeFrameSync(k, e, i) {
-    const d = e.o.frame(i), cv = d.w && d.h ? mkCanvas(d.w, d.h) : null;
-    if (cv) {
-      const px = d.rgba;
-      const matteVal = (this.M.spr[k] && this.M.spr[k].matte) | 0;
-      if (matteVal === 3) {
-        for (let j = 0; j < px.length; j += 4) {
-          const a = px[j + 3];
-          if (!a) continue;
-          const r = px[j], g = px[j + 1], b = px[j + 2];
-          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
-          if (mx < 14) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
-          if (mx < 115) {
-            const t = (mx - 14) / 101;
-            px[j] = 225 + Math.round(t * 25);
-            px[j + 1] = 242 + Math.round(t * 13);
-            px[j + 2] = 255;
-            px[j + 3] = Math.min(a, Math.round(t * 150));
-          } else {
-            px[j] = Math.min(255, Math.round(r * 1.15 + 22));
-            px[j + 1] = Math.min(255, Math.round(g * 1.18 + 22));
-            px[j + 2] = Math.min(255, Math.round(b * 1.32 + 34));
-            px[j + 3] = a;
-          }
-        }
-      } else if (matteVal === 5) {
-        for (let j = 0; j < px.length; j += 4) {
-          const a = px[j + 3];
-          if (!a) continue;
-          const r = px[j], g = px[j + 1], b = px[j + 2];
-          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
-          if (mx < 8) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
-          px[j] = Math.min(255, Math.round(r * 1.45 + 52));
-          px[j + 1] = Math.min(255, Math.round(g * 1.20 + 28));
-          px[j + 2] = Math.min(255, Math.round(b * 1.48 + 68));
-          px[j + 3] = Math.min(255, Math.round(a * 1.25));
-        }
-      } else if (matteVal === 4) {
-        for (let j = 0; j < px.length; j += 4) {
-          const a = px[j + 3];
-          if (!a) continue;
-          const r = px[j], g = px[j + 1], b = px[j + 2];
-          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
-          if (mx < 22) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
-          const t = (mx - 22) / 233;
-          const na = Math.min(a, Math.round(235 * Math.pow(t, 1.08)));
-          const wMix = mx < 95 ? (1 - (mx - 22) / 73) * 0.65 : 0;
-          const nr = (r * 1.12 + 28) * (1 - wMix) + 235 * wMix;
-          const ng = (g * 1.12 + 28) * (1 - wMix) + 246 * wMix;
-          const nb = (b * 1.08 + 25) * (1 - wMix) + 255 * wMix;
-          px[j] = nr > 255 ? 255 : nr | 0;
-          px[j + 1] = ng > 255 ? 255 : ng | 0;
-          px[j + 2] = nb > 255 ? 255 : nb | 0;
-          px[j + 3] = na;
-        }
-      } else if (matteVal === 1) {
-        for (let j = 0; j < px.length; j += 4) {
-          const a = px[j + 3];
-          if (!a) continue;
-          let nr = px[j], ng = px[j + 1], nb = px[j + 2];
-          const mx = nr > ng ? (nr > nb ? nr : nb) : (ng > nb ? ng : nb);
-          const ma = MATTE_NA[mx];
-          if (!ma) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
-          const kBoost = MATTE_KB[mx];
-          nr *= kBoost; ng *= kBoost; nb *= kBoost;
-          if (nr > nb + 20 && nr >= ng) { nr *= 1.05; ng = Math.min(nr, ng * 1.10 + 5); }
-          px[j] = nr > 255 ? 255 : nr | 0;
-          px[j + 1] = ng > 255 ? 255 : ng | 0;
-          px[j + 2] = nb > 255 ? 255 : nb | 0;
-          px[j + 3] = a < ma ? a : ma;
+    const d = e.o.frame(i);
+    if (!d.w || !d.h) return { cv: null, w: d.w, h: d.h, ox: d.ox, oy: d.oy };
+    const px = d.rgba;
+    const matteVal = (this.M.spr[k] && this.M.spr[k].matte) | 0;
+    if (matteVal === 3) {
+      for (let j = 0; j < px.length; j += 4) {
+        const a = px[j + 3];
+        if (!a) continue;
+        const r = px[j], g = px[j + 1], b = px[j + 2];
+        const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+        if (mx < 14) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
+        if (mx < 115) {
+          const t = (mx - 14) / 101;
+          px[j] = 225 + Math.round(t * 25);
+          px[j + 1] = 242 + Math.round(t * 13);
+          px[j + 2] = 255;
+          px[j + 3] = Math.min(a, Math.round(t * 150));
+        } else {
+          px[j] = Math.min(255, Math.round(r * 1.15 + 22));
+          px[j + 1] = Math.min(255, Math.round(g * 1.18 + 22));
+          px[j + 2] = Math.min(255, Math.round(b * 1.32 + 34));
+          px[j + 3] = a;
         }
       }
-      cv.getContext("2d").putImageData(new ImageData(px, d.w, d.h), 0, 0);
+    } else if (matteVal === 5) {
+      for (let j = 0; j < px.length; j += 4) {
+        const a = px[j + 3];
+        if (!a) continue;
+        const r = px[j], g = px[j + 1], b = px[j + 2];
+        const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+        if (mx < 8) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
+        px[j] = Math.min(255, Math.round(r * 1.45 + 52));
+        px[j + 1] = Math.min(255, Math.round(g * 1.20 + 28));
+        px[j + 2] = Math.min(255, Math.round(b * 1.48 + 68));
+        px[j + 3] = Math.min(255, Math.round(a * 1.25));
+      }
+    } else if (matteVal === 4) {
+      for (let j = 0; j < px.length; j += 4) {
+        const a = px[j + 3];
+        if (!a) continue;
+        const r = px[j], g = px[j + 1], b = px[j + 2];
+        const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+        if (mx < 22) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
+        const t = (mx - 22) / 233;
+        const na = Math.min(a, Math.round(235 * Math.pow(t, 1.08)));
+        const wMix = mx < 95 ? (1 - (mx - 22) / 73) * 0.65 : 0;
+        const nr = (r * 1.12 + 28) * (1 - wMix) + 235 * wMix;
+        const ng = (g * 1.12 + 28) * (1 - wMix) + 246 * wMix;
+        const nb = (b * 1.08 + 25) * (1 - wMix) + 255 * wMix;
+        px[j] = nr > 255 ? 255 : nr | 0;
+        px[j + 1] = ng > 255 ? 255 : ng | 0;
+        px[j + 2] = nb > 255 ? 255 : nb | 0;
+        px[j + 3] = na;
+      }
+    } else if (matteVal === 1) {
+      for (let j = 0; j < px.length; j += 4) {
+        const a = px[j + 3];
+        if (!a) continue;
+        let nr = px[j], ng = px[j + 1], nb = px[j + 2];
+        const mx = nr > ng ? (nr > nb ? nr : nb) : (ng > nb ? ng : nb);
+        const ma = MATTE_NA[mx];
+        if (!ma) { px[j] = px[j + 1] = px[j + 2] = px[j + 3] = 0; continue; }
+        const kBoost = MATTE_KB[mx];
+        nr *= kBoost; ng *= kBoost; nb *= kBoost;
+        if (nr > nb + 20 && nr >= ng) { nr *= 1.05; ng = Math.min(nr, ng * 1.10 + 5); }
+        px[j] = nr > 255 ? 255 : nr | 0;
+        px[j + 1] = ng > 255 ? 255 : ng | 0;
+        px[j + 2] = nb > 255 ? 255 : nb | 0;
+        px[j + 3] = a < ma ? a : ma;
+      }
     }
-    const img = cv && cv.transferToImageBitmap ? cv.transferToImageBitmap() : cv;
+    let img = null;
+    if (typeof OffscreenCanvas !== "undefined") {
+      if (!_vcSyncCv) { _vcSyncCv = new OffscreenCanvas(1, 1); _vcSyncCtx = _vcSyncCv.getContext("2d"); }
+      if (_vcSyncCtx && typeof _vcSyncCv.transferToImageBitmap === "function") {
+        _vcSyncCv.width = d.w; _vcSyncCv.height = d.h;
+        _vcSyncCtx.putImageData(new ImageData(px, d.w, d.h), 0, 0);
+        img = _vcSyncCv.transferToImageBitmap();
+        _vcSyncCv.width = 1; _vcSyncCv.height = 1;
+        return { cv: img, w: d.w, h: d.h, ox: d.ox, oy: d.oy };
+      }
+    }
+    const cv = mkCanvas(d.w, d.h);
+    cv.getContext("2d").putImageData(new ImageData(px, d.w, d.h), 0, 0);
+    img = cv.transferToImageBitmap ? cv.transferToImageBitmap() : cv;
     return { cv: img, w: d.w, h: d.h, ox: d.ox, oy: d.oy };
   }
   _reqFrame(k, e, i) {
@@ -293,27 +305,17 @@ export class VoCongPack {
     const n = e.o.h.frames; if (!n) return null;
     i = ((i % n) + n) % n;
     e.usedAt = ++this._useTick;
-    const f = e.fr[i];
-    if (f) {
-      // nạp trước nhẹ khung kế tiếp để không nhấp nháy
-      const nx = (i + 1) % n;
-      if (!e.fr[nx]) this._reqFrame(k, e, nx);
-      return f;
-    }
-    // yêu cầu giải mã nền khung hiện tại + 2 khung kế tiếp cùng hướng
+    let f = e.fr[i];
     const dirs = Math.max(1, e.o.h.dirs || 1);
     const per = Math.max(1, Math.floor(n / dirs));
     const dirBase = Math.floor(i / per) * per;
     const inDir = i - dirBase;
-    this._reqFrame(k, e, i);
-    this._reqFrame(k, e, dirBase + ((inDir + 1) % per));
-    this._reqFrame(k, e, dirBase + ((inDir + 2) % per));
-    // trả khung lân cận đã giải mã trong cùng hướng để mượt hình trong ~2–4ms chờ worker
-    for (const off of [-1, 1, -2]) {
-      const c = e.fr[dirBase + ((inDir + off + per) % per)];
-      if (c) return c;
+    const nx = dirBase + ((inDir + 1) % per);
+    if (!f) {
+      try { f = e.fr[i] = this._decodeFrameSync(k, e, i); } catch { return null; }
     }
-    return null;
+    if (!e.fr[nx]) this._reqFrame(k, e, nx);
+    return f;
   }
   // Lấy màu chủ đạo thực tế [r, g, b] từ pixel của sprite chiêu thức (cache 1 lần duy nhất cho mỗi spr)
   colorOf(k) {

@@ -32,6 +32,7 @@ const _phone = !_ipad && /iPhone|iPod|Android.+Mobile|Mobile/i.test(_ua);
 const MAX_SHEETS = _phone ? 2000 : _ipad ? 1300 : 2000; // 17/12 tối: iPhone 600 vẫn giải mã lại ~100 tấm/giây ở Tống Kim; anh Khoai chọn iPhone + PC 2000
 const MAX_TINT = _phone ? 180 : 260;
 const MAX_SELF_GLOW = _phone ? 120 : 180;
+let _sgScratchSc = null, _sgScratchSg = null, _sgScratchDst = null, _sgScratchDg = null;
 export const DEM_SPR = { giai: 0 };
 const LOGICAL_ALIAS = { JumpFly: "JunpFly" };
 const GROUP_OF = { head: "helm", hair: "helm", shoulder: "armor", body: "armor", lhand: "armor", rhand: "armor", lweapon: "weapon", rweapon: "weapon", horsef: "horse", horsem: "horse", horseb: "horse", mantle: "mantle" };
@@ -431,41 +432,17 @@ export class JxChar {
   // Hào quang tự sinh từ đúng bóng vũ khí (đệm PAD px 4 phía + blur 2 tầng): vũ khí luôn nằm chính giữa tâm hào quang
   // cho các vũ khí mượn vệt sáng cổ điển (_rf_002..007_) vốn lệch tâm/lệch góc.
   _selfGlowSheet(fi, S, color) {
-    const col = color == null ? 0xeaf4ff : color;
-    const key = fi + "|" + col;
-    const cached = this._selfGlow.get(key);
-    if (cached) {
-      if (this._selfGlow.size > MAX_SELF_GLOW * 0.75) { this._selfGlow.delete(key); this._selfGlow.set(key, cached); }
-      return cached;
-    }
-    if (this._selfGlowPend.has(key)) return null;
-    this._selfGlowPend.add(key);
-    buildSelfGlowAsync(S.canvas, S.rects, col).then((res) => {
-      this._selfGlowPend.delete(key);
-      if (this._sheets.get(fi) !== S) {
-        if (res && res.canvas && typeof res.canvas.close === "function") try { res.canvas.close(); } catch {}
-        return;
-      }
-      this._selfGlow.set(key, res);
-      while (this._selfGlow.size > MAX_SELF_GLOW) {
-        const oldK = this._selfGlow.keys().next().value;
-        const oldSg = this._selfGlow.get(oldK);
-        this._selfGlow.delete(oldK);
-        if (oldSg && oldSg.canvas && typeof oldSg.canvas.close === "function") try { oldSg.canvas.close(); } catch {}
-      }
-    }).catch(() => {
-      this._selfGlowPend.delete(key);
-      if (this._sheets.get(fi) === S && !this._selfGlow.has(key)) {
-        try { this._selfGlowSheetSync(fi, S, col); } catch {}
-      }
-    });
-    return null;
+    return this._selfGlowSheetSync(fi, S, color);
   }
   _selfGlowSheetSync(fi, S, color) {
     const col = color == null ? 0xeaf4ff : color;
     const key = fi + "|" + col;
     let out = this._selfGlow.get(key);
-    if (out) return out;
+    if (out) {
+      this._selfGlow.delete(key);
+      this._selfGlow.set(key, out);
+      return out;
+    }
     const PAD = 6, MAX_W = 2048;
     let px = 0, py = 0, shelf = 0, W = 1;
     const paddedRects = S.rects.map((r) => {
@@ -478,12 +455,29 @@ export class JxChar {
     });
     const H = Math.max(1, py + shelf);
     const makeCanvas = (w, h) => (typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h }));
-    const sc = makeCanvas(S.canvas.width, S.canvas.height);
-    const sg = sc.getContext("2d", { willReadFrequently: true });
+    const srcW = S.canvas.width, srcH = S.canvas.height;
+    let sc, sg;
+    if (typeof OffscreenCanvas !== "undefined") {
+      if (!_sgScratchSc) { _sgScratchSc = new OffscreenCanvas(1, 1); _sgScratchSg = _sgScratchSc.getContext("2d", { willReadFrequently: true }); }
+      sc = _sgScratchSc; sg = _sgScratchSg;
+      sc.width = srcW; sc.height = srcH;
+    } else {
+      sc = makeCanvas(srcW, srcH);
+      sg = sc.getContext("2d", { willReadFrequently: true });
+    }
     sg.drawImage(S.canvas, 0, 0);
-    const srcW = S.canvas.width, srcData = sg.getImageData(0, 0, srcW, S.canvas.height).data;
-    const dst = makeCanvas(W, H);
-    const dg = dst.getContext("2d");
+    const srcData = sg.getImageData(0, 0, srcW, srcH).data;
+    if (sc === _sgScratchSc) { sc.width = 1; sc.height = 1; }
+    let dst, dg, reuseDst = false;
+    if (typeof OffscreenCanvas !== "undefined") {
+      if (!_sgScratchDst) { _sgScratchDst = new OffscreenCanvas(1, 1); _sgScratchDg = _sgScratchDst.getContext("2d"); }
+      if (_sgScratchDg && typeof _sgScratchDst.transferToImageBitmap === "function") {
+        dst = _sgScratchDst; dg = _sgScratchDg;
+        dst.width = W; dst.height = H;
+        reuseDst = true;
+      }
+    }
+    if (!dst) { dst = makeCanvas(W, H); dg = dst.getContext("2d"); }
     const outImg = dg.createImageData(W, H), od = outImg.data;
     const cr = (col >> 16) & 255, cg = (col >> 8) & 255, cb = col & 255;
 
@@ -555,6 +549,7 @@ export class JxChar {
     }
     dg.putImageData(outImg, 0, 0);
     out = { canvas: dst.transferToImageBitmap ? dst.transferToImageBitmap() : dst, rects: paddedRects };
+    if (reuseDst) { dst.width = 1; dst.height = 1; }
     this._selfGlow.set(key, out);
     while (this._selfGlow.size > MAX_SELF_GLOW) {
       const oldK = this._selfGlow.keys().next().value;
@@ -564,7 +559,7 @@ export class JxChar {
     }
     return out;
   }
-  purge(keep = 120) {
+  purge(keep = 160) {
     for (const c of this._tint.values()) if (c && typeof c.close === "function") try { c.close(); } catch {}
     this._tint.clear();
     for (const sg of this._selfGlow.values()) if (sg && sg.canvas && typeof sg.canvas.close === "function") try { sg.canvas.close(); } catch {}
@@ -709,7 +704,7 @@ export class JxChar {
     const blit = (fi, own, fx) => {
       const F = this.file(fi), S = this._sheets.get(fi);
       if (!S) { pending = true; this._sheet(fi); return false; }
-      if (this._sheets.size > MAX_SHEETS * 0.75) { this._sheets.delete(fi); this._sheets.set(fi, S); }
+      this._sheets.delete(fi); this._sheets.set(fi, S);
       const r = S.rects[this.partFrame(F, dir, k, n, tOwn, own)];
       if (!r) return false;
       const ax = F.length > 4 ? F[4] : this.meta.anchor[0], ay = F.length > 4 ? F[5] : this.meta.anchor[1];

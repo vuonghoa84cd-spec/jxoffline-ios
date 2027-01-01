@@ -290,17 +290,20 @@ function buildSelfGlow(bitmap, rects, color) {
   return { bitmap: outBitmap, rects: paddedRects };
 }
 
+let _vcCv = null, _vcCtx = null, _atCv = null, _atCtx = null;
+
 self.onmessage = (e) => {
   const { id, cmd, ab, per, pal, raw, colors, matteVal, bitmap, rects, color } = e.data;
   try {
     if (cmd === "vcFrame") {
       const f = decodeVcFrame(pal, raw, colors, matteVal);
       if (f.w && f.h && typeof OffscreenCanvas !== "undefined") {
-        const cv = new OffscreenCanvas(f.w, f.h);
-        const g = cv.getContext("2d");
-        if (g && typeof cv.transferToImageBitmap === "function") {
-          g.putImageData(new ImageData(f.rgba, f.w, f.h), 0, 0);
-          const bmp = cv.transferToImageBitmap();
+        if (!_vcCv) { _vcCv = new OffscreenCanvas(1, 1); _vcCtx = _vcCv.getContext("2d"); }
+        if (_vcCtx && typeof _vcCv.transferToImageBitmap === "function") {
+          _vcCv.width = f.w; _vcCv.height = f.h;
+          _vcCtx.putImageData(new ImageData(f.rgba, f.w, f.h), 0, 0);
+          const bmp = _vcCv.transferToImageBitmap();
+          _vcCv.width = 1; _vcCv.height = 1;
           self.postMessage({ id, ok: 1, bitmap: bmp, w: f.w, h: f.h, ox: f.ox, oy: f.oy }, [bmp]);
           return;
         }
@@ -329,14 +332,15 @@ self.onmessage = (e) => {
     });
     const H = Math.max(1, y + shelf);
     if (typeof OffscreenCanvas !== "undefined") {
-      const cv = new OffscreenCanvas(W, H);
-      const g = cv.getContext("2d");
-      if (g && typeof cv.transferToImageBitmap === "function") {
+      if (!_atCv) { _atCv = new OffscreenCanvas(1, 1); _atCtx = _atCv.getContext("2d"); }
+      if (_atCtx && typeof _atCv.transferToImageBitmap === "function") {
+        _atCv.width = W; _atCv.height = H;
         for (let i = 0; i < spr.frames.length; i++) {
           const f = spr.frames[i];
-          if (f.w && f.h) g.putImageData(new ImageData(f.rgba, f.w, f.h), rectsOut[i].x, rectsOut[i].y);
+          if (f.w && f.h) _atCtx.putImageData(new ImageData(f.rgba, f.w, f.h), rectsOut[i].x, rectsOut[i].y);
         }
-        const outBmp = cv.transferToImageBitmap();
+        const outBmp = _atCv.transferToImageBitmap();
+        _atCv.width = 1; _atCv.height = 1;
         self.postMessage({ id, ok: 1, bitmap: outBmp, rects: rectsOut }, [outBmp]);
         return;
       }

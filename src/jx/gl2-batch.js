@@ -21,10 +21,10 @@ const FLOATS_PER_VERT = 6; // x, y, u, v, alpha, texIdx
 // Công tắc so sánh trước/sau: localStorage "vl-trang-anh" = "0" thì tắt gộp ảnh (bật lại: xóa hoặc "1").
 const TRANG_BAT = (() => { try { return localStorage.getItem("vl-trang-anh") !== "0"; } catch { return true; } })();
 const IS_IOS_APP = typeof window !== "undefined" && !!window.__JX_IOS_APP__;
-const TRANG_W = 2048, TRANG_N = IS_IOS_APP ? 4 : IS_PHONE ? 6 : IS_IPAD ? 8 : 16, KHUNG_MAX = 512;
+const TRANG_W = 2048, TRANG_N = IS_IOS_APP ? 6 : IS_PHONE ? 6 : IS_IPAD ? 8 : 16, KHUNG_MAX = 512;
 // Trần DUNG LƯỢNG ảnh trên card (17/12, PC anh Khoai Intel UHD: Tống Kim 1.500 tấm SPR — mỗi tấm tới vài MB — vượt bộ nhớ card dùng chung, FPS
 // còn 1–5 dù vẽ chỉ 30–60 ms). Trước chỉ giới hạn SỐ tấm. Tấm SPR chỉ dùng để chép khung sang trang thì bị thải trước nhất.
-const BYTE_MAX = (IS_IOS_APP ? 160 : IS_PHONE ? 256 : IS_IPAD ? 320 : 512) * 1024 * 1024; // 17/12 18:45: iPhone 320 MB làm Safari tải lại trang -> về 256 (iPad 320); PC 512; app iOS chạy kèm NodeMobile -> 160 MB
+const BYTE_MAX = (IS_IOS_APP ? 224 : IS_PHONE ? 256 : IS_IPAD ? 320 : 512) * 1024 * 1024; // 17/12 18:45: iPhone 320 MB làm Safari tải lại trang -> về 256 (iPad 320); PC 512; app iOS chạy kèm NodeMobile -> 224 MB
 
 // BƯỚC 2 (17/12): shader nhẹ — bỏ "discard" (với hòa màu premultiplied ONE / ONE_MINUS_SRC_ALPHA, điểm ảnh trong suốt ra (0,0,0,0) thì
 // không đổi gì trên màn hình, giống hệt discard, mà iPhone/iPad (GPU xếp ô) không phải tắt tối ưu vẽ sớm), chỉ số ảnh "flat" (không nội suy
@@ -258,12 +258,18 @@ export class GL2SpriteBatcher {
     this._sharp = 0.22;
     this._sharpEnabled = true;
     this._mauDirty = true;
-    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.lost = true; this.ok = false; });
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      this.lost = true;
+      this.ok = false;
+      try { canvas.style.visibility = "hidden"; } catch {}
+    });
     canvas.addEventListener("webglcontextrestored", () => {
       this.lost = false;
       this._texMap.clear(); this._bytes = 0;
       this._trang = []; this._khung = new WeakMap(); this._trangCho = 0; this._fbo = null;
       this._setupGL();
+      try { canvas.style.visibility = ""; } catch {}
     });
     this._setupGL();
   }
@@ -406,12 +412,21 @@ export class GL2SpriteBatcher {
   }
 
   _getTex(src) {
+    const curW = src.width || src.naturalWidth || 0;
     let rec = this._texMap.get(src);
     if (rec) {
+      if (!curW) {
+        try { if (rec.tex) this.gl.deleteTexture(rec.tex); } catch {}
+        this._bytes = Math.max(0, this._bytes - (rec.bytes || 0));
+        this._texMap.delete(src);
+        this.stats.textures = this._texMap.size;
+        this.stats.mb = this._bytes >> 20;
+        return null;
+      }
       rec.usedAt = this._tick;
       return rec;
     }
-    const w = src.width || src.naturalWidth || 0;
+    const w = curW;
     const h = src.height || src.naturalHeight || 0;
     if (!w || !h) return null;
     const gl = this.gl;
@@ -550,6 +565,7 @@ export class GL2SpriteBatcher {
       else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
 
+    if (this._count >= MAX_QUADS) this.flush();
     let slot = -1;
     for (let i = 0; i < this._slotCount; i++) {
       if (this._slots[i] === rec.tex) { slot = i; break; }
@@ -559,7 +575,6 @@ export class GL2SpriteBatcher {
       slot = this._slotCount++;
       this._slots[slot] = rec.tex;
     }
-    if (this._count >= MAX_QUADS) this.flush();
 
     const tx0 = (rec.pg ? Math.round(sx) + rec.ox : sx), ty0 = (rec.pg ? Math.round(sy) + rec.oy : sy);
     const u0 = tx0 / rec.w, v0 = ty0 / rec.h;
@@ -591,6 +606,7 @@ export class GL2SpriteBatcher {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
 
+    if (this._count >= MAX_QUADS) this.flush();
     let slot = -1;
     for (let i = 0; i < this._slotCount; i++) {
       if (this._slots[i] === rec.tex) { slot = i; break; }
@@ -600,7 +616,6 @@ export class GL2SpriteBatcher {
       slot = this._slotCount++;
       this._slots[slot] = rec.tex;
     }
-    if (this._count >= MAX_QUADS) this.flush();
 
     const tx0 = (rec.pg ? Math.round(sx) + rec.ox : sx), ty0 = (rec.pg ? Math.round(sy) + rec.oy : sy);
     const u0 = tx0 / rec.w, v0 = ty0 / rec.h;
@@ -638,16 +653,18 @@ export class GL2SpriteBatcher {
   }
 
   purge() {
-    if (!this.ok || this.lost) return;
+    if (!this.ok || this.lost || this._count > 0) return;
     const gl = this.gl;
+    const cutoff = this._tick - 30;
     let n = 0;
     for (const [k, rec] of this._texMap) {
-      if (rec && rec.usedAt === this._tick) continue;
+      if (rec && rec.usedAt >= cutoff) continue;
       if (rec && rec.tex) gl.deleteTexture(rec.tex);
       this._bytes -= (rec && rec.bytes) || 0;
       this._texMap.delete(k);
       n++;
     }
+    if (n > 0) this._khung = new WeakMap();
     this.stats.xoaTong += n;
     this.stats.textures = this._texMap.size;
     this.stats.mb = Math.max(0, this._bytes >> 20);
@@ -669,16 +686,20 @@ export class GL2SpriteBatcher {
     const overrides = {
       save() {
         stack.push([tx, ty, sx, sy, alpha, comp]);
+        if (fallback2d) fallback2d.save();
       },
       restore() {
         const s = stack.pop();
         if (s) [tx, ty, sx, sy, alpha, comp] = s;
+        if (fallback2d) fallback2d.restore();
       },
       translate(dx, dy) {
         tx += dx * sx; ty += dy * sy;
+        if (fallback2d) fallback2d.translate(dx, dy);
       },
       scale(fx, fy) {
         sx *= fx; sy *= fy;
+        if (fallback2d) fallback2d.scale(fx, fy);
       },
       drawShadowQuad(img, rx, ry, rw, rh, ox, oy, dx, dy, dw, dh, kx, ky, a) {
         self.drawSkewed(img, rx, ry, rw, rh, tx + ox * sx, ty + oy * sy, dx * sx, dy * sy, dw * sx, dh * sy, kx, ky, a * alpha);
@@ -699,8 +720,6 @@ export class GL2SpriteBatcher {
         const ok = self.draw(img, rx, ry, rw, rh, tx + dx * sx, ty + dy * sy, dw * sx, dh * sy, alpha, comp === "lighter");
         if (!ok && fallback2d) {
           fallback2d.save();
-          fallback2d.translate(tx, ty);
-          if (sx !== 1 || sy !== 1) fallback2d.scale(sx, sy);
           fallback2d.globalAlpha = alpha;
           fallback2d.globalCompositeOperation = comp;
           fallback2d.drawImage(img, rx, ry, rw, rh, dx, dy, dw, dh);
@@ -715,20 +734,11 @@ export class GL2SpriteBatcher {
         if (prop === "globalCompositeOperation") return comp;
         if (prop in overrides) return overrides[prop];
         const v = target[prop];
-        if (typeof v !== "function") return v;
-        return (...args) => {
-          if (!fallback2d) return v.apply(target, args);
-          fallback2d.save();
-          fallback2d.translate(tx, ty);
-          if (sx !== 1 || sy !== 1) fallback2d.scale(sx, sy);
-          fallback2d.globalAlpha = alpha;
-          fallback2d.globalCompositeOperation = comp;
-          try { return v.apply(target, args); } finally { fallback2d.restore(); }
-        };
+        return typeof v === "function" ? v.bind(target) : v;
       },
       set(target, prop, value) {
-        if (prop === "globalAlpha") { alpha = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1; return true; }
-        if (prop === "globalCompositeOperation") { comp = value || "source-over"; return true; }
+        if (prop === "globalAlpha") { alpha = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1; if (fallback2d) fallback2d.globalAlpha = alpha; return true; }
+        if (prop === "globalCompositeOperation") { comp = value || "source-over"; if (fallback2d) fallback2d.globalCompositeOperation = comp; return true; }
         target[prop] = value;
         return true;
       },

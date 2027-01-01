@@ -1424,12 +1424,7 @@ function mountHud() {
   window.__jxOpenGM = () => { if (devOn()) dev.toggle(); };
   window.__jxOpenF10 = () => { if (Net.me && Net.me.admin) qt.toggle(); };
   window.__jxToggleIpadPad = () => { if (IPAD) IPAD.toggle(); };
-  window.__jxLowMemory = () => {
-    try { if (P && P.vc && P.vc.evict) P.vc.evict(true); } catch {}
-    try { if (P && P.jx && P.jx.purge) P.jx.purge(80); } catch {}
-    try { if (gl2 && gl2.purge) gl2.purge(); } catch {}
-    try { if (P && P.audio && P.audio.purge) P.audio.purge(); } catch {}
-  };
+  window.__jxLowMemory = () => { lowMemPending = true; };
 }
 let GW = null; // cửa sổ của các nút (src/game/windows.js)
 let DT = null; // chế độ điện thoại dựng dọc (src/game/dienthoai.js) — null: giao diện máy tính
@@ -5426,7 +5421,7 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => { if (world && e.code === "PrintScreen" && document.activeElement.tagName !== "INPUT") keyAct.screenshot(); });
 
 // ---------- khung nhìn ----------
-let vw = 0, vh = 0, dpr = 1, dpr2d = 1;
+let vw = 0, vh = 0, dpr = 1, lowMemPending = false;
 // tỉ lệ vẽ rs (anh 06/11 Tống Kim "20 bot, 40 bot fps vẫn tụt" — máy Intel UHD 770: game chỉ tốn ~10 ms / khung mà mỗi khung 30–60 ms, trình duyệt chỉ cho
 // 23 lần / giây -> card đồ họa tô không kịp ~1,7 triệu điểm ảnh đầy nhà trại, bot, hiệu ứng): ở trận Tống Kim, FPS < RS_THAP suốt 2 giây mà logic + vẽ
 // chưa tới nửa thời gian khung thì canvas vẽ nhỏ lại từng nấc RS_NAC (tới RS_MIN — CSS phóng ra đủ màn, hơi mờ); ra khỏi trận về 1 (rsTick trong fpsTick)
@@ -5448,10 +5443,10 @@ function setIpadDpr(v) {
 }
 function getPhoneDpr() {
   try { const v = +localStorage.getItem("vl_phoneDpr"); if (v === 2 || v === 3) return v; } catch {}
-  return 2;
+  return 3;
 }
 function setPhoneDpr(v) {
-  const n = v === 3 ? 3 : 2;
+  const n = v === 2 ? 2 : 3;
   try { localStorage.setItem("vl_phoneDpr", String(n)); } catch {}
   resize();
 }
@@ -5460,13 +5455,8 @@ function resize() {
   const maxDpr = (isPad && typeof window !== "undefined" && window.__JX_IOS_APP__) ? getIpadDpr() : getPhoneDpr();
   dpr = Math.min(maxDpr, window.devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;
   const glW = Math.round(vw * dpr * rs), glH = Math.round(vh * dpr * rs);
-  if (gl2 && gl2.ok) {
-    gl2.resize(glW, glH);
-    dpr2d = (!isPad && laCamUng()) ? Math.min(dpr, 1.5) : dpr;
-  } else {
-    dpr2d = dpr;
-  }
-  cv.width = Math.round(vw * dpr2d * rs); cv.height = Math.round(vh * dpr2d * rs);
+  cv.width = glW; cv.height = glH;
+  if (gl2 && gl2.ok) gl2.resize(glW, glH);
 }
 function rsTick(f, jsMs) {
   if (rsDo) { if (rs !== rsDo) rsCho = rsDo; return; }
@@ -5709,10 +5699,17 @@ function loop(now) {
     fps.logic += performance.now() - tL; // logic (não bot, quân, đạn…) — dòng FPS (anh 06/11 Tống Kim "giật 3–9 fps": cần biết chậm ở logic hay vẽ)
     snapCam();
     if (rsCho != null) { rs = rsCho; rsCho = null; resize(); } // tỉ lệ vẽ mới (rsTick): đổi cỡ canvas rồi vẽ ngay trong cùng khung
-    ctx.setTransform(dpr2d * rs * zoom, 0, 0, dpr2d * rs * zoom, 0, 0);
+    ctx.setTransform(dpr * rs * zoom, 0, 0, dpr * rs * zoom, 0, 0);
     const t0 = performance.now();
     world.draw(ctx, cam, vw / zoom, vh / zoom, gl2 && gl2.ok ? gl2 : null);
     fpsTick(now, performance.now() - t0);
+    if (lowMemPending) {
+      lowMemPending = false;
+      try { if (P && P.vc && P.vc.evict) P.vc.evict(true); } catch {}
+      try { if (P && P.jx && P.jx.purge) P.jx.purge(160); } catch {}
+      try { if (gl2 && gl2.purge) gl2.purge(); } catch {}
+      try { if (P && P.audio && P.audio.purge) P.audio.purge(); } catch {}
+    }
     const mmInt = laCamUng() ? 200 : 100;
     if (!loop._mmAt || now - loop._mmAt >= mmInt) {
       loop._mmAt = now;
