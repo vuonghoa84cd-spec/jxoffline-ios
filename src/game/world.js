@@ -1911,21 +1911,25 @@ export class World {
     }
     // đo giật (anh 06/11 Tống Kim — Công cụ thử → Tống Kim "Đo giật", chỉ máy mình): ẩn tạm từng loại hình để biết loại nào làm card đồ họa nặng
     const AN = this.anVe || {};
+    const camX = -Math.round(cam.x), camY = -Math.round(cam.y);
+    const drawGround2D = () => {
+      if (this.dev.grid) this.drawGrid(ctx, cam, vw, vh);
+      // vòng chọn mục tiêu
+      const tg = this.player.target;
+      if (tg && tg.alive) { ctx.strokeStyle = "rgba(255,90,70,.85)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(tg.x, tg.y, tg.radius + 8, (tg.radius + 8) / 2, 0, 0, Math.PI * 2); ctx.stroke(); }
+      if (this.ngam) this.veNgam(ctx); // ngắm chiêu trên điện thoại
+      // chỗ vừa bấm đất (main.js — anh 26/10: vòng xanh nằm mãi ở điểm đến "hơi xấu"): 1 vòng sóng vàng nhạt loang ra rồi tắt trong
+      // CLICK_FX giây; giữ chuột chạy theo con trỏ thì chỉ hiện ở cái bấm đầu
+      const cf = this.clickFx, ct = cf && (this.time - cf.at) / CLICK_FX;
+      if (ct >= 0 && ct < 1) {
+        const r = 5 + 11 * Math.sqrt(ct);
+        ctx.strokeStyle = `rgba(255,232,160,${(0.85 * (1 - ct)).toFixed(3)})`; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(cf.x, cf.y, r, r / 2, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    };
     if (!AN.nen) map.drawBg(sCtx, cam, vw, vh);
-    sCtx.save(); sCtx.translate(-Math.round(cam.x), -Math.round(cam.y));
-    if (this.dev.grid) this.drawGrid(ctx, cam, vw, vh);
-    // vòng chọn mục tiêu
-    const tg = this.player.target;
-    if (tg && tg.alive) { ctx.strokeStyle = "rgba(255,90,70,.85)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(tg.x, tg.y, tg.radius + 8, (tg.radius + 8) / 2, 0, 0, Math.PI * 2); ctx.stroke(); }
-    if (this.ngam) this.veNgam(ctx); // ngắm chiêu trên điện thoại
-    // chỗ vừa bấm đất (main.js — anh 26/10: vòng xanh nằm mãi ở điểm đến "hơi xấu"): 1 vòng sóng vàng nhạt loang ra rồi tắt trong
-    // CLICK_FX giây; giữ chuột chạy theo con trỏ thì chỉ hiện ở cái bấm đầu
-    const cf = this.clickFx, ct = cf && (this.time - cf.at) / CLICK_FX;
-    if (ct >= 0 && ct < 1) {
-      const r = 5 + 11 * Math.sqrt(ct);
-      ctx.strokeStyle = `rgba(255,232,160,${(0.85 * (1 - ct)).toFixed(3)})`; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse(cf.x, cf.y, r, r / 2, 0, 0, Math.PI * 2); ctx.stroke();
-    }
+    sCtx.save(); sCtx.translate(camX, camY);
+    if (!useGL) drawGround2D();
     // vật rơi nằm trên mặt đất: vẽ trước mọi thân (tên vẽ cùng tên người / quái)
     const vx0 = cam.x - 100, vx1 = cam.x + vw + 100, vy0 = cam.y - 40, vy1 = cam.y + vh + 160;
     const drops = this._dropBuf || (this._dropBuf = []);
@@ -1998,9 +2002,14 @@ export class World {
       }
       if (rem > 0) for (let i = 0; i < nList; i++) if (!drawn[i]) body(list[i]);
     } else for (let i = 0; i < list.length; i++) body(list[i]);
-    if (objs.length) this.veKhoiOngKhoi(ctx, objs);
     if (vc && !AN.fx) this.vcDraw(sCtx); // đạn võ công đang bay + hình vận công / trúng / tan
-    if (useGL) gl2.endFrame();
+    if (useGL) {
+      sCtx.restore();
+      gl2.endFrame();
+      ctx.save(); ctx.translate(camX, camY);
+      drawGround2D();
+    }
+    if (objs.length) this.veKhoiOngKhoi(ctx, objs);
     if (!this.hero.auto || this.hero.auto.hien.tenVat) for (const d of drops) if (d.top != null) this.label(ctx, d.x, d.top - 4, d.name, d.color);
     if (!AN.ten) for (const e of list) e.kind === "hero" || e.kind === "other" || (e.tkb && !e.tkq) ? this.drawHeroLabel(ctx, e) : e.kind === "npc" ? this.drawNpcLabel(ctx, e) : this.drawMobLabel(ctx, e);
     if (this.chiDan) this.veChiDan(ctx, this.chiDan); // chỉ đường tân thủ (tanthu.js)
@@ -2014,7 +2023,7 @@ export class World {
       jxText(ctx, t.s, t.x, t.y, t.color, t.big ? 16 : 13);
     }
     ctx.globalAlpha = 1;
-    sCtx.restore();
+    ctx.restore();
     this.veMoiTruong(ctx, cam, vw, vh, objs);
   }
 

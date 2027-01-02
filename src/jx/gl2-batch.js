@@ -679,27 +679,31 @@ export class GL2SpriteBatcher {
       return this._sCtx;
     }
     const self = this;
-    const stack = [];
+    const stNum = [];
+    const stComp = [];
     let tx = 0, ty = 0, sx = 1, sy = 1, alpha = 1, comp = "source-over";
-    this._sCtxReset = () => { stack.length = 0; tx = 0; ty = 0; sx = 1; sy = 1; alpha = 1; comp = "source-over"; };
+    this._sCtxReset = () => { stNum.length = 0; stComp.length = 0; tx = 0; ty = 0; sx = 1; sy = 1; alpha = 1; comp = "source-over"; };
     this._sCtxFb = fallback2d;
     const overrides = {
       save() {
-        stack.push([tx, ty, sx, sy, alpha, comp]);
-        if (fallback2d) fallback2d.save();
+        stNum.push(tx, ty, sx, sy, alpha);
+        stComp.push(comp);
       },
       restore() {
-        const s = stack.pop();
-        if (s) [tx, ty, sx, sy, alpha, comp] = s;
-        if (fallback2d) fallback2d.restore();
+        if (stComp.length) {
+          alpha = stNum.pop();
+          sy = stNum.pop();
+          sx = stNum.pop();
+          ty = stNum.pop();
+          tx = stNum.pop();
+          comp = stComp.pop();
+        }
       },
       translate(dx, dy) {
         tx += dx * sx; ty += dy * sy;
-        if (fallback2d) fallback2d.translate(dx, dy);
       },
       scale(fx, fy) {
         sx *= fx; sy *= fy;
-        if (fallback2d) fallback2d.scale(fx, fy);
       },
       drawShadowQuad(img, rx, ry, rw, rh, ox, oy, dx, dy, dw, dh, kx, ky, a) {
         self.drawSkewed(img, rx, ry, rw, rh, tx + ox * sx, ty + oy * sy, dx * sx, dy * sy, dw * sx, dh * sy, kx, ky, a * alpha);
@@ -720,6 +724,8 @@ export class GL2SpriteBatcher {
         const ok = self.draw(img, rx, ry, rw, rh, tx + dx * sx, ty + dy * sy, dw * sx, dh * sy, alpha, comp === "lighter");
         if (!ok && fallback2d) {
           fallback2d.save();
+          fallback2d.translate(tx, ty);
+          if (sx !== 1 || sy !== 1) fallback2d.scale(sx, sy);
           fallback2d.globalAlpha = alpha;
           fallback2d.globalCompositeOperation = comp;
           fallback2d.drawImage(img, rx, ry, rw, rh, dx, dy, dw, dh);
@@ -737,8 +743,8 @@ export class GL2SpriteBatcher {
         return typeof v === "function" ? v.bind(target) : v;
       },
       set(target, prop, value) {
-        if (prop === "globalAlpha") { alpha = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1; if (fallback2d) fallback2d.globalAlpha = alpha; return true; }
-        if (prop === "globalCompositeOperation") { comp = value || "source-over"; if (fallback2d) fallback2d.globalCompositeOperation = comp; return true; }
+        if (prop === "globalAlpha") { alpha = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1; return true; }
+        if (prop === "globalCompositeOperation") { comp = value || "source-over"; return true; }
         target[prop] = value;
         return true;
       },

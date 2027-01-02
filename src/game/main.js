@@ -5443,10 +5443,10 @@ function setIpadDpr(v) {
 }
 function getPhoneDpr() {
   try { const v = +localStorage.getItem("vl_phoneDpr"); if (v === 2 || v === 3) return v; } catch {}
-  return 3;
+  return 2;
 }
 function setPhoneDpr(v) {
-  const n = v === 2 ? 2 : 3;
+  const n = v === 3 ? 3 : 2;
   try { localStorage.setItem("vl_phoneDpr", String(n)); } catch {}
   resize();
 }
@@ -5689,7 +5689,8 @@ function loop(now) {
   // điện thoại: vẽ tối đa DT.khung khung / giây (anh 30/10 lần 2: "black shark hao pin, nóng máy" — màn 90–144 Hz thì trình duyệt gọi vẽ bấy nhiêu
   // lần mỗi giây; mặc định 60, Trợ Thủ → Khác chọn 30 / không giới hạn — DT.khung 0). Trận đấu vẫn theo thời gian thật (simulate bù phần đã trôi)
   const kDt = DT && DT.on && DT.khung ? DT.khung : 0, kNen = khungNenNay(), kh = kNen && (!kDt || kNen < kDt) ? kNen : kDt; // bỏ hãm cứng 60 FPS iPad ProMotion, theo cài đặt Trợ Thủ (120/60/30/0)
-  if (kh && now - veLuc < 1000 / kh - 2) return;
+  const canHam = kh > 0 && !(rafHz > 0 && rafHz <= kh + 4);
+  if (canHam && now - veLuc < 1000 / kh - 3.5) return;
   veLuc = now;
   rafAt = now;
   try {

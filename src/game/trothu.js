@@ -969,7 +969,9 @@ export class TroThu {
       // ~60 là trình duyệt / máy đang giữ 60, chọn Không giới hạn cũng không hơn được
       const hz = this.api.hz ? this.api.hz() : 0;
       if (hz) out.push(this._row(this._in(), this._x(`Máy đang cho vẽ tối đa ~${hz} lần / giây`)));
-      if (hz && hz <= 65) out.push(this._g("Màn 90–144 Hz mà vẫn ~60: trên iPhone/iPad vào Cài đặt → Safari → Nâng cao → Cờ tính năng (Feature Flags) → TẮT \"Prefer Page Rendering Updates near 60fps\"; Android tắt tiết kiệm pin và kiểm tra tần số quét màn hình"));
+      if (hz && hz <= 65) out.push(this._g(typeof window !== "undefined" && window.__JX_IOS_APP__
+        ? 'Trên app iOS (WKWebView), Apple mặc định khóa tốc độ vẽ web ở 60 Hz nên game sẽ chạy ổn định 60 FPS (công tắc Feature Flags trong Cài đặt chỉ áp dụng cho Safari).'
+        : 'Màn 90–144 Hz mà vẫn ~60: trên iPhone/iPad vào Cài đặt → Safari → Nâng cao → Cờ tính năng (Feature Flags) → TẮT "Prefer Page Rendering Updates near 60fps"; Android tắt tiết kiệm pin và kiểm tra tần số quét màn hình'));
     }
     // cửa sổ không đang dùng (anh 03/11 "treo có 1 con tụt fps" — main.js khungNen): máy tính treo nhiều cửa sổ; điện thoại thật chỉ 1 trang
     if (this.api.khungNen && (!D || !D.on || D.mt)) {
