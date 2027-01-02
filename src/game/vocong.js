@@ -35,7 +35,7 @@ const BASE = "assets/web/vocong/";
 const _vcUa = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
 const _vcIpad = /iPad/i.test(_vcUa) || (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || _vcUa)) || (typeof window !== "undefined" && !!window.__JX_IOS_IPAD__);
 const _vcPhone = !_vcIpad && /iPhone|iPod|Android.+Mobile|Mobile/i.test(_vcUa);
-const MAX_VC_FILES = _vcPhone ? 36 : _vcIpad ? 48 : 64;
+const MAX_VC_FILES = 64;
 const TICK = 1 / 18, SCALE = 0.75;
 const CELL = 32 * SCALE;                 // 1 ô bản đồ client (m_nCellWidth / m_nCellHeight = 32 đơn vị) — đơn vị của CollidRange / DmgRange
 // quái mà ô của nó cách ô (x, y) không quá n ô theo cả 2 chiều — engine dò ô vuông quanh đạn (KMissle::CheckCollision / ProcessCollision)

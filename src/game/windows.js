@@ -2949,9 +2949,9 @@ export class GameWindows {
     if (!f || !f.tiers) return [];
     const byTier = (T) => Object.keys(T || {}).map(Number).sort((a, b) => a - b).flatMap((t) => T[t]);
     const learned = new Set(h.books || []);
-    // Tự mở đủ chiêu 9x (cấp ≥ 10), 120 (cấp ≥ 120) và 150 (cấp ≥ 150) của môn phái (khớp may-chu/do.js moChieu9x)
+    // Tự mở đủ chiêu 9x (cấp ≥ 90; học bí kíp từ cấp 80), 120 (cấp ≥ 120) và 150 (cấp ≥ 150) của môn phái (khớp may-chu/do.js moChieu9x)
     const lv = h.lvl || 1;
-    for (const [moc, req] of [[90, 10], [120, 120], [150, 150]]) {
+    for (const [moc, req] of [[90, 90], [120, 120], [150, 150]]) {
       if (lv >= req && f.books && Array.isArray(f.books[moc])) {
         for (const id of f.books[moc]) {
           learned.add(id);

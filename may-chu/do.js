@@ -251,17 +251,17 @@ const diemDaDung = (h) => Object.entries(h.skills || {}).reduce((t, [id, v]) => 
 // (anh 29/10; cùng công thức với src/game/rules.js capChieu): cao hơn thì hạ về mức đó — điểm thừa trình duyệt tự trả lại (fixPoints)
 // Chiêu phái chưa tới cấp có (cấp nhân vật < MOC) thì 0 — như src/game/rules.js MOC / mocCua (anh 10/11 "lên cấp không có skill đúng như client"):
 // nhóm T của skills_table.lua có từ cấp T − 10 (nhóm 10 từ cấp 10) — nhiệm vụ môn phái cấp N của client phát nhóm N + 10
-const MOC = new Map(), mocCua = (t) => (+t === 90 ? 10 : +t >= 20 ? +t - 10 : +t);
+const MOC = new Map(), mocCua = (t) => (+t === 90 ? 80 : +t >= 20 ? +t - 10 : +t);
 for (const f of SK.factions || []) {
   for (const [t, ids] of Object.entries(f.tiers || {})) for (const id of ids) MOC.set(+id, mocCua(t));
   for (const id of (f.books && f.books[90]) || []) {
-    MOC.set(+id, 10);
-    if (SK.skills[id]) SK.skills[id].req = 10;
+    MOC.set(+id, 80);
+    if (SK.skills[id]) SK.skills[id].req = 80;
   }
 }
 MOC.set(712, 10);
 if (SK.skills[712]) { SK.skills[712].req = 10; SK.skills[712].exp = 0; }
-// Tự mở toàn bộ kỹ năng 9x (cấp ≥ 10), 120 (cấp ≥ 120) và 150 (cấp ≥ 150) của môn phái ở cấp 1 (luyện quái lên % cấp bình thường)
+// Tự mở toàn bộ kỹ năng 9x (tự mở cấp ≥ 90, học bí kíp từ cấp 80), 120 (cấp ≥ 120) và 150 (cấp ≥ 150) của môn phái ở cấp 1 (luyện quái lên % cấp bình thường)
 // Đồng thời migrate nhân vật Hoa Sơn bản cũ (v13–v22): 1363 -> 1364, 1368 -> 1369
 function moChieu9x(h) {
   if (!h || h.fac == null) return false;
@@ -2956,7 +2956,7 @@ function dungVat(h, it, b, key, qt = false) {
       if (h.fac == null) loi("Chưa gia nhập môn phái, không thể học kỹ năng này!");
       const chieu = D.loai === "sach" ? D.chieu : ((PHAI_SACH.get(h.fac) || {})[120] || [])[0];
       if (D.loai === "sach" && h.fac !== D.phai) loi(`Bạn cầm lấy ${x.n} nghiên cứu cả nửa ngày, kết quả cũng không lĩnh ngộ được gì (sách của phái khác)`);
-      const reqLv = D.loai === "sach" ? Math.min(D.cap || 80, 10) : D.cap;
+      const reqLv = D.cap || 80;
       if (lv < reqLv) loi(D.loai === "sach" ? `Bạn cầm lấy ${x.n} nghiên cứu cả nửa ngày, kết quả lĩnh ngộ rất ít (cần đẳng cấp ${reqLv})` : "Đẳng cấp chưa đủ 120, không thể học kỹ năng này!");
       const B = new Set(h.books || []);
       if (!chieu || B.has(chieu)) loi(D.loai === "sach" ? `Bạn đã cầm ${x.n} nghiền tới ngẫm lui, nhưng cũng không học được gì trong đó (đã học)` : "Đã lĩnh hội được kỹ năng 120 rồi, còn muốn học thêm nữa sao?");

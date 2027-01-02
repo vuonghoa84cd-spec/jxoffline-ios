@@ -191,7 +191,7 @@ export class DevTool {
     if (f) h.camp = f.camp; else delete h.camp;
     delete h.rank;
     h.skills = {}; h.books = []; h.skMin = {}; h.luyen = {}; h.oChieu = {};
-    if (f && (h.lvl || 1) >= 10 && f.books && Array.isArray(f.books[90])) {
+    if (f && (h.lvl || 1) >= 90 && f.books && Array.isArray(f.books[90])) {
       h.books = [...new Set(f.books[90])];
       for (const id of h.books) { h.skills[id] = 1; h.skMin[id] = 1; }
     }

@@ -72,7 +72,7 @@ const SLOT_N = 3, SLOT_PTR = "vlidle.slot"; // ô đang chọn: nhớ theo máy
 // cài đặt của máy (không theo nhân vật)
 // bright / music / sound: thanh trượt 0..100 của cửa sổ Tùy chọn (50 = độ sáng gốc; nhạc 45, tiếng 70 = mặc định của audio.js)
 // showName / showLife: phím F7 / F8 của client (hiện tên / thanh máu trên đầu nhân vật)
-const SETTINGS_KEY = "vlidle.settings", SETTINGS_DEF = { mobShadow: true, bright: 50, music: 45, sound: 70, showName: true, showLife: false, muted: false, hieuUngNguoi: true, nguoiHien: -1, anSap: false, dgvOn: true, dgvBright: 102, dgvColor: 115, dgvContrast: 105, dgvSharp: 1, ngayDem: "pc", thoiTiet: "map", domSang: true }; // nguoiHien / anSap: ẩn bớt người chơi khác / sạp hàng; dgv*: bộ màu tươi & nét kiểu dgVoodoo2 3.1; ngayDem / thoiTiet / domSang: ngày đêm, thời tiết & đốm sáng bay
+const SETTINGS_KEY = "vlidle.settings", SETTINGS_DEF = { mobShadow: true, bright: 50, music: 45, sound: 70, showName: true, showLife: false, muted: false, hieuUngNguoi: true, nguoiHien: -1, anSap: false, dgvOn: true, dgvBright: 102, dgvColor: 115, dgvContrast: 105, dgvSharp: 0, ngayDem: "pc", thoiTiet: "map", domSang: true }; // nguoiHien / anSap: ẩn bớt người chơi khác / sạp hàng; dgv*: bộ màu tươi & nét kiểu dgVoodoo2 3.1; ngayDem / thoiTiet / domSang: ngày đêm, thời tiết & đốm sáng bay
 // gói 1 server (assets/server.json — tools/build-server-packs.mjs) chỉ hiện đúng server đó (P.only)
 // id 1 = gói luật Đồ xanh; khai mở lại thành S2 (anh 10/11: "giờ anh mở S2, S1 không cần nữa … người chơi sẽ cày lại từ đầu" — giữ luật S1,
 // giữ tài khoản, nhân vật mới) -> chỉ đổi tên hiện ra, không đổi id (id 2 là gói Hoàng Kim môn phái chưa dựng)
@@ -1270,8 +1270,8 @@ function npcApi() {
       // đã có phái thì không đổi ở đây (soát 11/11: lệnh nhập phái chạy lại lúc khung NPC phái khác đang mở từng đổi phái ở trình duyệt)
       const f = P.factions.find((x) => x.key === key); if (!f || hero.fac != null) return;
       hero.fac = f.id; hero.facKey = f.key; hero.skills = hero.skills || {};
-      // Mở sẵn toàn bộ kỹ năng 9x ở cấp 1 ngay khi nhập môn từ cấp 10 (khớp may-chu/do.js moChieu9x)
-      if ((hero.lvl || 1) >= 10 && f.books && Array.isArray(f.books[90])) {
+      // Mở sẵn toàn bộ kỹ năng 9x ở cấp 1 khi nhập môn từ cấp 90 (học bí kíp từ cấp 80 — khớp may-chu/do.js moChieu9x)
+      if ((hero.lvl || 1) >= 90 && f.books && Array.isArray(f.books[90])) {
         const B = new Set(hero.books || []);
         hero.skMin = hero.skMin || {};
         for (const id of f.books[90]) {
@@ -1385,7 +1385,7 @@ function mountHud() {
       gotoZone(z, { chung: !!chung && laQc(z) });
     },
     moLich: () => HD && HD.open(0), moBauCua: () => BC && BC.open(), moVd: (a) => ViemDe.link(a), moSuKien12: () => SuKien12 && SuKien12.open(),
-    doi: () => doiTt, boCuc, dangKeo: () => !!P.hud.dangKeo, dt: () => DT, ipad: () => IPAD, ipadDpr: getIpadDpr, setIpadDpr, phoneDpr: getPhoneDpr, setPhoneDpr, resInfo: () => ({ w: cv.width, h: cv.height, dpr, rawDpr: window.devicePixelRatio || 1 }), hz: () => rafHz, khungNen: () => khungNen, datKhungNen, snapCam,
+    doi: () => doiTt, boCuc, dangKeo: () => !!P.hud.dangKeo, dt: () => DT, ipad: () => IPAD, ipadDpr: getIpadDpr, setIpadDpr, phoneDpr: getPhoneDpr, setPhoneDpr, resInfo: () => ({ w: (gl2 && gl2.ok && gl2.canvas && gl2.canvas.width) || cv.width, h: (gl2 && gl2.ok && gl2.canvas && gl2.canvas.height) || cv.height, dpr, rawDpr: window.devicePixelRatio || 1 }), hz: () => rafHz, khungNen: () => khungNen, datKhungNen, snapCam,
     skills: skillsUsable, skillsChanged: () => { if (world) world.refreshStats(false); skillHud(); },
     // anh 03/11: thẻ con Boss Hoàng Kim (trạng thái boss), Về thành (thành có bản đồ), Tiện ích → Nhiệm vụ ngày (tulam.js — mở khóa bằng Xu)
     bossTg: () => BossTG.b, phLich: () => PhongHoa.lich || null, coBai: (id) => P.maps.zones.some((z) => z.id === id), tl: () => hero && TuLam.tl(hero) && { ...TuLam.tl(hero), gia: (hero.tl && hero.tl.gia) || { dt: 10, st: 5 } },
@@ -5421,7 +5421,7 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => { if (world && e.code === "PrintScreen" && document.activeElement.tagName !== "INPUT") keyAct.screenshot(); });
 
 // ---------- khung nhìn ----------
-let vw = 0, vh = 0, dpr = 1, lowMemPending = false;
+let vw = 0, vh = 0, dpr = 1, dpr2d = 1, lowMemPending = false;
 // tỉ lệ vẽ rs (anh 06/11 Tống Kim "20 bot, 40 bot fps vẫn tụt" — máy Intel UHD 770: game chỉ tốn ~10 ms / khung mà mỗi khung 30–60 ms, trình duyệt chỉ cho
 // 23 lần / giây -> card đồ họa tô không kịp ~1,7 triệu điểm ảnh đầy nhà trại, bot, hiệu ứng): ở trận Tống Kim, FPS < RS_THAP suốt 2 giây mà logic + vẽ
 // chưa tới nửa thời gian khung thì canvas vẽ nhỏ lại từng nấc RS_NAC (tới RS_MIN — CSS phóng ra đủ màn, hơi mờ); ra khỏi trận về 1 (rsTick trong fpsTick)
@@ -5455,8 +5455,13 @@ function resize() {
   const maxDpr = (isPad && typeof window !== "undefined" && window.__JX_IOS_APP__) ? getIpadDpr() : getPhoneDpr();
   dpr = Math.min(maxDpr, window.devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;
   const glW = Math.round(vw * dpr * rs), glH = Math.round(vh * dpr * rs);
-  cv.width = glW; cv.height = glH;
-  if (gl2 && gl2.ok) gl2.resize(glW, glH);
+  if (gl2 && gl2.ok) {
+    gl2.resize(glW, glH);
+    dpr2d = Math.min(dpr, 2);
+  } else {
+    dpr2d = dpr;
+  }
+  cv.width = Math.round(vw * dpr2d * rs); cv.height = Math.round(vh * dpr2d * rs);
 }
 function rsTick(f, jsMs) {
   if (rsDo) { if (rs !== rsDo) rsCho = rsDo; return; }
@@ -5700,7 +5705,7 @@ function loop(now) {
     fps.logic += performance.now() - tL; // logic (não bot, quân, đạn…) — dòng FPS (anh 06/11 Tống Kim "giật 3–9 fps": cần biết chậm ở logic hay vẽ)
     snapCam();
     if (rsCho != null) { rs = rsCho; rsCho = null; resize(); } // tỉ lệ vẽ mới (rsTick): đổi cỡ canvas rồi vẽ ngay trong cùng khung
-    ctx.setTransform(dpr * rs * zoom, 0, 0, dpr * rs * zoom, 0, 0);
+    ctx.setTransform(dpr2d * rs * zoom, 0, 0, dpr2d * rs * zoom, 0, 0);
     const t0 = performance.now();
     world.draw(ctx, cam, vw / zoom, vh / zoom, gl2 && gl2.ok ? gl2 : null);
     fpsTick(now, performance.now() - t0);

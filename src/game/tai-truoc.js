@@ -8,7 +8,7 @@
 // Lần sau: khoa của gói (máy chủ băm phiên bản) + phái khớp với lần tải đủ trước (localStorage vl_taiTruoc) -> vào thẳng; thư mục nào đổi
 // thì chỉ tải file đổi của thư mục đó. Trình duyệt không có Cache Storage (vào http qua mạng LAN): tải 1 lượt cho bộ nhớ đệm thường của
 // trình duyệt (ảnh giữ 1 ngày).
-const KHO = "vl-tn-19", SONG = 6, NHO = "vl_taiTruoc", HOI_MS = 6000;
+const KHO = "vl-tn-20", SONG = 6, NHO = "vl_taiTruoc", HOI_MS = 6000;
 const coKho = () => typeof caches !== "undefined" && self.isSecureContext;
 
 export function dangKy() {
