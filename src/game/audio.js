@@ -31,10 +31,7 @@ export class GameAudio {
     this.vol = { music: 0.45, sfx: 0.7 };
     this._musicVol = 1;
     this.muted = false;
-    this.tabHidden = false;
   }
-
-  _isSilent() { return !!(this.muted || this.tabHidden); }
 
   unlock() {
     if (!this.ctx) {
@@ -48,7 +45,7 @@ export class GameAudio {
       this._applyVol();
     }
     if (this.ctx.state === "suspended") this.ctx.resume();
-    if (this.musicFile && !this._isSilent()) {
+    if (this.musicFile && !this.muted) {
       if (this.ctx && this.musicGain && !this.musicSrc) this._startMusicWA(this.musicFile);
       else if (!this.musicSrc && this.music.paused) this.music.play().catch(() => {});
     }
@@ -62,7 +59,7 @@ export class GameAudio {
   }
 
   _startMusicWA(file) {
-    if (!this.ctx || !this.musicGain || !file || this._isSilent()) return;
+    if (!this.ctx || !this.musicGain || !file || this.muted) return;
     const id = ++this._musicLoadId;
     this.music.pause();
     fetch(this.base + file)
@@ -71,7 +68,7 @@ export class GameAudio {
       .then((buf) => {
         if (id !== this._musicLoadId || this.musicFile !== file) return;
         if (!buf) {
-          if (!this._isSilent()) this.music.play().catch(() => {});
+          if (!this.muted) this.music.play().catch(() => {});
           return;
         }
         this._stopMusicWA();
@@ -82,16 +79,17 @@ export class GameAudio {
         s.connect(this.musicGain);
         this.musicSrc = s;
         this._applyVol();
-        if (!this._isSilent()) s.start(0);
+        if (!this.muted) s.start(0);
       })
       .catch(() => {
-        if (id === this._musicLoadId && !this._isSilent()) this.music.play().catch(() => {});
+        if (id === this._musicLoadId && !this.muted) this.music.play().catch(() => {});
       });
   }
 
-  _syncSilence() {
+  setMuted(m) {
+    this.muted = m;
     this._applyVol();
-    if (this._isSilent()) {
+    if (m) {
       this.music.pause();
       this._stopMusicWA();
     } else if (this.musicFile) {
@@ -112,25 +110,13 @@ export class GameAudio {
       }
     }
   }
-
-  setMuted(m) {
-    this.muted = !!m;
-    this._syncSilence();
-  }
-
-  setTabHidden(h) {
-    const next = !!h;
-    if (this.tabHidden === next) return;
-    this.tabHidden = next;
-    this._syncSilence();
-  }
   // âm lượng nhạc nền / tiếng (0..1) — thanh trượt của cửa sổ Tùy chọn (chạy thật trên iPhone/iPad nhờ Web Audio GainNode)
   setVolume(kind, v) { this.vol[kind] = Math.max(0, Math.min(1, v)); this._applyVol(); }
   _applyVol() {
-    const mv = this._isSilent() ? 0 : this.vol.music * (this._musicVol || 1);
+    const mv = this.muted ? 0 : this.vol.music * (this._musicVol || 1);
     try { this.music.volume = mv; } catch {}
     if (this.musicGain) this.musicGain.gain.value = mv;
-    if (this.out) this.out.gain.value = this._isSilent() ? 0 : this.vol.sfx;
+    if (this.out) this.out.gain.value = this.muted ? 0 : this.vol.sfx;
   }
 
   // Nhạc nền của bản đồ (khóa ảnh bản đồ, như music trong sound.json)
@@ -144,7 +130,7 @@ export class GameAudio {
     this._musicBuf = null;
     this._stopMusicWA();
     this._applyVol();
-    if (!this._isSilent()) {
+    if (!this.muted) {
       if (this.ctx && this.musicGain) this._startMusicWA(m.file);
       else this.music.play().catch(() => {});
     }
@@ -179,14 +165,14 @@ export class GameAudio {
 
   // Phát 1 file (đường dẫn trong sound.json). vol 0..1
   play(file, vol = 1) {
-    if (!file || !this.ctx || this._isSilent()) return;
+    if (!file || !this.ctx || this.muted) return;
     const now = this.ctx.currentTime, l = this.last.get(file);
     if (l != null && now - l < GAP) return;
     if (this.voices >= MAX_VOICES) return;
     this.last.set(file, now);
     this._get(file).then((b) => {
       if (!b) { this.buf.delete(file); return; }
-      if (!this.ctx || this._isSilent() || this.voices >= MAX_VOICES) return;
+      if (!this.ctx || this.muted || this.voices >= MAX_VOICES) return;
       const s = this.ctx.createBufferSource();
       s.buffer = b;
       if (vol === 1) {
